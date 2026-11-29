@@ -60,7 +60,7 @@ export default async function LearnerDashboard() {
         subtitle={`Your sessions for the next 7 days. Times are in ${SCHOOL_TIME_ZONE_LABEL}.`}
       />
 
-      <nav aria-label="Your numbers" className="flex flex-wrap gap-x-6 gap-y-2 -mt-4">
+      <nav aria-label="Your numbers" className="kt-card flex flex-wrap gap-x-6 gap-y-2 px-5 py-4">
         <Link href="/learner/my-classes" className="link link-hover text-primary">
           {plural(enrolledCount, "enrolled class", "enrolled classes")}
         </Link>

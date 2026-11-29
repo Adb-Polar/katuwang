@@ -8,6 +8,8 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [113](#part-113) | **Learner overview numbers strip is a card (`a247c25`)** | The "1 enrolled class · 0 sessions this week · 0 open topic requests" line under "Your week" was loose text. It is now a card with the same links. Layout only. | See Part 113 below. |
+| [112](#part-112) | **Tutor profile: info card split from avatar card (`a247c25`)** | The tutor profile banner held the avatar, the info list and the request button together. The info list and buttons now sit in their own card, with the buttons at the top right. Layout only. | See Part 112 below. |
 | [111](#part-111) | **Tutor sign-up copy says Grades 7–12 (`feat/ui-ux-batch`)** | The tutor sign-up page, the register chooser and the landing page said "Grades 9–12 can apply". Any grade 7–12 student can register as a tutor (registration never checked the grade), so the text now says Grades 7–12. Copy only. | See Part 111 below. |
 | [110](#part-110) | **Search scope dropdown readable in dark mode (`feat/ui-ux-batch`)** | In dark mode the top-bar search's Tutor / Student / Class list showed light text on a white popup, so the unselected choices were nearly invisible. Dropdown options now use the theme's surface and text colours. CSS only. | See Part 110 below. |
 | [109](#part-109) | **Wide-screen pass across all portals + no chat widget for admins (`feat/ui-ux-batch`)** | Pages that stopped at a narrow column now use the full width on wide screens, mostly as two columns that stack on smaller screens: tutor My reports, Help (all portals), edit profile, class pages (learner + tutor), new/edit class, class request detail, session test editor and results, and the learner test / tutor assessment quiz pages (timer and Submit stay in view beside the questions). The floating chatbot no longer appears in the admin portal. No schema change. | See Part 109 below. |
@@ -4105,6 +4107,16 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 - All 113 test files and 874 tests passing (`pnpm exec vitest run`).
 - `pnpm exec tsc --noEmit` clean (0 errors).
 - `pnpm lint` clean (0 errors).
+
+<a id="part-113"></a>
+## Part 113 — Learner overview numbers strip is a card (2026-11-29)
+
+`src/app/learner/page.tsx`: the summary `<nav>` under "Your week" (enrolled classes, sessions this week, open topic requests) is now a `kt-card` with padding, matching the other cards on the page. Links and counts unchanged; the reading-order test still passes.
+
+<a id="part-112"></a>
+## Part 112 — Tutor profile: info card split from avatar card (2026-11-29)
+
+`src/app/learner/tutors/[tutorId]/page.tsx`: the avatar and name stay in the tinted band. The tutor facts list (Grade level, Section, Certified subjects, Classes offered, Sessions completed, Tutor since) and the request / report buttons move into a new card below it, with the buttons at its top right. Data and permissions unchanged.
 
 <a id="part-111"></a>
 ## Part 111 — Tutor sign-up copy says Grades 7–12 (2026-11-28)

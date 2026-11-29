@@ -1444,3 +1444,8 @@ Search dropdown in dark mode (Changes.md Part 110)
 Tutor grade copy (Changes.md Part 111)
  [ ] /register (chooser), /register/tutor (sign-up heading) and the landing page all say "Grades 7–12 can apply"; a Grade 7 tutor can register.
 
+Tutor profile info card (Changes.md Part 112)
+ [ ] /learner/tutors/<id>: avatar band on top; a separate card below with the six facts on the left and Request a topic / Report buttons at its top right. Check on a narrow phone width that the buttons wrap below the facts.
+
+Learner overview numbers card (Changes.md Part 113)
+ [ ] /learner: the enrolled-classes / sessions / open-requests line sits inside a card with the same padding as the cards below; the three links still work.

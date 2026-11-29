@@ -184,14 +184,6 @@ export default async function LearnerTutorProfilePage({
                 {tutor.anonymousId}
               </h1>
             )}
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 pt-2 text-sm" data-block="tutor-facts">
-              {facts.map((f) => (
-                <div key={f.label} className="contents">
-                  <dt className="text-(--kt-muted)">{f.label}</dt>
-                  <dd className="font-medium">{f.value}</dd>
-                </div>
-              ))}
-            </dl>
             <p className="text-sm text-(--kt-muted)">
               {realName
                 ? "Real names are shown here because an administrator has enabled it."
@@ -200,8 +192,19 @@ export default async function LearnerTutorProfilePage({
             </p>
           </div>
         </div>
+      </section>
+
+      <section aria-label="Tutor details" className="kt-card px-5 py-5 sm:px-7 flex flex-col md:flex-row md:items-start gap-5 justify-between">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm min-w-0" data-block="tutor-facts">
+          {facts.map((f) => (
+            <div key={f.label} className="contents">
+              <dt className="text-(--kt-muted)">{f.label}</dt>
+              <dd className="font-medium">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
         {(canRequestTopic || canReport) && (
-          <div className="flex items-center gap-2 flex-wrap shrink-0">
+          <div className="flex items-center gap-2 flex-wrap justify-end shrink-0">
             {canRequestTopic && (
               <RequestTopicButton
                 tutorId={tutorId}
