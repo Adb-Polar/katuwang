@@ -17,6 +17,7 @@
 - Dry run (prints the plan, writes nothing): `pnpm exec tsx prisma/seedDefenseDemo.ts`
 - Create: `pnpm exec tsx prisma/seedDefenseDemo.ts --confirm`
 - Replace existing demo data: `pnpm exec tsx prisma/seedDefenseDemo.ts --reset --confirm`
+- Remove the demo data only: `pnpm exec tsx prisma/seedDefenseDemo.ts --remove --confirm`
 
 **Safety:** writes only when `--confirm` is passed. Refuses to run over existing demo accounts unless `--reset` is passed. `--reset` only removes rows tied to the two demo emails and the `[Defense demo]` questions.
 

@@ -3,6 +3,7 @@
 //   pnpm exec tsx prisma/seedDefenseDemo.ts                    # print the plan, write nothing
 //   pnpm exec tsx prisma/seedDefenseDemo.ts --confirm          # create the demo data
 //   pnpm exec tsx prisma/seedDefenseDemo.ts --reset --confirm  # remove previous demo data, then create it again
+//   pnpm exec tsx prisma/seedDefenseDemo.ts --remove --confirm # remove the demo data only
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../src/lib/prisma";
 import { generateAnonymousId, generateClassCode } from "../src/lib/idGenerator";
@@ -70,7 +71,10 @@ async function removeExistingDemo() {
     where: { email: { in: [TUTOR_EMAIL, LEARNER_EMAIL] } },
     select: { id: true, tutorProfile: { select: { id: true } } },
   });
-  if (users.length === 0) return;
+  if (users.length === 0) {
+    console.log("No demo accounts found.");
+    return;
+  }
   const profileIds = users.flatMap((u) => (u.tutorProfile ? [u.tutorProfile.id] : []));
   const userIds = users.map((u) => u.id);
   await prisma.$transaction(async (tx) => {
@@ -86,6 +90,16 @@ async function removeExistingDemo() {
 async function main() {
   const confirm = process.argv.includes("--confirm");
   const reset = process.argv.includes("--reset");
+
+  if (process.argv.includes("--remove")) {
+    if (!confirm) {
+      console.log("Dry run: add --confirm to remove the demo accounts, their classes, tests and questions.");
+      return;
+    }
+    await removeExistingDemo();
+    console.log("Demo data removal finished.");
+    return;
+  }
 
   const existing = await prisma.user.count({ where: { email: { in: [TUTOR_EMAIL, LEARNER_EMAIL] } } });
   if (existing > 0 && !reset) {
