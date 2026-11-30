@@ -8,6 +8,7 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [114](#part-114) | **Defense demo seed script (`prisma/seedDefenseDemo.ts`)** | One tutor and one learner for the final defense: a completed class with pre-test (40%) and post-test (80%) results, and a scheduled class with no test activity. Dry run by default; writes only with `--confirm`. | See Part 114 below. |
 | [113](#part-113) | **Learner overview numbers strip is a card (`a247c25`)** | The "1 enrolled class · 0 sessions this week · 0 open topic requests" line under "Your week" was loose text. It is now a card with the same links. Layout only. | See Part 113 below. |
 | [112](#part-112) | **Tutor profile: info card split from avatar card (`a247c25`)** | The tutor profile banner held the avatar, the info list and the request button together. The info list and buttons now sit in their own card, with the buttons at the top right. Layout only. | See Part 112 below. |
 | [111](#part-111) | **Tutor sign-up copy says Grades 7–12 (`feat/ui-ux-batch`)** | The tutor sign-up page, the register chooser and the landing page said "Grades 9–12 can apply". Any grade 7–12 student can register as a tutor (registration never checked the grade), so the text now says Grades 7–12. Copy only. | See Part 111 below. |
@@ -4107,6 +4108,11 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 - All 113 test files and 874 tests passing (`pnpm exec vitest run`).
 - `pnpm exec tsc --noEmit` clean (0 errors).
 - `pnpm lint` clean (0 errors).
+
+<a id="part-114"></a>
+## Part 114 — Defense demo seed script (2026-11-29)
+
+New `prisma/seedDefenseDemo.ts` creates `defense.tutor@katuwang.test` and `defense.learner@katuwang.test` (password `DefenseDemo123!`). The learner is enrolled in a completed Chemical Equilibrium class with a closed pre/post test and in a scheduled Acid-Base Titrations class with no test activity. Dry run by default; `--confirm` writes, `--reset` replaces previous demo data. Plan in `docs/plans/defense-demo-seed.md`. Not yet run against a database.
 
 <a id="part-113"></a>
 ## Part 113 — Learner overview numbers strip is a card (2026-11-29)

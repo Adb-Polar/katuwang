@@ -1449,3 +1449,7 @@ Tutor profile info card (Changes.md Part 112)
 
 Learner overview numbers card (Changes.md Part 113)
  [ ] /learner: the enrolled-classes / sessions / open-requests line sits inside a card with the same padding as the cards below; the three links still work.
+
+Defense demo seed (Changes.md Part 114)
+ [ ] Run `pnpm exec tsx prisma/seedDefenseDemo.ts --confirm` on a dev database. Log in as defense.learner@katuwang.test: the completed class shows pre 40% and post 80%; the scheduled class shows no test.
+ [ ] Log in as defense.tutor@katuwang.test: both classes listed, both topics show as verified.
