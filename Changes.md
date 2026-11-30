@@ -4112,7 +4112,7 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 <a id="part-114"></a>
 ## Part 114 — Defense demo seed script (2026-11-29)
 
-New `prisma/seedDefenseDemo.ts` creates `defense.tutor@katuwang.test` and `defense.learner@katuwang.test` (password `DefenseDemo123!`). The learner is enrolled in a completed Chemical Equilibrium class with a closed pre/post test and in a scheduled Acid-Base Titrations class with no test activity. Dry run by default; `--confirm` writes, `--reset` replaces previous demo data. Plan in `docs/plans/defense-demo-seed.md`. Not yet run against a database.
+New `prisma/seedDefenseDemo.ts` creates `defense.tutor@katuwang.test` and `defense.learner@katuwang.test` (password `DefenseDemo123!`). The learner is enrolled in a completed Chemical Equilibrium class with a closed pre/post test and in a scheduled Acid-Base Titrations class with no test activity. Dry run by default; `--confirm` writes, `--reset` replaces previous demo data. Plan in `docs/plans/defense-demo-seed.md`. Both transactions use a 120-second timeout (Prisma's 5-second default expired on a remote database).
 
 <a id="part-113"></a>
 ## Part 113 — Learner overview numbers strip is a card (2026-11-29)

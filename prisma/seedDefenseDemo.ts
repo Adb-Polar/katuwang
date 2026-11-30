@@ -18,6 +18,8 @@ const QUESTION_TAG = "[Defense demo]";
 
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
+// A remote database can take longer than Prisma's 5-second default for these inserts.
+const TRANSACTION_OPTIONS = { maxWait: 20_000, timeout: 120_000 };
 
 type QuestionSeed = { prompt: string; correct: string; wrong: [string, string, string] };
 
@@ -77,7 +79,7 @@ async function removeExistingDemo() {
     await tx.tutorClass.deleteMany({ where: { tutorProfileId: { in: profileIds } } });
     await tx.tutorProfile.deleteMany({ where: { id: { in: profileIds } } });
     await tx.user.deleteMany({ where: { id: { in: userIds } } });
-  });
+  }, TRANSACTION_OPTIONS);
   console.log(`Removed ${users.length} previous demo account(s).`);
 }
 
@@ -273,7 +275,7 @@ async function main() {
     });
 
     return { tutorUserId: tutorUser.id, learnerId: learner.id, testedClassId: testedClass.id, scheduledClassId: scheduledClass.id };
-  });
+  }, TRANSACTION_OPTIONS);
 
   console.log("Created defense demo data:", result);
   console.log(`Log in as ${TUTOR_EMAIL} or ${LEARNER_EMAIL} with password ${PASSWORD}.`);
