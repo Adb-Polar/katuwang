@@ -61,7 +61,7 @@ Legend: ✅ implemented · ⚠️ partial · ❌ not implemented
 
 | Feature | Status | Notes |
 |---|---|---|
-| Weighted scoring algorithm (subject, grade compatibility, schedule fit) | ✅ | `src/lib/matching.ts` → `rankMatches()`, called from `POST /api/learner/match`. Scores topic overlap, certified-topic bonus, grade proximity, schedule/soonness of upcoming sessions (tutor "availability" is derived from upcoming `ClassSession` rows, not a stored field) |
+| Weighted scoring algorithm (subject, grade compatibility, schedule fit) | ✅ | `src/lib/matching.ts` → `rankMatches()`, called from `POST /api/learner/match`. Scores topic overlap, certified-topic bonus, grade proximity, schedule fit as the share of upcoming sessions in the learner's preferred times, and soonness (tutor "availability" is derived from upcoming `ClassSession` rows, not a stored field). Excludes classes of suspended/banned tutors and classes that clash with the learner's schedule (Changes.md Part 116) |
 | Learner-submitted tutor/topic request (fallback when no match) | ✅ | `TopicRequest`, `TopicRequestTopic`, `TopicRequestSlot` models; `/learner/requests` |
 | Preferred setup selection (1-on-1 vs. group) in request | ✅ | `MatchCriteria.classFormat: "SOLO" \| "GROUP" \| "ANY"` in `src/lib/matching.ts`, applied in the match-ranking API |
 | Tutor accepts an open topic request (auto-creates a class) | ✅ | `POST /api/tutor/topic-requests/[id]/accept`, `AcceptRequestModal.tsx` (replaces the old `/fulfill` route, removed 2026-09-03 by `docs/plans/topic-requests-v2.md`) |
@@ -91,7 +91,7 @@ Legend: ✅ implemented · ⚠️ partial · ❌ not implemented
 
 | Feature | Status | Notes |
 |---|---|---|
-| Intent-based response logic | ✅ | `src/lib/chatbot/` — deterministic tokenise + keyword/synonym/regex scoring with typo-tolerant matching and a length-normalized confidence gate (`classifier.ts`), **no LLM**. ~35 role-aware intents in `intents.ts` |
+| Intent-based response logic | ✅ | `src/lib/chatbot/` — deterministic tokenise + keyword/synonym/regex scoring with typo-tolerant matching and a length-normalized confidence gate (`classifier.ts`), **no LLM**. ~43 role-aware intents in `intents.ts`; FAQs need two keyword hits or one distinctive keyword (Changes.md Part 115) |
 | Navigation help intents | ✅ | Per-role deep links into every portal section, including Help & FAQs, global search, and admin moderation queues |
 | FAQ knowledge base | 🟡 | `faq.ts` — 26 entries, each grounded in a role doc or codebase fact; the `/admin/chatbot` review page (below) now closes the grow-from-misses loop, still pending real TRIS stakeholder interviews |
 | Session recommendation intent (learner) | ✅ | `recommend.ts` — extracts subject/topic from the message and ranks live classes via the existing `rankMatches` engine; falls back to "post a topic request" |

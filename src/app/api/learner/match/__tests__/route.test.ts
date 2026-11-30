@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 
-const { getServerSessionMock, findManyMock, getSettingMock, reinstateMock } = vi.hoisted(() => ({
+const { getServerSessionMock, findManyMock, getSettingMock, reinstateMock, classSessionFindManyMock } = vi.hoisted(() => ({
+  classSessionFindManyMock: vi.fn(async () => [] as unknown[]),
   getServerSessionMock: vi.fn(),
   findManyMock: vi.fn(),
   getSettingMock: vi.fn(),
@@ -10,7 +11,8 @@ const { getServerSessionMock, findManyMock, getSettingMock, reinstateMock } = vi
 
 vi.mock("@/lib/serverSession", () => ({ getActiveServerSession: getServerSessionMock }));
 vi.mock("@/lib/prisma", () => ({ prisma: {
-    subject: { findMany: vi.fn(async () => (await import("@/test/catalogFixture")).verifiedCatalogFixture()) }, tutorClass: { findMany: findManyMock } } }));
+    subject: { findMany: vi.fn(async () => (await import("@/test/catalogFixture")).verifiedCatalogFixture()) }, tutorClass: { findMany: findManyMock },
+    user: { findUnique: vi.fn(async () => null) }, classSession: { findMany: classSessionFindManyMock } } }));
 vi.mock("@/lib/settings", () => ({ getSetting: getSettingMock }));
 vi.mock("@/lib/moderation", () => ({ reinstateExpiredClasses: reinstateMock }));
 
@@ -31,6 +33,7 @@ describe("POST /api/learner/match", () => {
     vi.clearAllMocks();
     getSettingMock.mockResolvedValue(true);
     reinstateMock.mockResolvedValue(undefined);
+    classSessionFindManyMock.mockResolvedValue([]);
   });
 
   it("returns 401 for a non-learner", async () => {
@@ -85,6 +88,33 @@ describe("POST /api/learner/match", () => {
     expect(json.matches[0].reasons.matchedTopics).toEqual(["Patterns and Algebra"]);
     expect(json.matches[0].reasons.verifiedMatchedTopics).toEqual(["Patterns and Algebra"]);
     expect(json.matches[0].score).toBeGreaterThan(0);
+  });
+
+  it("leaves out a class whose session overlaps one the learner is already booked for", async () => {
+    getServerSessionMock.mockResolvedValue({ user: { id: "u1", role: "STUDENT_LEARNER" } });
+    const at = new Date(Date.now() + 3 * 86400_000);
+    const row = (id: string, scheduledAt: Date) => ({
+      id,
+      subject: "MATH",
+      gradeLevel: null,
+      status: "SCHEDULED",
+      published: true,
+      maxStudents: 3,
+      topics: [{ topic: "Patterns and Algebra" }],
+      sessions: [{ id: `s-${id}`, topic: "Patterns and Algebra", scheduledAt, duration: 60, status: "SCHEDULED" }],
+      tutorProfile: { id: "tp1", user: { id: "t1", anonymousId: "TUT-0001" }, topicCertifications: [] },
+      _count: { enrollments: 0 },
+      enrollments: [],
+    });
+    findManyMock.mockResolvedValue([row("clash", at), row("clear", new Date(at.getTime() + 3 * 3600_000))]);
+    // The learner already has a 60-minute session 30 minutes into the "clash" class's slot.
+    classSessionFindManyMock.mockResolvedValue([
+      { scheduledAt: new Date(at.getTime() + 30 * 60_000), duration: 60, class: { code: "C-0009", subject: "SCIENCE" } },
+    ]);
+
+    const res = await POST(makeRequest(validBody));
+    expect(res.status).toBe(200);
+    expect((await res.json()).matches.map((m: { class: { id: string } }) => m.class.id)).toEqual(["clear"]);
   });
 
   it("rejects a topic from a different curriculum grade before matching", async () => {

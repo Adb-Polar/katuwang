@@ -1453,3 +1453,14 @@ Learner overview numbers card (Changes.md Part 113)
 Defense demo seed (Changes.md Part 114)
  [ ] Run `pnpm exec tsx prisma/seedDefenseDemo.ts --confirm` on a dev database. Log in as defense.learner@katuwang.test: the completed class shows pre 40% and post 80%; the scheduled class shows no test.
  [ ] Log in as defense.tutor@katuwang.test: both classes listed, both topics show as verified.
+
+Chatbot answers (Changes.md Part 115)
+ [ ] As a learner, ask: "how do i unenroll", "what is a pre-test", "where are my certificates", "how do i report a tutor", "what time is my next class". Each gets the matching answer and link, not an unrelated FAQ.
+ [ ] As a Grade 12 learner, "i need help in chemistry" shows Chemistry 3 classes (or offers a request if none are open).
+ [ ] As a tutor, ask "paano gumawa ng class" and "can i teach grade 12 if im grade 11".
+
+Auto Match fixes (Changes.md Part 116)
+ [ ] Suspend a tutor in Admin: their classes disappear from Browse Classes, Auto Match and chatbot suggestions; a learner already enrolled still sees the class in My Classes; opening the class by link and pressing Enroll is refused. Reinstate: the classes come back.
+ [ ] Auto Match hides a class whose session overlaps one you're enrolled in.
+ [ ] An Auto Match search with no results: "Request a class" opens the request form with the subject and topics already filled in.
+

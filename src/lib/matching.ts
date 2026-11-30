@@ -6,7 +6,7 @@ import { daysBetween } from "@/lib/datetime";
 const WEIGHTS = {
   topicMatch: 10, // per requested topic the class also covers
   verifiedTopicMatch: 5, // extra, per matched topic the tutor is CERTIFIED for
-  scheduleFit: 3, // per upcoming session that lands inside a preferred slot
+  scheduleFit: 6, // scaled by the share of upcoming sessions inside a preferred slot (max 6, below one topic)
   soonnessMax: 2, // tiebreak: full points for a session today, decaying over 14 days
 } as const;
 
@@ -151,7 +151,8 @@ export function scoreClass<T extends ClassForMatching>(
   const score =
     matchedTopics.length * WEIGHTS.topicMatch +
     verifiedMatchedTopics.length * WEIGHTS.verifiedTopicMatch +
-    scheduleFitCount * WEIGHTS.scheduleFit +
+    // A share, not a count: a class with many sessions mustn't outrank a better topic match.
+    (scheduleFitCount / upcoming.length) * WEIGHTS.scheduleFit +
     gradeScore(gradeMatch) +
     soonness;
 

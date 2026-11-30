@@ -54,17 +54,31 @@ function closesSoon(r: { status: string; expiresAt: string }): string | null {
   return hours < 1 ? "within the hour" : `in ${Math.round(hours)} h`;
 }
 
-export default function TopicRequestManager({ defaultGrade }: { defaultGrade: string }) {
+export default function TopicRequestManager({
+  defaultGrade,
+  initialSubject = "",
+  initialTopics = [],
+}: {
+  defaultGrade: string;
+  /** From Auto Match's "Request a class" link: opens the form already filled in. */
+  initialSubject?: string;
+  initialTopics?: string[];
+}) {
   const { data: requests, loading, error, loadError, setError, refetch } = useFetchList<TopicRequest>(
     "/api/learner/topic-requests",
     "Could not load your requests."
   );
 
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(Boolean(initialSubject));
   const [tab, setTab] = useState<"Active" | "Expired" | "Past">("Active");
   const [renewId, setRenewId] = useState<string | null>(null);
   const [renewSlots, setRenewSlots] = useState<PreferredSlot[]>([]);
-  const [criteria, setCriteria] = useState<MatchCriteriaValue>({ ...EMPTY_CRITERIA, gradeLevel: defaultGrade });
+  const [criteria, setCriteria] = useState<MatchCriteriaValue>({
+    ...EMPTY_CRITERIA,
+    gradeLevel: defaultGrade,
+    subject: initialSubject,
+    topics: initialSubject ? initialTopics : [],
+  });
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState("");

@@ -8,6 +8,8 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [116](#part-116) | **Auto Match: only classes the learner can join, ranked by topic first** | Suspended or banned tutors' classes no longer appear in Auto Match, Browse Classes or chatbot recommendations, and can't be joined by link. Classes that clash with the learner's schedule are left out. Schedule fit is now a share of sessions, so it can't outrank topic relevance. "Request a class" opens the request form already filled in. | See Part 116 below. |
+| [115](#part-115) | **Chatbot: no more confident wrong answers** | Generic words ("how", "what", "class") no longer trigger unrelated FAQs. New answers for unenrolling, pre/post tests, test results, certificates, next session, reporting, the tutor grade rule and "who made this". Class recommendations use the current 47-subject catalog and the learner's grade. Outdated report, email and subjects answers corrected. | See Part 115 below. |
 | [114](#part-114) | **Defense demo seed script (`prisma/seedDefenseDemo.ts`)** | One tutor and one learner for the final defense: a completed class with pre-test (40%) and post-test (80%) results, and a scheduled class with no test activity. Dry run by default; writes only with `--confirm`. | See Part 114 below. |
 | [113](#part-113) | **Learner overview numbers strip is a card (`a247c25`)** | The "1 enrolled class · 0 sessions this week · 0 open topic requests" line under "Your week" was loose text. It is now a card with the same links. Layout only. | See Part 113 below. |
 | [112](#part-112) | **Tutor profile: info card split from avatar card (`a247c25`)** | The tutor profile banner held the avatar, the info list and the request button together. The info list and buttons now sit in their own card, with the buttons at the top right. Layout only. | See Part 112 below. |
@@ -4108,6 +4110,28 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 - All 113 test files and 874 tests passing (`pnpm exec vitest run`).
 - `pnpm exec tsc --noEmit` clean (0 errors).
 - `pnpm lint` clean (0 errors).
+
+<a id="part-116"></a>
+## Part 116 — Auto Match: only classes the learner can join, ranked by topic first (2026-11-30)
+
+Plan: `docs/plans/auto-match-and-chatbot-improvements.md` (Part B).
+
+- **Inactive tutors:** `src/lib/classQueries.ts` adds `ACTIVE_TUTOR_WHERE` (`tutorProfile.user.status = ACTIVE`) to `browsableOrEnrolledWhere` and `browseClassesWhere`, covering Browse Classes, `POST /api/learner/match` and the chatbot recommender. Already-enrolled learners keep seeing the class. `POST /api/classes/[classId]/enroll` returns 403 when the tutor is not ACTIVE. Logged in `decisions.md`.
+- **Schedule clashes:** `src/lib/classSessions.ts` splits `findLearnerSessionConflict` into `learnerEnrolledSessions()` (one query) and the pure `firstSessionClash()`. The match route and `recommend.ts` load the learner's booked sessions once and drop clashing classes; enrollment behaviour is unchanged.
+- **Scoring:** `src/lib/matching.ts` scores schedule fit as `6 × (fitting sessions / upcoming sessions)` instead of `3 × fitting sessions`, so it stays below one extra matched topic (10). `reasons.scheduleFitCount` and the UI text are unchanged.
+- **Request pre-fill:** `MatchFinder` links "Request a class" through `requestHref()` (`?tab=requests&subject=…&topic=…`); `/learner/tutors` passes these to `TopicRequestManager`, which opens its form pre-filled. The API still validates on submit.
+- **Cleanup:** the match route's `prisma.user?.findUnique?.(` workaround is a plain call; the route test mock now provides `user` and `classSession`.
+- **Tests:** enroll 403 for SUSPENDED/BANNED tutors; match route drops a clashing class; matching ranks a 2-topic class above a 1-topic class with 4 fitting sessions and scores fit by share; `requestHref`; browse `where` assertions updated to require exactly the status filter.
+
+<a id="part-115"></a>
+## Part 115 — Chatbot: no more confident wrong answers (2026-11-30)
+
+Plan: `docs/plans/auto-match-and-chatbot-improvements.md` (Part A). A review run of 31 typical learner/tutor questions gave about 9 confident wrong answers; all 31 now route correctly (kept as a table test in `classifier.test.ts`).
+
+- **FAQ gate:** `src/lib/chatbot/classifier.ts` only lets an FAQ answer with two distinct keyword hits, or one hit on a keyword no other FAQ or intent uses (`KEYWORD_OWNERS`). Question words (`QUESTION_WORDS` in `normalize.ts`) were removed from every keyword list, with a test guarding it. Keywords the tokenizer could never produce (`cancelled`, `seats`) fixed.
+- **Answers corrected:** `faq_report_problem` (the Report button exists), `faq_email_notifications` (verification, recovery, certificates), `faq_subjects` (current JHS/SHS catalog). `faq_class_capacity` now also answers tutors.
+- **New intents** (`intents.ts`): `nav_session_tests`, `nav_test_results`, `nav_certificates`, `nav_next_session`, `nav_report` (learner and tutor), `nav_session_test_builder`, `nav_grade_rule`, `smalltalk_about`. `nav_leave_class` now matches "unenroll" without "class"; `recommend_class` matches "may class ba sa …" / "is there a … class". Taglish verbs `gumawa/gawa/lumikha → create`, `resulta → result`, `marka → score`.
+- **Recommendations** (`recommend.ts`): subject detection uses catalog names and topics with whole-word matching, a short alias list keyed by current slugs (a test checks every alias slug exists), name matches weighted by length ("general mathematics" → General Mathematics), and the learner's grade ("chemistry": Grade 9 → Science, Grade 11 → Chemistry 1, Grade 12 → Chemistry 3).
 
 <a id="part-114"></a>
 ## Part 114 — Defense demo seed script (2026-11-29)

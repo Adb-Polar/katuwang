@@ -7,9 +7,9 @@ export function gradeEligibilityWhere(studentGrade: GradeLevel | string): Prisma
 }
 
 /**
- * Classes a learner may see: every SCHEDULED + published class with at least one
- * upcoming SCHEDULED session and no session that has started, plus any class
- * the learner is already enrolled in.
+ * Classes a learner may see: every SCHEDULED + published class from an ACTIVE
+ * tutor with at least one upcoming SCHEDULED session and no session that has
+ * started, plus any class the learner is already enrolled in.
  * Shared by the class browser (`GET /api/classes`) and the matcher so the two
  * never drift apart.
  */
@@ -21,6 +21,7 @@ export function browsableOrEnrolledWhere(
     status: "SCHEDULED",
     published: true,
     sessions: enrollmentSessionsWhere(),
+    ...ACTIVE_TUTOR_WHERE,
     ...(learnerGrade ? gradeEligibilityWhere(learnerGrade) : {}),
   };
 
@@ -31,6 +32,9 @@ export function browsableOrEnrolledWhere(
     ],
   };
 }
+
+/** A suspended or banned tutor's classes stay out of browse and matching until they are reinstated. */
+const ACTIVE_TUTOR_WHERE: Prisma.TutorClassWhereInput = { tutorProfile: { user: { status: "ACTIVE" } } };
 
 /** Enrollment closes at the earliest session start, regardless of session status. */
 function enrollmentSessionsWhere(): NonNullable<Prisma.TutorClassWhereInput["sessions"]> {
@@ -52,6 +56,7 @@ export function browseClassesWhere(learnerId: string, learnerGrade?: GradeLevel 
     published: true,
     sessions: enrollmentSessionsWhere(),
     enrollments: { none: { learnerId, withdrawnAt: null } },
+    ...ACTIVE_TUTOR_WHERE,
   };
 
   return { ...base, ...(learnerGrade ? gradeEligibilityWhere(learnerGrade) : {}) };

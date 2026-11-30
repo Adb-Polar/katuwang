@@ -29,3 +29,19 @@ describe("groupByFit", () => {
     expect(groupByFit([])).toEqual([]);
   });
 });
+
+describe("requestHref", () => {
+  it("carries the searched subject and every topic into the Request Tutor tab", async () => {
+    const { requestHref } = await import("@/components/learner/MatchFinder");
+    const url = new URL(requestHref({ subject: "SSHS_CHEMISTRY_3", topics: ["Chemical Equilibrium", "Acid-Base Titrations"] }), "http://x");
+    expect(url.pathname).toBe("/learner/tutors");
+    expect(url.searchParams.get("tab")).toBe("requests");
+    expect(url.searchParams.get("subject")).toBe("SSHS_CHEMISTRY_3");
+    expect(url.searchParams.getAll("topic")).toEqual(["Chemical Equilibrium", "Acid-Base Titrations"]);
+  });
+
+  it("is the plain Request Tutor tab when nothing was searched", async () => {
+    const { requestHref } = await import("@/components/learner/MatchFinder");
+    expect(requestHref({ subject: "", topics: [] })).toBe("/learner/tutors?tab=requests");
+  });
+});

@@ -13,9 +13,12 @@ export const metadata = {
 export default async function LearnerTutorsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; subject?: string; topic?: string | string[] }>;
 }) {
-  const requestTab = (await searchParams).tab === "requests";
+  const params = await searchParams;
+  const requestTab = params.tab === "requests";
+  // Pre-fill from Auto Match's "Request a class" link; the API validates on submit.
+  const initialTopics = typeof params.topic === "string" ? [params.topic] : (params.topic ?? []);
   const session = requestTab ? await getActiveServerSession() : null;
   const user = session
     ? await prisma.user.findUnique({
@@ -42,7 +45,11 @@ export default async function LearnerTutorsPage({
         </Link>
       </div>
       {requestTab ? (
-        <TopicRequestManager defaultGrade={user?.gradeLevel ?? ""} />
+        <TopicRequestManager
+          defaultGrade={user?.gradeLevel ?? ""}
+          initialSubject={params.subject ?? ""}
+          initialTopics={initialTopics}
+        />
       ) : (
         <>
           <TutorBrowser />

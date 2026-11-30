@@ -13,6 +13,10 @@ const PATTERN_WEIGHT = 3;
 const FAQ_KEYWORD_WEIGHT = 2;
 const MIN_SCORE = 2;
 const MIN_CONFIDENCE = 0.35;
+// An FAQ has no patterns, so one shared keyword ("class") is weak evidence:
+// it needs FAQ_MIN_HITS distinct keyword hits, or one hit on a keyword no
+// other FAQ or intent uses ("free", "homework").
+const FAQ_MIN_HITS = 2;
 
 const CATEGORY_PRIORITY: Record<string, number> = {
   recommend: 4,
@@ -50,10 +54,17 @@ function scoreIntent(intent: Intent, tokens: Set<string>, raw: string, normalize
   return score;
 }
 
-function scoreFaq(entry: FaqEntry, tokens: Set<string>): number {
-  let score = 0;
-  for (const kw of entry.keywords) if (tokens.has(kw)) score += FAQ_KEYWORD_WEIGHT;
-  return score;
+// How many FAQ entries and intents list each keyword.
+const KEYWORD_OWNERS = new Map<string, number>();
+for (const keywords of [...INTENTS.map((i) => i.keywords), ...FAQ_ENTRIES.map((f) => f.keywords)]) {
+  for (const kw of new Set(keywords)) KEYWORD_OWNERS.set(kw, (KEYWORD_OWNERS.get(kw) ?? 0) + 1);
+}
+
+/** Distinct keyword hits, or 0 when the hits are too generic to trust (see FAQ_MIN_HITS). */
+function faqHits(entry: FaqEntry, tokens: Set<string>): number {
+  const hits = [...new Set(entry.keywords.filter((kw) => tokens.has(kw)))];
+  const distinctive = hits.some((kw) => KEYWORD_OWNERS.get(kw) === 1);
+  return hits.length >= FAQ_MIN_HITS || distinctive ? hits.length : 0;
 }
 
 export interface Classification {
@@ -98,7 +109,7 @@ export function classify(message: string, ctx: ChatContext): Classification {
   let bestFaqScore = 0;
   for (const entry of FAQ_ENTRIES) {
     if (!faqAppliesTo(entry, ctx.role)) continue;
-    const s = scoreFaq(entry, tokens);
+    const s = faqHits(entry, tokens) * FAQ_KEYWORD_WEIGHT;
     if (clears(s) && s > bestFaqScore) {
       bestFaq = entry;
       bestFaqScore = s;

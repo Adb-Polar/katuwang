@@ -16,6 +16,13 @@ export const STOPWORDS = new Set([
   "mag", "nag", "pag", "maka", "gusto", "pwede", "puwede", "pwedeng",
 ]);
 
+/**
+ * Question words survive tokenising (intent patterns like /\bhow\b.*\benroll\b/
+ * rely on them) but say nothing about the topic, so they must never be scoring
+ * keywords and don't count as content when sizing a message.
+ */
+export const QUESTION_WORDS = new Set(["how", "what", "who", "why", "when", "where", "which"]);
+
 /** paano -> how, guro -> tutor, etc. Applied token-by-token after tokenising. */
 const SYNONYMS: Record<string, string> = {
   // question words
@@ -55,6 +62,11 @@ const SYNONYMS: Record<string, string> = {
   umalis: "leave",
   drop: "leave",
   unenroll: "leave",
+  gumawa: "create",
+  gawa: "create",
+  lumikha: "create",
+  resulta: "result",
+  marka: "score",
   iskedyul: "schedule",
   eskedyul: "schedule",
   oras: "schedule",

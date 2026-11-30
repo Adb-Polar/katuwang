@@ -256,6 +256,7 @@ Rank browsable classes against match criteria. Requires `role === "STUDENT_LEARN
 ```
 - `preferredSlots` optional (max 21); `day` is one of the 7 weekday names, times are `HH:MM` 24h with `startTime < endTime`.
 - `classFormat`: `"SOLO"` restricts to `maxStudents === 1` classes, `"GROUP"` to `maxStudents > 1`; omitted/`"ANY"` applies no filter.
+- Leaves out classes the learner is already in, classes whose tutor is suspended or banned, and classes with a session that overlaps one the learner is booked for (enrollment would reject them). Schedule fit counts as the share of upcoming sessions inside `preferredSlots`, so it never outweighs an extra matched topic.
 
 **200** → `{ "matches": [{ "class": <learner class DTO>, "score": number, "reasons": { "matchedTopics": string[], "verifiedMatchedTopics": string[], "scheduleFitCount": number, "gradeMatch": "exact" | "adjacent" | "any" | "none" } }] }` — best first, up to 20. `class` is the same anonymized shape as `GET /api/classes` entries (adds `gradeLevel`).
 **400** → invalid topic for subject, or validation error. **401** → not a learner. **403** → matching disabled.

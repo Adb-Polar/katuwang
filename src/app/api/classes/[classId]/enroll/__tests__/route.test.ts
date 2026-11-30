@@ -137,6 +137,18 @@ describe("POST /api/classes/[classId]/enroll", () => {
     expect(res.status).toBe(404);
   });
 
+  it.each(["SUSPENDED", "BANNED"])("returns 403 when the tutor's account is %s", async (status) => {
+    getServerSessionMock.mockResolvedValue({ user: { id: "l1", role: "STUDENT_LEARNER" } });
+    tutorClassFindUnique.mockResolvedValue({
+      ...futureClass,
+      tutorProfile: { userId: "tutorU1", user: { gradeLevel: "GRADE_10", status } },
+    });
+
+    const res = await POST(makeRequest("POST"), makeParams());
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toMatch(/not available for enrollment/i);
+  });
+
   it("returns 400 when the class is not scheduled", async () => {
     getServerSessionMock.mockResolvedValue({ user: { id: "l1", role: "STUDENT_LEARNER" } });
     tutorClassFindUnique.mockResolvedValue({ ...futureClass, status: "CANCELLED" });

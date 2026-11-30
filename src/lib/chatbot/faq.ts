@@ -34,7 +34,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: "Why can't I see the tutor's / learner's real name?",
     answer:
       "Katuwang enforces double-blind anonymity as required by RA 10173 (the Data Privacy Act). Learners and tutors only ever see each other's anonymous ID (STU-#### or TUT-####), never real names, emails or contact details.",
-    keywords: ["name", "real", "anonymous", "identity", "privacy", "hidden", "why"],
+    keywords: ["name", "real", "anonymous", "identity", "privacy", "hidden"],
   },
   {
     id: "faq_anon_id",
@@ -47,21 +47,21 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     id: "faq_grades",
     question: "What grade levels does Katuwang serve?",
     answer: "Junior and Senior High School — Grades 7 to 12 — under the Philippine K-12 framework.",
-    keywords: ["grade", "level", "year", "junior", "senior", "high", "school", "who"],
+    keywords: ["grade", "level", "year", "junior", "senior", "high", "school"],
   },
   {
     id: "faq_subjects",
     question: "What subjects are offered?",
     answer:
-      "Mathematics, Science, English, Filipino, Social Studies, Values & Personal Development, Arts/PE/Health, Business & Entrepreneurship, Research & Digital Literacy, and Miscellaneous. Cooking, baking, computer servicing and other practical skills are topics under Miscellaneous.",
-    keywords: ["subject", "offer", "available", "math", "english", "science", "filipino", "which"],
+      "Junior High (Grades 7–10) covers the core subjects: Math, Science, English, Filipino, Araling Panlipunan, Edukasyon sa Pagpapakatao, TLE, Music, Arts, PE and Health. Senior High (Grades 11–12) adds its own subjects such as General Mathematics, Pre-Calculus, Basic Calculus, Biology, Chemistry, Physics, Research, Business and the TVL skills subjects. The subject picker in Auto Match and Browse Classes shows the full list for your grade.",
+    keywords: ["subject", "offer", "available", "math", "english", "science", "filipino", "list"],
   },
   {
     id: "faq_become_tutor",
     question: "How do I become a tutor?",
     answer:
       "Register as a tutor, then for each topic you want to teach take its qualifying assessment from the Assessments page. Once you pass and are CERTIFIED for a topic, you can create classes for it.",
-    keywords: ["become", "tutor", "apply", "register", "certify", "how", "start", "teach"],
+    keywords: ["become", "tutor", "apply", "register", "certify"],
     roles: [TUTOR],
     link: { href: "/tutor/assessments", label: "Assessments" },
   },
@@ -70,7 +70,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: "What happens after I pass a topic assessment?",
     answer:
       "Depending on the platform setting, you're either certified for that topic immediately, or a pending certification is created for an admin to confirm. Once CERTIFIED, that topic is available when you create a class.",
-    keywords: ["pass", "assessment", "after", "certify", "result", "next", "score"],
+    keywords: ["pass", "assessment", "after", "certify", "result", "score"],
     roles: [TUTOR],
   },
   {
@@ -78,7 +78,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: "How does tutor matching work?",
     answer:
       "Auto Match scores each scheduled class against what you enter using a weighted formula: subject, topic overlap, grade-level compatibility, and how well the class's session times fit your preferred slots. Higher score = better fit.",
-    keywords: ["match", "matching", "work", "score", "algorithm", "how", "rank", "recommend"],
+    keywords: ["match", "auto", "score", "algorithm", "rank", "formula", "weight"],
     roles: [LEARNER],
     link: { href: "/learner/match", label: "Auto Match" },
   },
@@ -87,7 +87,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: "What if no class matches what I need?",
     answer:
       "Post a class request from My Requests. Pick the subject, topics, your grade level and preferred times; a tutor can accept it and build a class for you. You can also send it to one specific tutor.",
-    keywords: ["no", "match", "nothing", "empty", "request", "cant", "find", "fallback"],
+    keywords: ["no", "match", "nothing", "empty", "request", "fallback"],
     roles: [LEARNER],
     link: { href: "/learner/tutors?tab=requests", label: "Request Tutor" },
   },
@@ -96,7 +96,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: "My class was cancelled — what now?",
     answer:
       "You'll get a notification. If your enrolment came from a class request, that request re-opens automatically so a tutor can pick it up again. Otherwise, browse for another class or post a new request.",
-    keywords: ["cancel", "cancelled", "class", "removed", "gone", "what", "now"],
+    keywords: ["cancel", "class", "removed", "gone"],
     roles: [LEARNER],
   },
   {
@@ -112,7 +112,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: "Can the chatbot tutor me or answer schoolwork?",
     answer:
       "No. I only help with navigating Katuwang, answering questions about how it works, and (for learners) suggesting classes. For actual tutoring, enrol in a class or post a class request.",
-    keywords: ["tutor", "teach", "answer", "homework", "schoolwork", "solve", "explain"],
+    keywords: ["answer", "homework", "schoolwork", "solve", "explain", "chatbot", "bot"],
   },
   {
     id: "faq_file_upload",
@@ -126,7 +126,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: "What data does Katuwang collect and how is it used?",
     answer:
       "Only what's needed to run peer tutoring: your account details (kept private from peers), your enrolments, requests and assessment results. Analytics are aggregate-only — no profiling, prediction or data mining.",
-    keywords: ["data", "collect", "privacy", "information", "use", "store", "gdpr", "consent"],
+    keywords: ["data", "collect", "privacy", "information", "store", "gdpr", "consent"],
   },
 
   // ── v1.1 usability-pass additions (2026-09-04) — each grounded in a role
@@ -137,7 +137,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: "What's the difference between a learner and a tutor account?",
     answer:
       "A learner browses and joins classes to get help; a tutor gets CERTIFIED in topics and creates classes to teach them. Each account has exactly one role, fixed at registration.",
-    keywords: ["role", "learner", "tutor", "difference", "account", "both"],
+    keywords: ["role", "learner", "tutor", "difference", "both"],
   }, // CLAUDE.md — three-role model
   {
     id: "faq_pending_approval",
@@ -158,8 +158,8 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     question: "Is there a limit to how many learners can join a class?",
     answer:
       "Yes — every class has a maximum capacity the tutor sets when creating it. Once it's full you can't enrol; a tutor also can't lower capacity below the class's current enrolment.",
-    keywords: ["capacity", "limit", "full", "size", "max", "seats"],
-    roles: [LEARNER],
+    keywords: ["capacity", "limit", "full", "size", "max", "seat", "many", "class"],
+    roles: [LEARNER, TUTOR],
   }, // docs/roles/TUTOR.md — capacity, "cannot reduce below enrollment"
   {
     id: "faq_multi_topic_class",
@@ -194,9 +194,9 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     id: "faq_email_notifications",
     question: "Will I get emails from Katuwang?",
     answer:
-      "Only for a password reset. Everything else — new matches, request updates, approvals, moderation — arrives as an in-app notification, not an email.",
+      "Only for account security and certificates: the verification code when you sign up, password-recovery codes, checking a recovery email address, and your completion certificate. Everything else (new matches, request updates, approvals, moderation) arrives as an in-app notification.",
     keywords: ["email", "notify", "notification", "inbox", "mail"],
-  }, // src/lib/mail.ts — sendMail only used by forgot-password
+  }, // sendMail callers: register, resend-verification, forgot-password, recovery-email, certificates
   {
     id: "faq_offline_mobile",
     question: "Does Katuwang work offline or as a mobile app?",
@@ -208,7 +208,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     id: "faq_report_problem",
     question: "How do I report a problem with a class or a user?",
     answer:
-      "There's no self-service report button yet — flag it to your school/TRIS coordinator so an admin can review and moderate through the admin tools.",
+      "Use the Report button. Learners can report a class from its page, or a tutor from their profile once they have joined one of that tutor's classes. Tutors can report a learner from the Students page. Your reports and their status are listed on the Reports page, and an admin reviews each one.",
     keywords: ["report", "problem", "issue", "complain", "flag", "abuse"],
-  }, // no learner/tutor-facing report route exists — answered honestly
+  }, // src/components/reports/ReportButton.tsx + /learner/reports, /tutor/reports
 ];

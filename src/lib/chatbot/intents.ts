@@ -22,6 +22,7 @@ export const INTENTS: Intent[] = [
       /\b(recommend|suggest|find|look(ing)? for|need|want)\b.*\b(class|tutor|help|lesson)\b/,
       /\bhelp me (with|in)\b/,
       /\bi need help\b/,
+      /\b(may|meron|is there|are there|any)\b.*\b(class|classes|klase|tutor|tutors)\b/,
     ],
     response: { text: "" }, // built in respond.ts from live matches
     suggestions: ["Recommend a math class", "Find me a science tutor", "Post a class request"],
@@ -45,7 +46,7 @@ export const INTENTS: Intent[] = [
     category: "nav",
     roles: [LEARNER],
     keywords: ["leave", "class", "enroll"],
-    patterns: [/\b(leave|unenroll|drop out of|cancel)\b.*\bclass\b/],
+    patterns: [/\b(leave|unenroll|drop out of|cancel)\b.*\bclass\b/, /\b(unenroll|un-enroll|drop out)\b/],
     response: {
       text: "Go to My Classes, open the class, and use Unenroll. You can only unenroll while the class is still scheduled.",
     },
@@ -55,7 +56,7 @@ export const INTENTS: Intent[] = [
     id: "nav_matching",
     category: "nav",
     roles: [LEARNER],
-    keywords: ["match", "recommend", "auto", "score", "how"],
+    keywords: ["match", "recommend", "auto", "score"],
     patterns: [/\bhow\b.*\bmatch(ing)?\b/, /\bauto match\b/],
     response: {
       text: "Auto Match ranks scheduled classes for you using a weighted score — subject, topic overlap, grade-level fit, and how well the schedule matches your preferred times. Open Auto Match and enter what you need.",
@@ -85,11 +86,71 @@ export const INTENTS: Intent[] = [
     },
     link: { href: "/learner/tutors", label: "Find Tutors" },
   },
+
+  {
+    id: "nav_session_tests",
+    category: "nav",
+    roles: [LEARNER],
+    keywords: ["pre", "post", "pretest", "posttest", "test"],
+    patterns: [/\bpre-?\s?tests?\b/, /\bpost-?\s?tests?\b/, /\b(take|answer)\b.*\btests?\b/],
+    response: {
+      text: "A session can have a short pre-test before it and a post-test after it, so you and your tutor can see what you learned. Open the class from My Classes and take whichever test your tutor has opened. Your scores appear on My Progress.",
+    },
+    link: { href: "/learner/my-classes", label: "My Classes" },
+    suggestions: ["Where are my test results?"],
+  },
+  {
+    id: "nav_test_results",
+    category: "nav",
+    roles: [LEARNER],
+    keywords: ["result", "score", "progress", "improvement"],
+    patterns: [/\b(my|see|view|check)\b.*\b(results?|scores?|progress)\b/, /\bhow did i do\b/],
+    response: {
+      text: "My Progress shows your pre-test and post-test score for each session, so you can see how much you improved.",
+    },
+    link: { href: "/learner/progress", label: "My Progress" },
+  },
+  {
+    id: "nav_certificates",
+    category: "nav",
+    roles: [LEARNER],
+    keywords: ["certificate", "completion"],
+    patterns: [/\bcertificates?\b/],
+    response: {
+      text: "When your tutor marks a class complete, your completion certificate appears in My Certificates. A copy is also emailed to you.",
+    },
+    link: { href: "/learner/certificates", label: "My Certificates" },
+  },
+  {
+    id: "nav_next_session",
+    category: "nav",
+    roles: [LEARNER],
+    keywords: ["next", "upcoming", "schedule"],
+    patterns: [/\b(next|upcoming)\b.*\b(class|session)\b/, /\bwhen\b.*\b(class|session)\b/, /\bwhat time\b/],
+    response: {
+      text: "Your Overview page lists your sessions for the next 7 days, with times in Philippine time. My Classes shows every session of each class you're in.",
+    },
+    link: { href: "/learner", label: "Overview" },
+  },
+  {
+    id: "nav_report",
+    category: "nav",
+    roles: [LEARNER, TUTOR],
+    keywords: ["report", "flag", "complain", "abuse"],
+    patterns: [/\breport\b.*\b(tutor|learner|student|class|user|someone)\b/, /\bhow\b.*\breport\b/],
+    response: (ctx) => ({
+      text:
+        ctx.role === LEARNER
+          ? "Use the Report button on the class page, or on a tutor's profile once you've joined one of their classes. The Reports page lists what you've reported and its status; an admin reviews each one."
+          : "Open the learner from Students and use the Report button. The Reports page lists what you've reported and its status; an admin reviews each one.",
+    }),
+    link: (ctx) => ({ href: portalPath(ctx.role, "/reports"), label: "Reports" }),
+  },
   {
     id: "nav_my_classes",
     category: "nav",
     roles: "all",
-    keywords: ["class", "schedule", "upcoming", "where"],
+    keywords: ["class", "schedule", "upcoming"],
     patterns: [/\bmy classes\b/, /\bmy schedule\b/, /\bupcoming (class|session)\b/],
     response: (ctx) => ({
       text:
@@ -184,7 +245,7 @@ export const INTENTS: Intent[] = [
     id: "nav_certify",
     category: "nav",
     roles: [TUTOR],
-    keywords: ["certify", "assessment", "qualify", "teach", "how", "become"],
+    keywords: ["certify", "assessment", "qualify", "become"],
     patterns: [/\bhow\b.*\b(certif|qualif)/, /\bget certified\b/, /\btake (the )?assessment\b/],
     response: {
       text: "Open Assessments, pick a topic, and take its qualifying quiz. Pass it and you're either certified straight away or sent to an admin for confirmation, depending on the platform setting. Once CERTIFIED you can create classes for that topic.",
@@ -206,7 +267,7 @@ export const INTENTS: Intent[] = [
     id: "nav_students",
     category: "nav",
     roles: [TUTOR],
-    keywords: ["student", "learner", "roster", "who", "enrolled"],
+    keywords: ["learner", "roster", "enrolled"],
     patterns: [/\bmy students\b/, /\bwho (is|are)\b.*\benrolled\b/],
     response: {
       text: "Students lists every learner across your classes (by anonymous ID). Open a class for its per-class roster.",
@@ -245,6 +306,28 @@ export const INTENTS: Intent[] = [
       text: "If a topic doesn't have enough questions to take its assessment, open Assessments and use \"Request questions\" on that topic — an admin will add more.",
     },
     link: { href: "/tutor/assessments", label: "Assessments" },
+  },
+
+  {
+    id: "nav_session_test_builder",
+    category: "nav",
+    roles: [TUTOR],
+    keywords: ["pre", "post", "pretest", "posttest", "test"],
+    patterns: [/\bpre-?\s?tests?\b/, /\bpost-?\s?tests?\b/, /\b(create|make|add|build|set up)\b.*\btests?\b/],
+    response: {
+      text: "Open the class, then the session, and choose its test. Use \"Create the test\", add questions with \"Add from bank\" or \"Write a question\", and publish it so learners can take the pre-test. After the session, use \"Publish post-test\".",
+    },
+    link: { href: "/tutor/classes", label: "Classes" },
+  },
+  {
+    id: "nav_grade_rule",
+    category: "nav",
+    roles: [TUTOR],
+    keywords: ["grade", "level", "teach"],
+    patterns: [/\bteach\b.*\bgrade\b/, /\bgrade\b.*\b(teach|handle|tutor)\b/],
+    response: {
+      text: "You can teach classes for your own grade level or lower. A Grade 11 tutor can teach Grades 7 to 11 but not Grade 12. A class with no target grade is open to every grade.",
+    },
   },
 
   // ── Navigation — admin ───────────────────────────────────────────────
@@ -385,6 +468,16 @@ export const INTENTS: Intent[] = [
       text: "I'm the Katuwang assistant. I can point you to the right page, answer common questions about how the platform works, and (for learners) suggest classes that fit what you need. I don't run tutoring sessions myself.",
     },
     suggestions: ["How do I enroll?", "Why can't I see real names?", "Is Katuwang free?"],
+  },
+  {
+    id: "smalltalk_about",
+    category: "smalltalk",
+    roles: "all",
+    keywords: ["made", "creator", "developer", "built", "about"],
+    patterns: [/\bwho (made|built|created|developed)\b/, /\babout (this )?(app|katuwang|platform|site)\b/, /\bwhat is katuwang\b/],
+    response: {
+      text: "Katuwang is a free peer-tutoring platform for TRIS Junior and Senior High students, built as a capstone project. Learners find classes and tutors; tutors get certified in topics and teach them.",
+    },
   },
   {
     id: "smalltalk_thanks",
