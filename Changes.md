@@ -8,6 +8,7 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [117](#part-117) | **Demo admin seed script (`scripts/seed-demo-admins.ts`)** | Ten ADMIN logins, `demoadmin1@katuwang.test` to `demoadmin10@katuwang.test`, password `Katuwang_007`. Dry run by default; `--confirm` writes; re-running resets them; `--remove --confirm` deletes them. | See Part 117 below. |
 | [116](#part-116) | **Auto Match: only classes the learner can join, ranked by topic first** | Suspended or banned tutors' classes no longer appear in Auto Match, Browse Classes or chatbot recommendations, and can't be joined by link. Classes that clash with the learner's schedule are left out. Schedule fit is now a share of sessions, so it can't outrank topic relevance. "Request a class" opens the request form already filled in. | See Part 116 below. |
 | [115](#part-115) | **Chatbot: no more confident wrong answers** | Generic words ("how", "what", "class") no longer trigger unrelated FAQs. New answers for unenrolling, pre/post tests, test results, certificates, next session, reporting, the tutor grade rule and "who made this". Class recommendations use the current 47-subject catalog and the learner's grade. Outdated report, email and subjects answers corrected. | See Part 115 below. |
 | [114](#part-114) | **Defense demo seed script (`prisma/seedDefenseDemo.ts`)** | One tutor and one learner for the final defense: a completed class with pre-test (40%) and post-test (80%) results, and a scheduled class with no test activity. Dry run by default; writes only with `--confirm`. | See Part 114 below. |
@@ -4110,6 +4111,12 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 - All 113 test files and 874 tests passing (`pnpm exec vitest run`).
 - `pnpm exec tsc --noEmit` clean (0 errors).
 - `pnpm lint` clean (0 errors).
+
+<a id="part-117"></a>
+## Part 117 — Demo admin seed script (2026-12-01)
+
+New `scripts/seed-demo-admins.ts` (`pnpm seed:demo-admins`) creates `demoadmin1@katuwang.test` to `demoadmin10@katuwang.test` as ADMIN accounts with password `Katuwang_007`, using the same row shape as admins created from the admin portal (`src/app/api/admin/admins/route.ts`): ACTIVE, email verified, `GRADE_12`, section `ADMIN`, next `ADM-####` from `generateAnonymousId("ADMIN")`, bcrypt via `hashPassword`.
+Dry run by default. `--confirm` creates missing accounts and resets existing demo admins (password, ACTIVE, verified; anonymous ID kept). `--remove --confirm` deletes them one by one, keeping any admin whose history (audit-log entries, reviews) blocks deletion. An email that belongs to a learner, tutor or super admin is never changed. Documented in `prisma/SEED_ACCOUNTS.md`; plan in `docs/plans/demo-admin-seed.md`. Not yet run against a database.
 
 <a id="part-116"></a>
 ## Part 116 — Auto Match: only classes the learner can join, ranked by topic first (2026-11-30)

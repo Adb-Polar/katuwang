@@ -20,6 +20,7 @@
     "db:studio": "prisma studio",
     "names:cleanup": "tsx scripts/cleanup-user-names.ts",
     "seed:super-admin": "tsx scripts/seed-super-admin.ts",
+    "seed:demo-admins": "tsx scripts/seed-demo-admins.ts",
     "seed": "tsx prisma/seed.ts",
     "seed:curriculum": "tsx prisma/seedCurriculum.ts",
     "seed:rebuild": "tsx scripts/run-curriculum-rebuild.ts",

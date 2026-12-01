@@ -21,6 +21,17 @@ The previous demo seed used `password123` for newly created test accounts.
 The historical accounts below may exist in older development databases; the
 current seed does not create them or change their passwords.
 
+## Demo admins
+
+`scripts/seed-demo-admins.ts` creates ten ADMIN accounts, `demoadmin1@katuwang.test` to
+`demoadmin10@katuwang.test`, all with password `Katuwang_007`. Anonymous IDs are the next free `ADM-####`.
+
+```sh
+pnpm seed:demo-admins                    # dry run: shows what would change
+pnpm seed:demo-admins --confirm          # create missing accounts, reset existing ones
+pnpm seed:demo-admins --remove --confirm # delete them (admins with history are kept)
+```
+
 ## Super Admin
 
 | Anonymous ID | Email                    | Name        | Role        |

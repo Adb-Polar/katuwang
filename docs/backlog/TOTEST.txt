@@ -1464,3 +1464,7 @@ Auto Match fixes (Changes.md Part 116)
  [ ] Auto Match hides a class whose session overlaps one you're enrolled in.
  [ ] An Auto Match search with no results: "Request a class" opens the request form with the subject and topics already filled in.
 
+Demo admin seed (Changes.md Part 117)
+ [ ] `pnpm seed:demo-admins --confirm` on a dev database creates 10 admins; log in as demoadmin3@katuwang.test / Katuwang_007 and land in the admin portal.
+ [ ] Running it again reports "reset" for all 10 and creates no duplicates; `--remove --confirm` deletes them.
+
