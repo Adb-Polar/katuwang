@@ -5,6 +5,8 @@ import Link from "next/link";
 import { CheckCircle, MailCheck } from "lucide-react";
 import AuthHeading from "./AuthHeading";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
+import { schemaError } from "@/lib/formValidation";
+import { verifyEmailSchema } from "@/lib/validations/emailVerification";
 import ResendVerificationButton from "@/components/auth/ResendVerificationButton";
 
 export default function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }) {
@@ -16,6 +18,11 @@ export default function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: 
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const invalid = schemaError(verifyEmailSchema, { email, code });
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
     setSubmitting(true);
     setError("");
     try {

@@ -11,6 +11,14 @@ export const forgotPasswordSchema = z.object({
     .pipe(z.string().email("Enter a valid email address.").max(191)),
 });
 
+/** The new-password half of a reset, checked in the browser before submitting. */
+export const newPasswordSchema = z.object({
+  password: passwordField,
+  confirmPassword: z.string(),
+}).refine(({ password, confirmPassword }) => password === confirmPassword, {
+  message: "Passwords do not match.", path: ["confirmPassword"],
+});
+
 /** Reset authorization (from a cookie or legacy link) plus the new password. */
 export const resetPasswordSchema = z.object({
   token: z.string().min(1, "Reset token is required.").max(256),

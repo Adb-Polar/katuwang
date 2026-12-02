@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GradeLevel } from "@prisma/client";
+import { GRADE_LEVEL_VALUES } from "@/lib/gradeLevels";
 import { passwordField } from "@/lib/validations/password";
 import { personNameField } from "@/lib/validations/personNameField";
 import { LRN, SECTION_NAME } from "@/lib/validations/textRules";
@@ -23,7 +23,7 @@ export const commonRegisterSchema = z.object({
     .pipe(z.string().email("Invalid recovery email address.").max(191, "Recovery email cannot exceed 191 characters."))
     .optional()
     .or(z.literal("")),
-  gradeLevel: z.nativeEnum(GradeLevel, {
+  gradeLevel: z.enum(GRADE_LEVEL_VALUES, {
     message: "Invalid grade level.",
   }),
   // Stored in the `studentIdNumber` column; the value is the learner's LRN.

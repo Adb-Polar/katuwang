@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { MINUTE_MS } from "@/lib/datetime";
+import { readDeviceId } from "@/lib/deviceId";
+import { ruleFor, type LimitRule, type RateLimitRuleName } from "@/lib/rateLimitRules";
 
 /**
  * Tiny in-memory fixed-window rate limiter.
@@ -15,15 +17,15 @@ interface Window {
   resetAt: number;
 }
 
-const buckets = new Map<string, Window>();
+const windows = new Map<string, Window>();
 let lastSweep = 0;
 
 /** Drop expired buckets at most once a minute so the Map can't grow unbounded. */
 function sweep(now: number): void {
   if (now - lastSweep < MINUTE_MS) return;
   lastSweep = now;
-  for (const [key, win] of buckets) {
-    if (win.resetAt <= now) buckets.delete(key);
+  for (const [key, win] of windows) {
+    if (win.resetAt <= now) windows.delete(key);
   }
 }
 
@@ -38,9 +40,9 @@ export function rateLimit(key: string, limit: number, windowMs: number): RateLim
   const now = Date.now();
   sweep(now);
 
-  const win = buckets.get(key);
+  const win = windows.get(key);
   if (!win || win.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
+    windows.set(key, { count: 1, resetAt: now + windowMs });
     return { ok: true, retryAfter: 0 };
   }
 
@@ -59,7 +61,7 @@ export function rateLimitEnabled(): boolean {
   return !process.env.VITEST && process.env.RATE_LIMIT_DISABLED !== "1";
 }
 
-type HeaderBag =
+export type HeaderBag =
   | Headers
   | Record<string, string | string[] | undefined>
   | undefined;
@@ -86,4 +88,60 @@ export function tooManyRequests(retryAfter: number): NextResponse {
     { error: "Too many requests. Please slow down and try again shortly." },
     { status: 429, headers: { "Retry-After": String(retryAfter) } }
   );
+}
+
+/** One counter to check: `key` is the bucket, `rule` its limit. */
+export interface Bucket {
+  key: string;
+  rule: LimitRule;
+}
+
+/** Shorthand for a bucket using the env-resolved limits of `name`. */
+export function bucket(key: string, name: RateLimitRuleName): Bucket {
+  return { key, rule: ruleFor(name) };
+}
+
+function combine(results: RateLimitResult[]): RateLimitResult {
+  const blocked = results.filter((result) => !result.ok);
+  if (blocked.length === 0) return { ok: true, retryAfter: 0 };
+  return { ok: false, retryAfter: Math.max(...blocked.map((result) => result.retryAfter)) };
+}
+
+/** Records one hit on every bucket; blocked when any of them is over its limit. */
+export function checkLimits(buckets: Bucket[]): RateLimitResult {
+  return combine(buckets.map(({ key, rule }) => rateLimit(key, rule.max, rule.windowSec * 1000)));
+}
+
+/** Like {@link checkLimits} but without recording a hit. */
+export function peekLimits(buckets: Bucket[]): RateLimitResult {
+  const now = Date.now();
+  return combine(
+    buckets.map(({ key, rule }) => {
+      const win = windows.get(key);
+      if (!win || win.resetAt <= now || win.count < rule.max) return { ok: true, retryAfter: 0 };
+      return { ok: false, retryAfter: Math.max(1, Math.ceil((win.resetAt - now) / 1000)) };
+    })
+  );
+}
+
+/**
+ * The per-device bucket plus the network-wide per-IP ceiling for `scope`.
+ * Requests without a valid `kt-device` cookie share one `nodevice` bucket per
+ * IP, so clearing cookies never earns a fresh device allowance.
+ */
+export function deviceBuckets(
+  headers: HeaderBag,
+  scope: string,
+  rules: { device: RateLimitRuleName; ip: RateLimitRuleName }
+): Bucket[] {
+  const ip = clientIp(headers);
+  const device = readDeviceId(headers) ?? `nodevice:${ip}`;
+  return [bucket(`${scope}:dev:${device}`, rules.device), bucket(`${scope}:ip:${ip}`, rules.ip)];
+}
+
+/** Records a hit on every bucket and returns a 429 when any is over its limit; `null` when allowed or disabled. */
+export function limitOr429(buckets: Bucket[]): NextResponse | null {
+  if (!rateLimitEnabled()) return null;
+  const result = checkLimits(buckets);
+  return result.ok ? null : tooManyRequests(result.retryAfter);
 }

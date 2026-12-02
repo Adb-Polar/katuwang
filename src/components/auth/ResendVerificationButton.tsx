@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
+import { schemaError } from "@/lib/formValidation";
+import { resendVerificationSchema } from "@/lib/validations/emailVerification";
 
 export default function ResendVerificationButton({ email }: { email: string }) {
   const [sending, setSending] = useState(false);
@@ -9,6 +11,11 @@ export default function ResendVerificationButton({ email }: { email: string }) {
   const [error, setError] = useState("");
 
   const handleResend = async () => {
+    const invalid = schemaError(resendVerificationSchema, { email });
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
     setSending(true);
     setError("");
     try {

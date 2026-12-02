@@ -1,21 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { HOUR_MS } from "@/lib/datetime";
 import { notifyMany } from "@/lib/notifications";
-import { clientIp, rateLimit, rateLimitEnabled, tooManyRequests } from "@/lib/rateLimit";
+import { deviceBuckets, limitOr429 } from "@/lib/rateLimit";
 import { withQueue } from "@/lib/requestQueue";
 import { contactCategoryLabel, contactMessageSchema } from "@/lib/validations/contact";
-
-const MAX_MESSAGES_PER_HOUR = 5;
 
 // ─── POST: Send a message to the administrators ─────────────────────────────
 // Public on purpose: the people who need it most are logged out, suspended or banned.
 async function handlePost(req: NextRequest) {
   try {
-    if (rateLimitEnabled()) {
-      const limit = rateLimit(`contact:ip:${clientIp(req.headers)}`, MAX_MESSAGES_PER_HOUR, HOUR_MS);
-      if (!limit.ok) return tooManyRequests(limit.retryAfter);
-    }
+    const limited = limitOr429(deviceBuckets(req.headers, "contact", { device: "CONTACT_DEVICE", ip: "CONTACT_IP" }));
+    if (limited) return limited;
 
     const body = await req.json().catch(() => null);
     const result = contactMessageSchema.safeParse(body);

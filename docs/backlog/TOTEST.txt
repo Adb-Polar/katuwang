@@ -1468,3 +1468,11 @@ Demo admin seed (Changes.md Part 117)
  [ ] `pnpm seed:demo-admins --confirm` on a dev database creates 10 admins; log in as demoadmin3@katuwang.test / Katuwang_007 and land in the admin portal.
  [ ] Running it again reports "reset" for all 10 and creates no duplicates; `--remove --confirm` deletes them.
 
+Device rate limits + client-first validation (Changes.md Part 118)
+ [ ] Open /login in a fresh browser: DevTools > Application > Cookies shows `kt-device` (HttpOnly). Logged out, /learner still redirects to sign-in.
+ [ ] Set RATE_LIMIT_REGISTER_DEVICE_MAX=2, restart, and register from two browser profiles on the same machine and network: each profile gets its own 2 before a 429.
+ [ ] With RATE_LIMIT_REGISTER_IP_MAX=3: after 3 registrations across profiles on one network, the next is refused even with cookies cleared.
+ [ ] Sign in and out of the same account 15 times: no "Too many sign-in attempts". Then enter a wrong password 11 times: the 11th is refused.
+ [ ] Register with "password123", a 51-character first name or a bad LRN: the error shows inline and the Network tab shows no /api/register request.
+ [ ] Same for reset password (common password), verify email (5-digit code), contact (19-character message) and profile recovery email (bad address): no request is sent.
+ [ ] A valid registration, reset, verification and contact message still go through.

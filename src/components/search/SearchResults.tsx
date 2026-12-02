@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  MAX_QUERY_LENGTH,
   MIN_QUERY_LENGTH,
   PAGE_RESULTS_PER_GROUP,
   fallbackScope,
@@ -83,7 +84,7 @@ export default function SearchResults({
             type="text"
             defaultValue={q}
             minLength={MIN_QUERY_LENGTH}
-            maxLength={100}
+            maxLength={MAX_QUERY_LENGTH}
             required
             autoComplete="off"
             className="input input-bordered w-full"

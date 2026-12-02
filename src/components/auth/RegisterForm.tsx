@@ -1,6 +1,7 @@
 "use client";
 
-import { reportFieldError, reportServerFieldErrors } from "@/lib/formValidation";
+import { reportFieldError, reportServerFieldErrors, validateForm } from "@/lib/formValidation";
+import { registerSchema } from "@/lib/validations/auth";
 
 import ValidatedForm from "@/components/ui/ValidatedForm";
 
@@ -77,8 +78,11 @@ export default function RegisterForm({ type }: { type: RegisterType }) {
       return;
     }
 
-    if (form.password.length < 8) {
-      reportFieldError(e.currentTarget, "Password", "Password must be at least 8 characters.");
+    const payload = { type, ...form, studentIdNumber: form.studentIdNumber.trim(), adviserTeacherName: form.adviserTeacherName.trim() };
+    // Same schema as the API: a bad input never reaches the rate-limited route.
+    const checked = validateForm(validationForm, registerSchema, payload);
+    if (!checked.ok) {
+      if (!checked.reported) setError(checked.message);
       return;
     }
 
@@ -88,7 +92,7 @@ export default function RegisterForm({ type }: { type: RegisterType }) {
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, ...form, studentIdNumber: form.studentIdNumber.trim(), adviserTeacherName: form.adviserTeacherName.trim() }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();

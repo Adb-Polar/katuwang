@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { SECTION_NAME } from "@/lib/validations/textRules";
-import { GradeLevel } from "@prisma/client";
+import { GRADE_LEVEL_VALUES } from "@/lib/gradeLevels";
 
 export { normalizeContactInfo } from "@/lib/contactInfo";
 
@@ -19,7 +19,7 @@ export const updateProfileSchema = z.object({
     .or(z.literal("")),
   section: z.string().trim().min(1, "Section is required.").max(50, "Section cannot exceed 50 characters.")
     .regex(SECTION_NAME.regex, `Section: ${SECTION_NAME.message}`).optional(),
-  gradeLevel: z.nativeEnum(GradeLevel, { message: "Select a valid grade level." }).optional(),
+  gradeLevel: z.enum(GRADE_LEVEL_VALUES, { message: "Select a valid grade level." }).optional(),
   recoveryEmail: z
     .string()
     .trim()

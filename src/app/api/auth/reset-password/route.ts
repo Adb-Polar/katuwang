@@ -5,18 +5,15 @@ import { hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { resetPasswordSchema } from "@/lib/validations/passwordReset";
 import { hashResetToken } from "@/lib/passwordReset";
-import { rateLimit, rateLimitEnabled, clientIp, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { deviceBuckets, limitOr429 } from "@/lib/rateLimit";
 
 const INVALID = { error: "This password reset authorization is invalid or has expired. Request a new code." };
 
 // ─── POST: Complete a password reset ──────────────────────────────────────────
 export async function POST(req: NextRequest) {
   try {
-    if (rateLimitEnabled()) {
-      const limited = rateLimit(`reset:ip:${clientIp(req.headers)}`, 10, 15 * MINUTE_MS);
-      if (!limited.ok) return tooManyRequests(limited.retryAfter);
-    }
+    const limited = limitOr429(deviceBuckets(req.headers, "reset", { device: "RESET_PASSWORD_DEVICE", ip: "RESET_PASSWORD_IP" }));
+    if (limited) return limited;
 
     const body = await req.json().catch(() => null);
     // Explicit tokens keep previously issued reset links working. New OTP

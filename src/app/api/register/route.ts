@@ -6,8 +6,7 @@ import { getAllowedEmailDomains, getSetting } from "@/lib/settings";
 import { emailDomainNotAllowedMessage, isEmailDomainAllowed } from "@/lib/validations/email";
 import { registerAccount } from "@/lib/registration";
 import { sendMail, renderVerificationEmail } from "@/lib/mail";
-import { rateLimit, rateLimitEnabled, clientIp, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { deviceBuckets, limitOr429 } from "@/lib/rateLimit";
 
 // ─── Registration Handler ─────────────────────────────────────────────────────
 
@@ -22,10 +21,8 @@ const TUTOR_SUCCESS_MESSAGE =
 
 export async function POST(req: NextRequest) {
   try {
-    if (rateLimitEnabled()) {
-      const limited = rateLimit(`register:ip:${clientIp(req.headers)}`, 5, 60 * MINUTE_MS);
-      if (!limited.ok) return tooManyRequests(limited.retryAfter);
-    }
+    const limited = limitOr429(deviceBuckets(req.headers, "register", { device: "REGISTER_DEVICE", ip: "REGISTER_IP" }));
+    if (limited) return limited;
 
     const registrationOpen = await getSetting("registrationOpen");
     if (!registrationOpen) {

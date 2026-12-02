@@ -6,8 +6,7 @@ import { updateProfileSchema } from "@/lib/validations/profile";
 import { recoveryEmailUpdateData, RecoveryEmailError } from "@/lib/recoveryEmail";
 import { generateVerificationCode, hashVerificationCode, verificationCodeExpiry } from "@/lib/emailVerification";
 import { sendMail } from "@/lib/mail";
-import { rateLimit, rateLimitEnabled, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { bucket, limitOr429 } from "@/lib/rateLimit";
 
 const select = { recoveryEmail: true, recoveryEmailVerifiedAt: true } as const;
 export async function GET() {
@@ -37,10 +36,8 @@ export async function POST() {
   try {
     const session = await getActiveServerSession();
     if (!session) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
-    if (rateLimitEnabled()) {
-      const limit = rateLimit(`recovery-send:${session.user.id}`, 3, 15 * MINUTE_MS);
-      if (!limit.ok) return tooManyRequests(limit.retryAfter);
-    }
+    const limited = limitOr429([bucket(`recovery-send:${session.user.id}`, "RECOVERY_EMAIL_SEND")]);
+    if (limited) return limited;
     const user = await prisma.user.findUniqueOrThrow({ where: { id: session.user.id }, select });
     if (!user.recoveryEmail) return NextResponse.json({ error: "Save a recovery email first." }, { status: 400 });
     if (user.recoveryEmailVerifiedAt) return NextResponse.json({ message: "Your recovery email is already verified." });

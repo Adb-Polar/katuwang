@@ -6,6 +6,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AuthHeading from "./AuthHeading";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
+import { schemaError } from "@/lib/formValidation";
+import { forgotPasswordSchema } from "@/lib/validations/passwordReset";
+
+const RECOVERY_CODE = /^\d{8}$/;
 
 type Step = "email" | "verify";
 export default function ForgotPasswordForm() {
@@ -25,6 +29,11 @@ export default function ForgotPasswordForm() {
   }, [cooldown]);
 
   async function request(action: "lookup" | "verify", method?: "primary" | "recovery") {
+    // Checked here first so a typo never spends a rate-limited request.
+    const invalid = action === "lookup"
+      ? schemaError(forgotPasswordSchema, { email, method: method ?? codeMethod })
+      : RECOVERY_CODE.test(code) ? null : "Enter the eight-digit verification code.";
+    if (invalid) { setError(invalid); return; }
     setError(""); setLoading(true);
     try {
       const res = await fetch(action === "lookup" ? "/api/auth/forgot-password" : "/api/auth/recovery", {

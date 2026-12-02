@@ -1,6 +1,7 @@
 "use client";
 
-import { reportFieldError, reportServerFieldErrors } from "@/lib/formValidation";
+import { reportServerFieldErrors, validateForm } from "@/lib/formValidation";
+import { newPasswordSchema } from "@/lib/validations/passwordReset";
 
 import ValidatedForm from "@/components/ui/ValidatedForm";
 
@@ -50,12 +51,10 @@ export default function ResetPasswordForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     const validationForm = e.currentTarget;
     e.preventDefault();
-    if (password.length < 8) {
-      reportFieldError(e.currentTarget, "New Password", "Password must be at least 8 characters.");
-      return;
-    }
-    if (password !== confirm) {
-      reportFieldError(e.currentTarget, "Confirm Password", "Passwords do not match.");
+    // Same password rules as the API, so a rejected password never reaches it.
+    const checked = validateForm(validationForm, newPasswordSchema, { password, confirmPassword: confirm });
+    if (!checked.ok) {
+      if (!checked.reported) setError(checked.message);
       return;
     }
     setError("");

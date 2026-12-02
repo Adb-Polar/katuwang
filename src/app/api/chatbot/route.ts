@@ -7,8 +7,7 @@ import { getSetting } from "@/lib/settings";
 import { chatbotMessageSchema } from "@/lib/validations/chatbot";
 import { getBotReplyWithScore } from "@/lib/chatbot/respond";
 import type { ChatContext } from "@/lib/chatbot/types";
-import { rateLimit, rateLimitEnabled, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { bucket, limitOr429 } from "@/lib/rateLimit";
 
 // ─── POST: ask the intent-based assistant ────────────────────────────────
 async function handlePost(req: NextRequest) {
@@ -19,10 +18,8 @@ async function handlePost(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
     }
 
-    if (rateLimitEnabled()) {
-      const limited = rateLimit(`chatbot:user:${session.user.id}`, 20, MINUTE_MS);
-      if (!limited.ok) return tooManyRequests(limited.retryAfter);
-    }
+    const limited = limitOr429([bucket(`chatbot:user:${session.user.id}`, "CHATBOT")]);
+    if (limited) return limited;
 
     if (!(await getSetting("chatbotEnabled"))) {
       return NextResponse.json({ error: "The assistant is currently unavailable." }, { status: 403 });

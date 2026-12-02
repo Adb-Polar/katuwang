@@ -9,10 +9,9 @@ import { getSubjects, resolveSubjectSlugs } from "@/lib/subjects";
 import { getSetting } from "@/lib/settings";
 import { tutorPoolWhere } from "@/lib/topicRequestVisibility";
 import { portalPath } from "@/lib/portalPaths";
-import { rateLimit, rateLimitEnabled, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { bucket, limitOr429 } from "@/lib/rateLimit";
 import { tutorSearchClauses } from "@/lib/tutorSearch";
-import { PAGE_RESULTS_PER_GROUP, QUICK_RESULTS_PER_GROUP } from "@/lib/searchScopes";
+import { MAX_QUERY_LENGTH, PAGE_RESULTS_PER_GROUP, QUICK_RESULTS_PER_GROUP } from "@/lib/searchScopes";
 import { statusDisplayLabel, subjectDisplayLabel } from "@/lib/displayLabels";
 
 
@@ -78,14 +77,15 @@ async function handleGet(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
     }
 
-    if (rateLimitEnabled()) {
-      const limited = rateLimit(`search:user:${session.user.id}`, 40, MINUTE_MS);
-      if (!limited.ok) return tooManyRequests(limited.retryAfter);
-    }
+    const limited = limitOr429([bucket(`search:user:${session.user.id}`, "SEARCH")]);
+    if (limited) return limited;
 
     const params = new URL(req.url).searchParams;
     const q = (params.get("q") || "").trim();
     if (q.length < 2) return NextResponse.json({ groups: [] });
+    if (q.length > MAX_QUERY_LENGTH) {
+      return NextResponse.json({ error: `Search terms cannot exceed ${MAX_QUERY_LENGTH} characters.` }, { status: 400 });
+    }
 
     // The top-bar dropdown takes the default; the results page asks for more.
     const limitParam = Number.parseInt(params.get("limit") ?? "", 10);

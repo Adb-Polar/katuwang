@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Search, X } from "lucide-react";
-import { MIN_QUERY_LENGTH, fallbackScope, scopesFor, searchPageHref, type Scope } from "@/lib/searchScopes";
+import { MAX_QUERY_LENGTH, MIN_QUERY_LENGTH, fallbackScope, scopesFor, searchPageHref, type Scope } from "@/lib/searchScopes";
 
 interface SearchItem {
   id: string;
@@ -178,6 +178,7 @@ export default function GlobalSearch({ audience = "admin" }: { audience?: "learn
         // `type="text"`, not "search": a search input adds a native clear "x"
         // and native Escape-to-clear, which fights our Escape-to-close.
         type="text"
+        maxLength={MAX_QUERY_LENGTH}
         role="combobox"
         aria-label="Search"
         aria-keyshortcuts="Control+K Meta+K"

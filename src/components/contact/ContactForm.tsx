@@ -7,12 +7,13 @@ import ValidatedForm from "@/components/ui/ValidatedForm";
 import FormField from "@/components/ui/FormField";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import CharCount from "@/components/ui/CharCount";
-import { reportServerFieldErrors } from "@/lib/formValidation";
+import { reportServerFieldErrors, validateForm } from "@/lib/formValidation";
 import { EMAIL_INPUT_MESSAGE, EMAIL_INPUT_PATTERN } from "@/lib/validations/email";
 import {
   CONTACT_CATEGORIES,
   CONTACT_MESSAGE_MAX,
   CONTACT_MESSAGE_MIN,
+  contactMessageSchema,
   type ContactCategoryValue,
 } from "@/lib/validations/contact";
 
@@ -28,8 +29,13 @@ export default function ContactForm({ initialCategory }: { initialCategory?: Con
   const submit = async (e: React.FormEvent) => {
     const form = e.currentTarget;
     e.preventDefault();
-    setSending(true);
     setError("");
+    const checked = validateForm(form, contactMessageSchema, { name, email, category, message });
+    if (!checked.ok) {
+      if (!checked.reported) setError(checked.message);
+      return;
+    }
+    setSending(true);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",

@@ -1,19 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
+import { tooManyRequests } from "@/lib/rateLimit";
 
 const m = vi.hoisted(() => ({
   create: vi.fn(),
   adminsFindMany: vi.fn(),
   notifyMany: vi.fn(),
-  rateLimit: vi.fn(),
-  rateLimitEnabled: vi.fn(),
+  limitOr429: vi.fn(),
 }));
 
 vi.mock("@/lib/notifications", () => ({ notifyMany: m.notifyMany }));
 vi.mock("@/lib/rateLimit", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/rateLimit")>()),
-  rateLimit: m.rateLimit,
-  rateLimitEnabled: m.rateLimitEnabled,
+  limitOr429: m.limitOr429,
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -36,8 +35,7 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
-  m.rateLimitEnabled.mockReturnValue(false);
-  m.rateLimit.mockReturnValue({ ok: true, retryAfter: 0 });
+  m.limitOr429.mockReturnValue(null);
   m.create.mockResolvedValue({ id: "cm1" });
   m.adminsFindMany.mockResolvedValue([{ id: "admin1" }, { id: "super1" }]);
 });
@@ -90,13 +88,13 @@ describe("POST /api/contact", () => {
     expect(json.fieldErrors).toEqual([expect.objectContaining({ path: ["message"] })]);
   });
 
-  it("429 with Retry-After once the sender's address is over the limit", async () => {
-    m.rateLimitEnabled.mockReturnValue(true);
-    m.rateLimit.mockReturnValue({ ok: false, retryAfter: 120 });
+  it("429 with Retry-After once the sender's device or network is over the limit", async () => {
+    m.limitOr429.mockReturnValue(tooManyRequests(120));
     const res = await post(valid, { "x-forwarded-for": "203.0.113.9" });
     expect(res.status).toBe(429);
     expect(res.headers.get("Retry-After")).toBe("120");
-    expect(m.rateLimit).toHaveBeenCalledWith("contact:ip:203.0.113.9", 5, 60 * 60 * 1000);
+    const keys = m.limitOr429.mock.calls[0][0].map((b: { key: string }) => b.key);
+    expect(keys).toEqual(["contact:dev:nodevice:203.0.113.9", "contact:ip:203.0.113.9"]);
     expect(m.create).not.toHaveBeenCalled();
   });
 

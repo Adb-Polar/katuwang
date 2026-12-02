@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { positiveInt } from "@/lib/envNumber";
 
 /**
  * Bounded in-process work queue (load shedding for a single Node instance).
@@ -128,11 +129,6 @@ const LANE_DEFAULTS: Record<QueueLane, QueueOptions> = {
   report: { concurrency: 2, maxQueued: 10, timeoutMs: 20_000 },
   read: { concurrency: 8, maxQueued: 100, timeoutMs: 10_000 },
 };
-
-function positiveInt(raw: string | undefined, fallback: number): number {
-  const value = Number(raw);
-  return Number.isInteger(value) && value > 0 ? value : fallback;
-}
 
 /** `QUEUE_<LANE>_CONCURRENCY` / `_MAX_QUEUED` / `_TIMEOUT_MS` override the defaults. */
 export function laneOptions(lane: QueueLane, env: Record<string, string | undefined> = process.env): QueueOptions {

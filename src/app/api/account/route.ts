@@ -3,8 +3,7 @@ import { busyResponse } from "@/lib/requestQueue";
 import { verifyPassword } from "@/lib/password";
 import { getActiveServerSession } from "@/lib/serverSession";
 import { prisma } from "@/lib/prisma";
-import { rateLimit, rateLimitEnabled, clientIp, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { bucket, limitOr429 } from "@/lib/rateLimit";
 
 export async function DELETE(req: NextRequest) {
   try {
@@ -28,10 +27,8 @@ export async function DELETE(req: NextRequest) {
     if (!session || !["STUDENT_LEARNER", "STUDENT_TUTOR"].includes(session.user.role)) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
     }
-    if (rateLimitEnabled()) {
-      const limited = rateLimit(`account-delete:${session.user.id}:${clientIp(req.headers)}`, 5, 15 * MINUTE_MS);
-      if (!limited.ok) return tooManyRequests(limited.retryAfter);
-    }
+    const limited = limitOr429([bucket(`account-delete:${session.user.id}`, "ACCOUNT_DELETE")]);
+    if (limited) return limited;
     const body = await req.json();
     if (body?.confirm !== "DELETE" || typeof body.password !== "string" || !body.password) {
       return NextResponse.json({ error: "Enter your password and type DELETE to confirm." }, { status: 400 });

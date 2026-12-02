@@ -13,6 +13,7 @@ export type SearchAudience = "learner" | "admin";
 export type Scope = (typeof ADMIN_SCOPES)[number]["value"] | (typeof LEARNER_SCOPES)[number]["value"];
 
 export const MIN_QUERY_LENGTH = 2;
+export const MAX_QUERY_LENGTH = 100;
 /** Rows per group in the top-bar dropdown, and the most the results page asks for. */
 export const QUICK_RESULTS_PER_GROUP = 6;
 export const PAGE_RESULTS_PER_GROUP = 30;

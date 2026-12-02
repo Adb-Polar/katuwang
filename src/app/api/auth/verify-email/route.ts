@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyEmailSchema } from "@/lib/validations/emailVerification";
 import { matchesVerificationCode } from "@/lib/emailVerification";
-import { rateLimit, rateLimitEnabled, clientIp, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { bucket, deviceBuckets, limitOr429 } from "@/lib/rateLimit";
 
 const INVALID = { error: "This verification code is invalid or has expired." };
 
@@ -19,13 +18,11 @@ export async function POST(req: NextRequest) {
     }
 
     const { email, code } = result.data;
-    if (rateLimitEnabled()) {
-      const byIp = rateLimit(`verify-email:ip:${clientIp(req.headers)}`, 10, 15 * MINUTE_MS);
-      const byEmail = rateLimit(`verify-email:email:${email}`, 5, 15 * MINUTE_MS);
-      if (!byIp.ok || !byEmail.ok) {
-        return tooManyRequests(Math.max(byIp.retryAfter, byEmail.retryAfter));
-      }
-    }
+    const limited = limitOr429([
+      ...deviceBuckets(req.headers, "verify-email", { device: "VERIFY_EMAIL_DEVICE", ip: "VERIFY_EMAIL_IP" }),
+      bucket(`verify-email:email:${email}`, "VERIFY_EMAIL_EMAIL"),
+    ]);
+    if (limited) return limited;
 
     const user = await prisma.user.findUnique({
       where: { email },
