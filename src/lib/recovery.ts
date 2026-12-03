@@ -12,13 +12,10 @@ export function recoveryLimit(req: NextRequest, scope: string, key?: string, coo
   if (!rateLimitEnabled()) return null;
   const buckets = deviceBuckets(req.headers, scope, { device: "RECOVERY_DEVICE", ip: "RECOVERY_IP" });
   if (key) buckets.push(bucket(`${scope}:key:${key}`, "RECOVERY_ACCOUNT"));
+  if (key && cooldown) buckets.push(bucket(`${scope}:resend:${key}:${cooldownScope}`, "RECOVERY_RESEND"));
+  // One check, so a request stopped by the resend wait doesn't count against the device, IP or account.
   const limited = checkLimits(buckets);
-  if (!limited.ok) return tooManyRequests(limited.retryAfter);
-  if (key && cooldown) {
-    const resend = checkLimits([bucket(`${scope}:resend:${key}:${cooldownScope}`, "RECOVERY_RESEND")]);
-    if (!resend.ok) return tooManyRequests(resend.retryAfter);
-  }
-  return null;
+  return limited.ok ? null : tooManyRequests(limited.retryAfter);
 }
 export function maskEmail(email: string) {
   const [local, domain] = email.split("@");

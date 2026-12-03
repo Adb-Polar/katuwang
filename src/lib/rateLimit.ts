@@ -107,8 +107,14 @@ function combine(results: RateLimitResult[]): RateLimitResult {
   return { ok: false, retryAfter: Math.max(...blocked.map((result) => result.retryAfter)) };
 }
 
-/** Records one hit on every bucket; blocked when any of them is over its limit. */
+/**
+ * Records one hit on every bucket, but only when all of them allow it. A
+ * blocked request counts nowhere, so one device hammering after its own limit
+ * can't use up the network-wide ceiling its classmates share.
+ */
 export function checkLimits(buckets: Bucket[]): RateLimitResult {
+  const blocked = peekLimits(buckets);
+  if (!blocked.ok) return blocked;
   return combine(buckets.map(({ key, rule }) => rateLimit(key, rule.max, rule.windowSec * 1000)));
 }
 

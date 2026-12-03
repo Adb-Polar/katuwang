@@ -64,6 +64,17 @@ describe("checkLimits() / peekLimits()", () => {
     expect(blocked.retryAfter).toBeGreaterThan(0);
   });
 
+  it("a blocked request does not count toward the other buckets", () => {
+    const ip = { key: `ip:${Math.random()}`, rule: rule(3) };
+    const spammer = { key: `dev:a:${Math.random()}`, rule: rule(1) };
+    expect(checkLimits([spammer, ip]).ok).toBe(true);
+    for (let i = 0; i < 10; i++) expect(checkLimits([spammer, ip]).ok).toBe(false);
+    // The shared ceiling still has its 2 remaining slots for other devices.
+    expect(checkLimits([{ key: `dev:b:${Math.random()}`, rule: rule(5) }, ip]).ok).toBe(true);
+    expect(checkLimits([{ key: `dev:c:${Math.random()}`, rule: rule(5) }, ip]).ok).toBe(true);
+    expect(checkLimits([{ key: `dev:d:${Math.random()}`, rule: rule(5) }, ip]).ok).toBe(false);
+  });
+
   it("peek never records a hit", () => {
     const b = { key: `p:${Math.random()}`, rule: rule(1) };
     for (let i = 0; i < 5; i++) expect(peekLimits([b]).ok).toBe(true);

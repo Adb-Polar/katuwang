@@ -8,6 +8,7 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [119](#part-119) | **Blocked requests no longer use up the shared Wi-Fi limit** | A device that kept retrying after its own rate limit was still counted against the network ceiling, so one student could block the whole class (60 retries left 40 of 100 register slots). A request now counts only when every limit allows it. | See Part 119 below. |
 | [118](#part-118) | **Rate limits per device, configurable by env, forms checked before sending** | Students on one school Wi-Fi no longer share a single rate limit: public routes count per browser (an anonymous `kt-device` cookie) under a looser per-IP ceiling sized for a classroom. Sign-in counts only failed attempts. Every limit can be changed with `RATE_LIMIT_<RULE>_MAX` / `_WINDOW_SEC`. Register, password reset, verify email, contact and recovery email run the API's own Zod schema in the browser, so wrong input never reaches the server. | See Part 118 below. |
 | [117](#part-117) | **Demo admin seed script (`scripts/seed-demo-admins.ts`)** | Ten ADMIN logins, `demoadmin1@katuwang.test` to `demoadmin10@katuwang.test`, password `Katuwang_007`. Dry run by default; `--confirm` writes; re-running resets them; `--remove --confirm` deletes them. | See Part 117 below. |
 | [116](#part-116) | **Auto Match: only classes the learner can join, ranked by topic first** | Suspended or banned tutors' classes no longer appear in Auto Match, Browse Classes or chatbot recommendations, and can't be joined by link. Classes that clash with the learner's schedule are left out. Schedule fit is now a share of sessions, so it can't outrank topic relevance. "Request a class" opens the request form already filled in. | See Part 116 below. |
@@ -4114,6 +4115,14 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 - `pnpm lint` clean (0 errors).
 
 <a id="part-117"></a>
+## Part 119 — Blocked requests don't count toward the network ceiling (2026-12-03)
+
+Found while testing Part 118 with every `RATE_LIMIT_*` var set: `checkLimits()` recorded a hit on every bucket even when one of them blocked, so a device retrying after its own limit kept using up the per-IP ceiling its classmates share. One device sending 60 register requests (5 allowed, 55 blocked) left 40 of the 100 slots for everyone else on that network.
+
+`checkLimits()` in `src/lib/rateLimit.ts` now peeks first and records hits only when every bucket allows the request; a blocked request counts nowhere. `recoveryLimit()` in `src/lib/recovery.ts` checks the device, IP, account and resend-wait buckets in one call, so a request stopped by the 60-second resend wait no longer counts against the others.
+
+Checks: new unit test in `rateLimit.test.ts` (failed before the fix), tsc, lint, `pnpm test` (212 files, 1909 tests) and `pnpm build` pass. Rerun against `pnpm start` with the same vars: after the same 60 requests, the other devices got 95 slots (100 minus the 5 that went through); after 20 forgot-password requests stopped by the resend wait, the same device still had 9 of its 10.
+
 ## Part 118 — Device-aware, env-configurable rate limits + client-first validation (2026-12-02)
 
 **Problem.** Students behind one school Wi-Fi share a public IP, so per-IP limits (register 5/hr) let one classroom lock everyone out, and sign-in counted every attempt, including successful ones, so shared or demo accounts tripped "Too many sign-in attempts". Every limit was hardcoded, and a typo in a form still used up a rate-limited request.
