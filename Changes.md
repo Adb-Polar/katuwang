@@ -8,6 +8,8 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [121](#part-121) | **Data flow diagrams, Level 0 to Level 3 (`docs/reference/dfd/`)** | A context diagram, a Level-1 diagram of the seven modules, and for each module a Level-2 diagram plus a Level-3 diagram for every Level-2 process (51 diagrams, 190 Level-3 processes). Built from the 110 API routes and checked for balancing between levels. Docs only. | See Part 121 below. |
+| [120](#part-120) | **Full ERD and one ERD per module (`docs/reference/erd/`)** | New hand-drawn Mermaid ERDs: the whole schema (38 tables, 57 FKs) and one per module: User Management, Session Management, Tutor Matching, Assessment (tutor qualification and learner pre/post tests), Chatbot, Analytics & Administration, and the shared Curriculum Catalog. Cardinality follows each FK. Docs only. | See Part 120 below. |
 | [119](#part-119) | **Blocked requests no longer use up the shared Wi-Fi limit** | A device that kept retrying after its own rate limit was still counted against the network ceiling, so one student could block the whole class (60 retries left 40 of 100 register slots). A request now counts only when every limit allows it. | See Part 119 below. |
 | [118](#part-118) | **Rate limits per device, configurable by env, forms checked before sending** | Students on one school Wi-Fi no longer share a single rate limit: public routes count per browser (an anonymous `kt-device` cookie) under a looser per-IP ceiling sized for a classroom. Sign-in counts only failed attempts. Every limit can be changed with `RATE_LIMIT_<RULE>_MAX` / `_WINDOW_SEC`. Register, password reset, verify email, contact and recovery email run the API's own Zod schema in the browser, so wrong input never reaches the server. | See Part 118 below. |
 | [117](#part-117) | **Demo admin seed script (`scripts/seed-demo-admins.ts`)** | Ten ADMIN logins, `demoadmin1@katuwang.test` to `demoadmin10@katuwang.test`, password `Katuwang_007`. Dry run by default; `--confirm` writes; re-running resets them; `--remove --confirm` deletes them. | See Part 117 below. |
@@ -4115,6 +4117,31 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 - `pnpm lint` clean (0 errors).
 
 <a id="part-117"></a>
+## Part 121 — Data flow diagrams, Level 0 to Level 3 (2026-12-03)
+
+Plan: `docs/plans/dfd-diagrams.md`. Branch `claude/kind-faraday-0cw302`.
+
+New `docs/reference/dfd/`:
+- `README.md`: notation (Gane & Sarson in Mermaid), externals E1 Guest/Applicant, E2 Learner, E3 Tutor, E4 Administrator, E5 Email Service, E6 File Storage (UploadThing), E7 Job Scheduler, and data stores D1–D24 mapped to tables (all 38 tables covered; D24 is the in-memory rate-limit counters on this branch).
+- `00-level0-context.md` (Level 0) and `01-level1-system.md` (Level 1: 1.0 Users & Accounts, 2.0 Classes & Sessions, 3.0 Tutor Matching, 4.0 Assessment, 5.0 Chatbot, 6.0 Analytics & Administration, 7.0 Curriculum Catalog, with the routes each one serves).
+- `m1`–`m7` module files: a Level-2 diagram, and a Level-3 diagram for every Level-2 process, each with a table of what each process does and which route or function implements it. 42 Level-2 processes and 190 Level-3 processes in total.
+
+Level 1 was first drawn from a static route scan, then corrected from the code while writing each module: added reads of D9 (1.0), D8 (3.0, 5.0), D16 (5.0), D15 (6.0) and the admin filter flow into 5.0; added the 3.0 write to D7 (a class created from a request gets its sessions); removed a 1.0 write to D6 that the code never makes; fixed several labels. Database cascades (for example, deleting a class removes its recommendations) are described in Notes, not drawn as flows.
+
+Checks: a script verified every diagram. Every flow touches a process and is labelled; no process lacks an input or an output; IDs and names match the README; Level 0, 1, 2 and 3 balance by external, store and direction; every store is both read and written; all 110 routes appear in their module file; all 738 node lines parse. Planted errors (store-to-store flow, external-to-store flow, unbalanced store) were caught. The diagrams were not run through a Mermaid renderer.
+
+Things found in the code while drawing (not changed): the sign-in errors say whether an email has an account; learner certificates show the tutor's real name; `admin/settings` changes aren't audit-logged; some admin alerts go to `ADMIN` only and not `SUPER_ADMIN`; a code comment says declined applicants become BANNED, but the code sets DECLINED.
+
+## Part 120 — Full ERD and one ERD per module (2026-12-03)
+
+Plan: `docs/plans/erd-diagrams.md`. Branch `claude/kind-faraday-0cw302`, from `feat/device-rate-limiting`.
+
+New `docs/reference/erd/`: `00-full-erd.md` (all 38 tables with every column, all 57 FKs), `01-user-management.md`, `02-session-management.md`, `03-tutor-matching.md`, `04a-assessment-tutor-qualification.md`, `04b-assessment-session-tests.md`, `05-chatbot.md`, `06-analytics-administration.md`, `07-curriculum-catalog.md`, and a `README.md` with the module map, notation, the two 1:1 relations, the self-reference, columns that look like FKs but are not (subject/topic names, `actorId`, `SeedDataRebuild.adminId`, `AuditLog.targetId`) and all composite unique keys. The auto-generated `docs/reference/erd.md` is unchanged.
+
+Cardinality follows each FK: required `||`, nullable `|o`, unique FK `o|` (`TutorProfile.userId`, `SessionTest.sessionId`), otherwise `o{`.
+
+Checks: a script parsed `prisma/schema.prisma` on its own and compared every diagram: tables, columns, types, PK/FK/UK, nullability, relationship cardinality, no missing FK between drawn tables, every table in exactly one module. All passed; it also caught two planted errors (a wrong cardinality and a wrong nullable). Rendering the diagrams in a browser was not run (blocked in the cloud session), so Mermaid syntax is unchecked by a renderer.
+
 ## Part 119 — Blocked requests don't count toward the network ceiling (2026-12-03)
 
 Found while testing Part 118 with every `RATE_LIMIT_*` var set: `checkLimits()` recorded a hit on every bucket even when one of them blocked, so a device retrying after its own limit kept using up the per-IP ceiling its classmates share. One device sending 60 register requests (5 allowed, 55 blocked) left 40 of the 100 slots for everyone else on that network.

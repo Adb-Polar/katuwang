@@ -33,6 +33,8 @@ docs/
 | [`project-overview.md`](reference/project-overview.md) | **Start here.** Condensed domain/business context for agents — what Katuwang is, TRIS background, the three roles, the RA 10173 double-blind mandate, the six modules, domain vocabulary. Digest of `thesis.md`. |
 | [`decisions.md`](reference/decisions.md) | Authoritative record of where the running app deliberately diverges from the thesis proposal (3 roles not 4, live palette supersedes `theme.md`, Lucide supersedes the no-SVG rule, …). Wins over the thesis text on conflict. |
 | [`feature-checklist.md`](reference/feature-checklist.md) | Thesis spec vs. actual implementation status, module by module. Legend: ✅ implemented · ⚠️ partial · ❌ not implemented. |
+| [`dfd/`](reference/dfd/README.md) | Data flow diagrams, Level 0 (context) to Level 3, for every module, built from the API routes and checked for balancing. |
+| [`erd/`](reference/erd/README.md) | Hand-drawn Mermaid ERDs checked against the schema: the full schema plus one per module (user management, session management, tutor matching, assessment ×2, chatbot, analytics/admin, curriculum catalog). |
 | [`erd.md`](reference/erd.md) | Auto-generated Prisma ERD (mermaid) for the current schema. Do not hand-edit — `npx prisma generate` overwrites it. Raw mermaid source alongside in [`erd.mmd`](reference/erd.mmd). |
 | [`auth-implementation.md`](reference/auth-implementation.md) | Full registration & login build guide (NextAuth 4 credentials + JWT, Prisma, bcrypt). Schema snippets predate later migrations; the architecture is still current. |
 | [`chatbot.md`](reference/chatbot.md) | Chatbot Assistant architecture & workflow — a deterministic intent/FAQ responder, no LLM. Now includes the original implementation plan as an appendix. |
