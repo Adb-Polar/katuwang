@@ -12,6 +12,46 @@ Format: newest first.
 
 ---
 
+## ERD reading notes — intentional non-FK columns and stored snapshots (2026-12-03)
+
+**Decision:** The ERD (`erd.md` / `erd.mmd`) is drawn straight from the Prisma
+relations, so a few deliberate modelling choices show up as missing lines
+or as "redundant" columns. All of them are intentional. The 2026-12-03
+ERD/DFD audit (`docs/reviews/erd-dfd-audit.md`, E5–E10) recorded them here
+so they are not raised again as 3NF defects:
+
+- **`subjects` / `topics` with no relationship lines.** The `subject` / `topic`
+  columns on classes, requests, certifications, questions and attempts store
+  `Subject.slug` / `Topic.name` as strings, with no FK (the "Path B" decision
+  in the subjects entry below). Integrity is enforced in app code:
+  `subjectExists()` / `topicExists()` check values on write; a subject that
+  is in use cannot be deleted (409); deleting a topic that is in use
+  deactivates it (`active:false`, 200) instead of removing the row;
+  renaming a topic updates every `topic` column in one transaction.
+- **Grading snapshots.** `scorePercent` and `correctCount` on
+  `assessment_attempts` / `session_test_attempts`, `isCorrect` on their items,
+  and `passPercent` on `assessment_attempts` are stored on purpose, so a
+  graded attempt does not change when a question, an option or the pass mark
+  is edited later. They are snapshots, not transitive dependencies.
+- **`reports.targetType`** is the discriminator for the two nullable target
+  FKs (`reportedTutorProfileId` / `classId`). The API enforces "exactly one
+  set".
+- **`audit_logs.targetType` + `targetId`** is a polymorphic reference to any
+  moderated row. It has no FK by design, so audit history outlives the
+  target.
+- **`chatbot_misses.role`** is kept for rows whose `userId` is null (the user
+  was deleted, which sets the FK to null).
+- **`class_sessions.topic` ∈ that class's `class_topics`** is enforced in
+  `api/tutor/classes/*`, not by the DB.
+
+**Thesis text says otherwise:** the thesis ERD assumes full FK normalisation.
+
+**Implication for agents:** don't "fix" these by adding FKs or dropping
+the snapshot columns without a plan in `docs/plans/`. When you add a new
+denormalised column, list it here.
+
+---
+
 ## Email verification checked before PENDING approval (2026-09-14)
 
 **Decision:** In `src/lib/auth.ts` `authorize()`, the (optional,

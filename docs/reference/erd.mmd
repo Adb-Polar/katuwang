@@ -166,6 +166,7 @@ SUBMITTED SUBMITTED
     String section 
     String contactInfo "❓"
     Boolean consentGiven 
+    DateTime emailVerifiedAt "❓"
     AccountStatus status 
     String statusReason "❓"
     DateTime statusUpdatedAt "❓"
@@ -176,6 +177,16 @@ SUBMITTED SUBMITTED
   
 
   "password_reset_tokens" {
+    String id "🗝️"
+    String userId 
+    String tokenHash 
+    DateTime expiresAt 
+    DateTime usedAt "❓"
+    DateTime createdAt 
+    }
+  
+
+  "verification_tokens" {
     String id "🗝️"
     String userId 
     String tokenHash 
@@ -305,6 +316,17 @@ SUBMITTED SUBMITTED
     String day 
     String startTime 
     String endTime 
+    }
+  
+
+  "class_recommendations" {
+    String id "🗝️"
+    String classId 
+    String learnerId 
+    String adminId 
+    String note "❓"
+    DateTime createdAt 
+    DateTime dismissedAt "❓"
     }
   
 
@@ -494,6 +516,7 @@ SUBMITTED SUBMITTED
     "users" |o--|| "GradeLevel" : "enum:gradeLevel"
     "users" |o--|| "AccountStatus" : "enum:status"
     "password_reset_tokens" }o--|| "users" : "user"
+    "verification_tokens" }o--|| "users" : "user"
     "tutor_profiles" |o--|| "users" : "user"
     "topic_certifications" }o--|| "tutor_profiles" : "tutorProfile"
     "topic_certifications" |o--|| "TopicCertificationStatus" : "enum:status"
@@ -513,6 +536,9 @@ SUBMITTED SUBMITTED
     "topic_requests" }o--|o "tutor_profiles" : "directedTutor"
     "topic_request_topics" }o--|| "topic_requests" : "request"
     "topic_request_slots" }o--|| "topic_requests" : "request"
+    "class_recommendations" }o--|| "tutor_classes" : "class"
+    "class_recommendations" }o--|| "users" : "learner"
+    "class_recommendations" }o--|| "users" : "admin"
     "audit_logs" }o--|| "users" : "admin"
     "assessment_questions" |o--|| "QuestionOrigin" : "enum:origin"
     "assessment_questions" }o--|| "users" : "createdBy"

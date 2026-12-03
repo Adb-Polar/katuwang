@@ -1,6 +1,7 @@
-%%{init: {"flowchart": {"curve": "basis", "nodeSpacing": 60, "rankSpacing": 130}} }%%
+%%{init: {"layout": "elk", "flowchart": {"curve": "basis", "nodeSpacing": 60, "rankSpacing": 120}} }%%
 flowchart LR
     %% ===== Katuwang — Context Diagram (Level 0 DFD) =====
+    %% One arrow per direction per entity; each line of a label is one data flow.
 
     L["Student<br/>Learner"]
     T["Student<br/>Tutor"]
@@ -10,28 +11,19 @@ flowchart LR
     P(("0<br/>Katuwang<br/>Peer Tutoring<br/>Platform"))
 
     %% ---- Learner ----
-    L ==>|"registration, login &amp; profile edits"| P
-    L ==>|"browse, match, enrol &amp; class requests"| P
-    L ==>|"pre/post-test answers &amp; chatbot messages"| P
-    P ==>|"anonymous ID, session, class list, matches &amp; schedule"| L
-    P ==>|"test scores, progress deltas, replies &amp; notifications"| L
+    L ==>|"• registration, email verification, login,<br/>&nbsp;&nbsp;password reset &amp; profile edits<br/>• browse, search, match, enrol &amp; class requests<br/>• pre/post-test answers &amp; abuse reports<br/>• chatbot messages &amp; notification reads"| P
+    P ==>|"• anonymous ID &amp; session<br/>• class list, matches, tutor directory &amp; schedule<br/>• own class-request status<br/>• test scores, progress &amp; report outcomes<br/>• chatbot replies &amp; notifications"| L
 
     %% ---- Tutor ----
-    T ==>|"application, login &amp; certification quiz answers"| P
-    T ==>|"class, session &amp; session-test definitions"| P
-    T ==>|"class-request acceptance &amp; class appeals"| P
-    P ==>|"approval, anonymous ID, qualifying quiz &amp; certification result"| T
-    P ==>|"roster, session-test results, appeal decisions &amp; notifications"| T
+    T ==>|"• application, login &amp; profile edits<br/>• certification quiz answers &amp; question requests<br/>• class, session, session-test &amp;<br/>&nbsp;&nbsp;custom-question definitions<br/>• class-request acceptance &amp; class appeals<br/>• chatbot messages &amp; notification reads"| P
+    P ==>|"• approval, anonymous ID &amp; session<br/>• qualifying quiz &amp; certification result<br/>• roster &amp; session-test results<br/>• open &amp; directed class requests<br/>• appeal decisions<br/>• chatbot replies &amp; notifications"| T
 
     %% ---- Admin ----
-    A ==>|"registration, account, class &amp; appeal decisions"| P
-    A ==>|"certification review, question bank &amp; assessment config"| P
-    A ==>|"platform settings &amp; report queries"| P
-    P ==>|"review queues, aggregate reports &amp; audit log"| A
-    P ==>|"moderation outcomes &amp; notifications"| A
+    P ==>|"• session<br/>• review queues &amp; analytics<br/>• session-test results<br/>• audit log &amp; chatbot misses<br/>• chatbot replies &amp; notifications"| A
+    A ==>|"• login &amp; password change<br/>• registration, account, class, appeal,<br/>&nbsp;&nbsp;request &amp; abuse-report decisions<br/>• certification review<br/>• question bank, catalogue &amp; assessment config<br/>• platform settings &amp; class recommendations<br/>• queries, chatbot messages &amp; notification reads"| P
 
     %% ---- Email ----
-    P ==>|"password-reset link &amp; account-recovery mail"| M
+    P ==>|"• email-verification link<br/>• password-reset link"| M
 
     classDef ext fill:#F4F5F7,stroke:#5B5B66,stroke-width:1.5px,color:#1B1B1F;
     classDef proc fill:#EEF3FE,stroke:#2F6FED,stroke-width:2.5px,color:#1E4CA8;

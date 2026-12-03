@@ -8,6 +8,7 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [84](#part-84) | **ERD & DFD accuracy audit + fixes** | Strict check of the ERD and M01 DFDs against the schema and code, every finding fixed, then checked again independently. Report: `docs/reviews/erd-dfd-audit.md`. Docs and schema comments only. | See Part 84 below. |
 | [83](#part-83) | **Landing Story visuals use the app's real components** | The four timeline chapters now render the actual Auto Match form, `ClassCard` match result, tutor-profile layout and My Progress chart with sample data (no lookalike markup). | See Part 83 below. |
 | [82](#part-82) | **Landing page → 10 Story** | `/` now follows prototype 10: "From I'm stuck to I got it" hero, four-chapter timeline built from project components, dark privacy payoff, closing CTA. Default system typography (no 900 weight). Replaces the 04 Timetable page. | See Part 82 below. |
 | [81](#part-81) | **Landing timetable reuses project components** | The landing page's bespoke grid replaced by the app's `WeeklyTimetable` + `StatusBadge` + `AnonymousIdBadge` inside the standard `kt-card`. | See Part 81 below. |
@@ -3037,6 +3038,22 @@ post-mount `useEffect` loads the stored prefs; the write-back effect is gated on
 `prefsLoaded` flag so it never clobbers storage with the empty default.
 
 <a id="part-83"></a>
+## Part 84 — ERD & DFD accuracy audit + fixes (2026-12-03)
+
+Docs and schema comments only; no code or DB change. Full report and the re-check are in `docs/reviews/erd-dfd-audit.md`.
+- **ERD:** `docs/reference/erd.mmd` regenerated from `erd.md`. It had been missing `emailVerifiedAt`, `verification_tokens` and `class_recommendations`. `docs/README.md` now documents how to refresh it.
+- **Schema comments:** three stale comments in `prisma/schema.prisma` fixed (Availability, the chatbot-miss UI, the topic source).
+- **`docs/reference/decisions.md`:** new "ERD reading notes" entry covering the intentional FK-less subject/topic columns, the grading snapshots, and the polymorphic audit target.
+- **DFD** (`docs/to-submit/m01-presentation/assets/`):
+  - Level 0 is now balanced against Level 1, with email verification added.
+  - Level 1 now has 10 processes and 15 stores (added Abuse Reporting, Chatbot, Class Recommendations, Reports, Chatbot Misses).
+  - Wrong labels corrected: there is no attempt limit; the certification gate is off by default; PENDING applies to both roles; TopicRequest status owners fixed; all notification and audit writers drawn.
+  - Every store is both read and written.
+  - Level 1 is split into three views (`dfd-level1a/b/c`) generated from the master by the new `split-level1.py`. All PNG/SVG files re-rendered. `DFD.md` rewritten to match.
+- **Not done:** the M01 `.pptx`/`.pdf` deck still embeds the old DFD images.
+
+---
+
 ## Part 83 — Story landing: chapter visuals now use the app's real components (2026-09-21)
 
 On branch `feature/landing-page`. Part 82's chapter visuals were simplified lookalikes (`StoryVisuals.tsx`, deleted).

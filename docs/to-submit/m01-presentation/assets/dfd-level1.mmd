@@ -1,26 +1,27 @@
-%%{init: {"flowchart": {"curve": "basis", "nodeSpacing": 50, "rankSpacing": 70}} }%%
+%%{init: {"layout": "elk", "flowchart": {"curve": "basis", "nodeSpacing": 45, "rankSpacing": 70}} }%%
 flowchart TB
     %% ================= Katuwang — Level 1 DFD =================
     %% ["…"] external entity    (("…")) process    [( "…" )] data store
-    %% All seven processes additionally write notification rows to DS10
-    %% (three representative flows drawn; the rest omitted for clarity).
-    %% The chatbot assistant and fine-grained admin actions decompose at Level 2.
+    %% Every Level 0 flow is decomposed here (balanced). Every data store has
+    %% at least one inbound and one outbound flow. Every notification writer is drawn.
 
     L["Student<br/>Learner"]
     T["Student<br/>Tutor"]
     A["Administrator"]
     MAIL["Email / SMTP<br/>Service"]
 
-    P1(("1.0<br/>Registration &amp;<br/>Authentication"))
+    P1(("1.0<br/>Registration,<br/>Authentication<br/>&amp; Profile"))
     P2(("2.0<br/>Account &amp; Platform<br/>Administration"))
     P3(("3.0<br/>Tutor Topic<br/>Certification"))
     P4(("4.0<br/>Class &amp; Session<br/>Management"))
     P5(("5.0<br/>Class Discovery<br/>&amp; Enrolment"))
     P6(("6.0<br/>Class<br/>Requests"))
-    P7(("7.0<br/>Session Pre/Post<br/>Testing"))
+    P7(("7.0<br/>Session Pre/Post<br/>Testing &amp; Progress"))
     P8(("8.0<br/>Notification<br/>Delivery"))
+    P9(("9.0<br/>Abuse<br/>Reporting"))
+    P10(("10.0<br/>Chatbot<br/>Assistant"))
 
-    DS1[("DS1 · Users &amp; Tutor Profiles")]
+    DS1[("DS1 · Users, Profiles &amp; Tokens")]
     DS2[("DS2 · Subjects &amp; Topics")]
     DS3[("DS3 · Topic Certifications")]
     DS4[("DS4 · Question Bank &amp; Attempts")]
@@ -32,92 +33,161 @@ flowchart TB
     DS10[("DS10 · Notifications")]
     DS11[("DS11 · Audit Log")]
     DS12[("DS12 · Platform &amp; Assessment Settings")]
+    DS13[("DS13 · Class Recommendations")]
+    DS14[("DS14 · Abuse Reports")]
+    DS15[("DS15 · Chatbot Misses")]
 
-    %% ---- 1.0 Registration & Authentication ----
-    L -->|"registration / login / forgot-password"| P1
-    T -->|"tutor application / login"| P1
-    DS1 -->|"credential &amp; status check"| P1
-    P1 -->|"account (tutor = PENDING) + anonymous ID"| DS1
-    P1 -->|"reset link / recovery mail"| MAIL
+    %% ---- 1.0 Registration, Authentication & Profile ----
+    L -->|"registration / email verification / login / password reset / profile edits"| P1
+    T -->|"tutor application / login / profile edits"| P1
+    A -->|"login / change password"| P1
+    DS12 -->|"registrationOpen, approval &amp; verification flags"| P1
+    DS1 -->|"credentials, status, token hashes"| P1
+    P1 -->|"account (PENDING if approval on) + anonymous ID + tokens + profile"| DS1
+    P1 -->|"verification link / password-reset link"| MAIL
     P1 -->|"session (JWT) + anonymous ID"| L
     P1 -->|"session (JWT) + anonymous ID"| T
+    P1 -->|"session (JWT)"| A
 
     %% ---- 2.0 Account & Platform Administration ----
     A -->|"registration / account / class / appeal decisions"| P2
-    A -->|"question bank, assessment config, settings, catalogue"| P2
-    A -->|"report &amp; audit queries"| P2
+    A -->|"question bank, catalogue, question-request resolution, settings, class recommendation"| P2
+    A -->|"analytics, audit &amp; chatbot-miss queries"| P2
     DS1 -->|"registration &amp; account queue"| P2
     DS5 -->|"class review queue &amp; metrics"| P2
+    DS9 -->|"pending appeals"| P2
+    DS4 -->|"bank questions + open question requests"| P2
+    DS13 -->|"existing recommendations"| P2
     DS11 -->|"action history"| P2
+    DS15 -->|"unmatched chatbot queries"| P2
+    DS6 -->|"enrolled learners (to notify on ban)"| P2
+    DS7 -->|"requests linked to a banned class"| P2
     P2 -->|"status ACTIVE / DECLINED / SUSPENDED / BANNED"| DS1
     P2 -->|"subject &amp; topic catalogue"| DS2
-    P2 -->|"bank questions + options"| DS4
-    P2 -->|"class status + reason"| DS5
+    P2 -->|"bank questions + options; request resolution"| DS4
+    P2 -->|"class status + reason (reinstated on approved appeal)"| DS5
     P2 -->|"appeal outcome"| DS9
     P2 -->|"platform + assessment config"| DS12
+    P2 -->|"class recommendation"| DS13
+    P2 -->|"linked requests &rarr; OPEN on class ban"| DS7
     P2 -->|"moderation action record"| DS11
-    P2 -->|"review queues, reports, audit log"| A
+    P2 -->|"decision &amp; recommendation notices"| DS10
+    P2 -->|"review queues, analytics, audit log, chatbot misses"| A
 
     %% ---- 3.0 Tutor Topic Certification ----
-    T -->|"certification request + quiz answers"| P3
+    T -->|"certification request, quiz answers, question request"| P3
     A -->|"certify / reject + note"| P3
+    DS3 -->|"existing certification rows"| P3
     DS4 -->|"question set (origin = BANK)"| P3
-    DS12 -->|"pass % + attempt limit"| P3
-    P3 -->|"attempt + graded items"| DS4
+    DS12 -->|"question count, pass %, min bank size, auto-certify flag"| P3
+    P3 -->|"attempt + graded items; question request"| DS4
     P3 -->|"row PENDING &rarr; CERTIFIED / REJECTED"| DS3
+    P3 -->|"certification decision record"| DS11
+    P3 -->|"certification-decided / new question-request notices"| DS10
     P3 -->|"qualifying quiz + result"| T
-    P3 -->|"certification-decided notice"| DS10
+    P3 -->|"certification queue"| A
 
     %% ---- 4.0 Class & Session Management ----
-    T -->|"class + session definitions"| P4
-    DS3 -->|"eligibility: CERTIFIED per topic"| P4
+    T -->|"class + session definitions, status changes, class appeal"| P4
     DS2 -->|"valid subject / topic"| P4
+    DS3 -->|"CERTIFIED topics (only if certification gate is on)"| P4
+    DS12 -->|"certification-gate flag"| P4
+    DS1 -->|"next class code (IdCounter)"| P4
     DS6 -->|"roster"| P4
-    P4 -->|"classes + class-topics + sessions"| DS5
-    P4 -->|"roster (anonymised)"| T
+    DS7 -->|"requests linked to the class"| P4
+    DS9 -->|"open appeal + decision"| P4
+    P4 -->|"classes + class-topics + sessions + status"| DS5
+    P4 -->|"class-code counter"| DS1
+    P4 -->|"linked requests &rarr; FULFILLED on complete, OPEN on cancel / delete"| DS7
+    P4 -->|"class appeal (PENDING)"| DS9
+    P4 -->|"class cancelled / completed, request fulfilled / reopened, post-test open, new-appeal notices"| DS10
+    P4 -->|"roster (anonymised) + appeal status"| T
 
     %% ---- 5.0 Class Discovery & Enrolment ----
-    L -->|"browse / search / auto-match + enrol request"| P5
-    DS5 -->|"open classes + capacity + status"| P5
+    L -->|"browse / search / auto-match + enrol / unenrol"| P5
+    DS5 -->|"open classes + sessions + status"| P5
     DS2 -->|"subject / topic list"| P5
     DS1 -->|"tutor directory (anonymised)"| P5
-    P5 -->|"ranked classes / matches / directory"| L
+    DS3 -->|"tutor's certified topics"| P5
+    DS6 -->|"seats taken + own enrolments"| P5
+    DS12 -->|"matchingEnabled, showTutorRealNames"| P5
     P5 -->|"enrol / withdraw row"| DS6
-    P5 -->|"new-enrolment notice"| DS10
+    P5 -->|"linked request ACCEPTED &harr; ENROLLED"| DS7
+    P5 -->|"new-enrolment / enrolment-dropped notices"| DS10
+    P5 -->|"ranked classes / matches / directory"| L
 
     %% ---- 6.0 Class Requests ----
-    L -->|"class request (topics + availability slots)"| P6
-    T -->|"accept + attach a class"| P6
-    A -->|"request moderation (hide / remove)"| P6
+    L -->|"class request (topics + availability slots) / cancel"| P6
+    T -->|"accept + new class definition"| P6
+    A -->|"cancel / reopen request"| P6
     DS7 -->|"open / directed requests"| P6
-    P6 -->|"request + topics + slots ; status FULFILLED"| DS7
+    DS3 -->|"tutor's CERTIFIED topics"| P6
+    DS12 -->|"matchingEnabled"| P6
+    DS2 -->|"valid subject / topic"| P6
+    DS1 -->|"next class code (IdCounter)"| P6
+    P6 -->|"request + topics + slots; status OPEN / ACCEPTED / CANCELLED"| DS7
     P6 -->|"class created from request"| DS5
-    P6 -->|"matching open requests"| T
-    P6 -->|"class-request-accepted notice"| DS10
+    P6 -->|"class-code counter"| DS1
+    P6 -->|"admin moderation record"| DS11
+    P6 -->|"directed / accepted / reopened notices"| DS10
+    P6 -->|"own requests + status"| L
+    P6 -->|"matching open + directed requests"| T
+    P6 -->|"request list"| A
 
-    %% ---- 7.0 Session Pre/Post Testing ----
-    T -->|"session-test definition + question set"| P7
+    %% ---- 7.0 Session Pre/Post Testing & Progress ----
+    T -->|"session-test definition, question set, custom questions, open / close"| P7
     L -->|"PRE answers / POST answers"| P7
-    A -->|"read-only results view"| P7
-    DS4 -->|"selected bank questions"| P7
-    DS5 -->|"session lifecycle (PRE on publish, POST on COMPLETED)"| P7
+    A -->|"results query (read-only)"| P7
+    DS4 -->|"bank + tutor's own questions"| P7
+    DS5 -->|"session status (PRE before, POST after COMPLETED)"| P7
     DS6 -->|"enrolment check"| P7
+    DS8 -->|"tests, attempts, items"| P7
+    DS12 -->|"sessionTestsEnabled"| P7
+    P7 -->|"tutor-authored questions (origin = TUTOR)"| DS4
     P7 -->|"tests + attempts (kind PRE / POST)"| DS8
-    P7 -->|"score + feedback + progress delta"| L
+    P7 -->|"pre-test open / pre-test taken notices"| DS10
+    P7 -->|"score + feedback + progress"| L
     P7 -->|"class pre &rarr; post results (anonymised)"| T
+    P7 -->|"results"| A
 
     %% ---- 8.0 Notification Delivery ----
-    DS10 -->|"unread rows"| P8
+    DS10 -->|"recent rows + unread count"| P8
     L -->|"fetch / mark read"| P8
     T -->|"fetch / mark read"| P8
     A -->|"fetch / mark read"| P8
-    P8 -->|"unread list + badge"| L
-    P8 -->|"unread list + badge"| T
-    P8 -->|"unread list + badge"| A
+    P8 -->|"read timestamp"| DS10
+    P8 -->|"notification list + unread badge"| L
+    P8 -->|"notification list + unread badge"| T
+    P8 -->|"notification list + unread badge"| A
+
+    %% ---- 9.0 Abuse Reporting ----
+    L -->|"report on tutor / class + violations"| P9
+    A -->|"resolve / dismiss + note"| P9
+    DS6 -->|"enrolment check"| P9
+    DS1 -->|"reported tutor (anonymised)"| P9
+    DS5 -->|"reported class"| P9
+    DS14 -->|"report queue + own reports"| P9
+    P9 -->|"report + violations; status"| DS14
+    P9 -->|"report review record"| DS11
+    P9 -->|"new-report / reviewed notices"| DS10
+    P9 -->|"own reports + outcome"| L
+    P9 -->|"report queue"| A
+
+    %% ---- 10.0 Chatbot Assistant ----
+    L -->|"chat message"| P10
+    T -->|"chat message"| P10
+    A -->|"chat message"| P10
+    DS1 -->|"user role + grade"| P10
+    DS5 -->|"classes to recommend"| P10
+    DS12 -->|"chatbotEnabled + feature flags"| P10
+    P10 -->|"unmatched query"| DS15
+    P10 -->|"reply"| L
+    P10 -->|"reply"| T
+    P10 -->|"reply"| A
 
     classDef ext fill:#F4F5F7,stroke:#5B5B66,stroke-width:1.5px,color:#1B1B1F;
     classDef proc fill:#EEF3FE,stroke:#2F6FED,stroke-width:2.5px,color:#1E4CA8;
     classDef store fill:#FCF3E6,stroke:#E88C30,stroke-width:1.3px,color:#1B1B1F;
     class L,T,A,MAIL ext;
-    class P1,P2,P3,P4,P5,P6,P7,P8 proc;
-    class DS1,DS2,DS3,DS4,DS5,DS6,DS7,DS8,DS9,DS10,DS11,DS12 store;
+    class P1,P2,P3,P4,P5,P6,P7,P8,P9,P10 proc;
+    class DS1,DS2,DS3,DS4,DS5,DS6,DS7,DS8,DS9,DS10,DS11,DS12,DS13,DS14,DS15 store;

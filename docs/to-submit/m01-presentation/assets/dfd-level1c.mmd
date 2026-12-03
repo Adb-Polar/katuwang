@@ -1,0 +1,63 @@
+---
+title: Level 1 DFD, view C — Session testing, abuse reporting & chatbot
+---
+%%{init: {"layout": "elk", "flowchart": {"curve": "basis", "nodeSpacing": 40, "rankSpacing": 60}} }%%
+flowchart LR
+    %% GENERATED from dfd-level1.mmd by split-level1.py — edit the master, not this file.
+    L["Student<br/>Learner"]
+    T["Student<br/>Tutor"]
+    A["Administrator"]
+    P7(("7.0<br/>Session Pre/Post<br/>Testing &amp; Progress"))
+    P9(("9.0<br/>Abuse<br/>Reporting"))
+    P10(("10.0<br/>Chatbot<br/>Assistant"))
+    DS1[("DS1 · Users, Profiles &amp; Tokens")]
+    DS4[("DS4 · Question Bank &amp; Attempts")]
+    DS5[("DS5 · Tutor Classes &amp; Sessions")]
+    DS6[("DS6 · Class Enrolments")]
+    DS8[("DS8 · Session Tests &amp; Attempts")]
+    DS10[("DS10 · Notifications")]
+    DS11[("DS11 · Audit Log")]
+    DS12[("DS12 · Platform &amp; Assessment Settings")]
+    DS14[("DS14 · Abuse Reports")]
+    DS15[("DS15 · Chatbot Misses")]
+    T -->|"session-test definition, question set, custom questions, open / close"| P7
+    L -->|"PRE answers / POST answers"| P7
+    A -->|"results query (read-only)"| P7
+    DS4 -->|"bank + tutor's own questions"| P7
+    DS5 -->|"session status (PRE before, POST after COMPLETED)"| P7
+    DS6 -->|"enrolment check"| P7
+    DS8 -->|"tests, attempts, items"| P7
+    DS12 -->|"sessionTestsEnabled"| P7
+    P7 -->|"tutor-authored questions (origin = TUTOR)"| DS4
+    P7 -->|"tests + attempts (kind PRE / POST)"| DS8
+    P7 -->|"pre-test open / pre-test taken notices"| DS10
+    P7 -->|"score + feedback + progress"| L
+    P7 -->|"class pre &rarr; post results (anonymised)"| T
+    P7 -->|"results"| A
+    L -->|"report on tutor / class + violations"| P9
+    A -->|"resolve / dismiss + note"| P9
+    DS6 -->|"enrolment check"| P9
+    DS1 -->|"reported tutor (anonymised)"| P9
+    DS5 -->|"reported class"| P9
+    DS14 -->|"report queue + own reports"| P9
+    P9 -->|"report + violations; status"| DS14
+    P9 -->|"report review record"| DS11
+    P9 -->|"new-report / reviewed notices"| DS10
+    P9 -->|"own reports + outcome"| L
+    P9 -->|"report queue"| A
+    L -->|"chat message"| P10
+    T -->|"chat message"| P10
+    A -->|"chat message"| P10
+    DS1 -->|"user role + grade"| P10
+    DS5 -->|"classes to recommend"| P10
+    DS12 -->|"chatbotEnabled + feature flags"| P10
+    P10 -->|"unmatched query"| DS15
+    P10 -->|"reply"| L
+    P10 -->|"reply"| T
+    P10 -->|"reply"| A
+    classDef ext fill:#F4F5F7,stroke:#5B5B66,stroke-width:1.5px,color:#1B1B1F;
+    classDef proc fill:#EEF3FE,stroke:#2F6FED,stroke-width:2.5px,color:#1E4CA8;
+    classDef store fill:#FCF3E6,stroke:#E88C30,stroke-width:1.3px,color:#1B1B1F;
+    class L,T,A ext;
+    class P7,P9,P10 proc;
+    class DS1,DS4,DS5,DS6,DS8,DS10,DS11,DS12,DS14,DS15 store;

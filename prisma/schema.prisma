@@ -419,7 +419,7 @@ model ClassEnrollment {
 }
 
 // ─── Topic Request (learner-posted demand when no class fits) ─────────────────
-// Topics and preferred time slots are child rows (3NF), mirroring ClassTopic and Availability.
+// Topics and preferred time slots are child rows (3NF), mirroring ClassTopic.
 
 model TopicRequest {
   id                     String             @id @default(cuid())
@@ -458,7 +458,7 @@ model TopicRequestSlot {
   id        String       @id @default(cuid())
   requestId String
   request   TopicRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  day       String // "MONDAY".."SUNDAY", same convention as Availability
+  day       String // "MONDAY".."SUNDAY" (DAY_INDEX in src/lib/matching.ts)
   startTime String // "HH:MM" 24h
   endTime   String
 
@@ -515,7 +515,8 @@ model PlatformSetting {
 
 // ─── Assessment Question Bank ────────────────────────────────────────────────
 // Admin-authored single-answer multiple-choice questions, one bank per
-// (subject, topic). `topic` values come from src/lib/subjectTopics.ts.
+// (subject, topic). `topic` values come from the `Topic` catalogue table
+// (see src/lib/subjects.ts).
 // A question referenced by any AssessmentAttemptItem is never hard-deleted;
 // it is soft-retired via `active = false` and its content becomes immutable.
 
@@ -651,7 +652,7 @@ model Notification {
 
 // ─── Chatbot Miss (unmatched assistant queries, for growing the FAQ) ────────
 // One row per message the intent classifier could not confidently match.
-// Read straight from the table for now — no admin UI in v1.
+// Listed for admins at /admin/chatbot (GET /api/admin/chatbot-misses).
 
 model ChatbotMiss {
   id        String   @id @default(cuid())

@@ -1,0 +1,82 @@
+---
+title: Level 1 DFD, view B — Certification, classes, enrolment & requests
+---
+%%{init: {"layout": "elk", "flowchart": {"curve": "basis", "nodeSpacing": 40, "rankSpacing": 60}} }%%
+flowchart LR
+    %% GENERATED from dfd-level1.mmd by split-level1.py — edit the master, not this file.
+    L["Student<br/>Learner"]
+    T["Student<br/>Tutor"]
+    A["Administrator"]
+    P3(("3.0<br/>Tutor Topic<br/>Certification"))
+    P4(("4.0<br/>Class &amp; Session<br/>Management"))
+    P5(("5.0<br/>Class Discovery<br/>&amp; Enrolment"))
+    P6(("6.0<br/>Class<br/>Requests"))
+    DS1[("DS1 · Users, Profiles &amp; Tokens")]
+    DS2[("DS2 · Subjects &amp; Topics")]
+    DS3[("DS3 · Topic Certifications")]
+    DS4[("DS4 · Question Bank &amp; Attempts")]
+    DS5[("DS5 · Tutor Classes &amp; Sessions")]
+    DS6[("DS6 · Class Enrolments")]
+    DS7[("DS7 · Class Requests")]
+    DS9[("DS9 · Class Appeals")]
+    DS10[("DS10 · Notifications")]
+    DS11[("DS11 · Audit Log")]
+    DS12[("DS12 · Platform &amp; Assessment Settings")]
+    T -->|"certification request, quiz answers, question request"| P3
+    A -->|"certify / reject + note"| P3
+    DS3 -->|"existing certification rows"| P3
+    DS4 -->|"question set (origin = BANK)"| P3
+    DS12 -->|"question count, pass %, min bank size, auto-certify flag"| P3
+    P3 -->|"attempt + graded items; question request"| DS4
+    P3 -->|"row PENDING &rarr; CERTIFIED / REJECTED"| DS3
+    P3 -->|"certification decision record"| DS11
+    P3 -->|"certification-decided / new question-request notices"| DS10
+    P3 -->|"qualifying quiz + result"| T
+    P3 -->|"certification queue"| A
+    T -->|"class + session definitions, status changes, class appeal"| P4
+    DS2 -->|"valid subject / topic"| P4
+    DS3 -->|"CERTIFIED topics (only if certification gate is on)"| P4
+    DS12 -->|"certification-gate flag"| P4
+    DS1 -->|"next class code (IdCounter)"| P4
+    DS6 -->|"roster"| P4
+    DS7 -->|"requests linked to the class"| P4
+    DS9 -->|"open appeal + decision"| P4
+    P4 -->|"classes + class-topics + sessions + status"| DS5
+    P4 -->|"class-code counter"| DS1
+    P4 -->|"linked requests &rarr; FULFILLED on complete, OPEN on cancel / delete"| DS7
+    P4 -->|"class appeal (PENDING)"| DS9
+    P4 -->|"class cancelled / completed, request fulfilled / reopened, post-test open, new-appeal notices"| DS10
+    P4 -->|"roster (anonymised) + appeal status"| T
+    L -->|"browse / search / auto-match + enrol / unenrol"| P5
+    DS5 -->|"open classes + sessions + status"| P5
+    DS2 -->|"subject / topic list"| P5
+    DS1 -->|"tutor directory (anonymised)"| P5
+    DS3 -->|"tutor's certified topics"| P5
+    DS6 -->|"seats taken + own enrolments"| P5
+    DS12 -->|"matchingEnabled, showTutorRealNames"| P5
+    P5 -->|"enrol / withdraw row"| DS6
+    P5 -->|"linked request ACCEPTED &harr; ENROLLED"| DS7
+    P5 -->|"new-enrolment / enrolment-dropped notices"| DS10
+    P5 -->|"ranked classes / matches / directory"| L
+    L -->|"class request (topics + availability slots) / cancel"| P6
+    T -->|"accept + new class definition"| P6
+    A -->|"cancel / reopen request"| P6
+    DS7 -->|"open / directed requests"| P6
+    DS3 -->|"tutor's CERTIFIED topics"| P6
+    DS12 -->|"matchingEnabled"| P6
+    DS2 -->|"valid subject / topic"| P6
+    DS1 -->|"next class code (IdCounter)"| P6
+    P6 -->|"request + topics + slots; status OPEN / ACCEPTED / CANCELLED"| DS7
+    P6 -->|"class created from request"| DS5
+    P6 -->|"class-code counter"| DS1
+    P6 -->|"admin moderation record"| DS11
+    P6 -->|"directed / accepted / reopened notices"| DS10
+    P6 -->|"own requests + status"| L
+    P6 -->|"matching open + directed requests"| T
+    P6 -->|"request list"| A
+    classDef ext fill:#F4F5F7,stroke:#5B5B66,stroke-width:1.5px,color:#1B1B1F;
+    classDef proc fill:#EEF3FE,stroke:#2F6FED,stroke-width:2.5px,color:#1E4CA8;
+    classDef store fill:#FCF3E6,stroke:#E88C30,stroke-width:1.3px,color:#1B1B1F;
+    class L,T,A ext;
+    class P3,P4,P5,P6 proc;
+    class DS1,DS2,DS3,DS4,DS5,DS6,DS7,DS9,DS10,DS11,DS12 store;
