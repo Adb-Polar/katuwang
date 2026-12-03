@@ -87,7 +87,7 @@ erDiagram
     TutorProfile ||--o{ TutorClass : "teaches"
     TutorProfile ||--o{ TopicCertification : "earns"
     TutorProfile ||--o{ AssessmentAttempt : "attempts"
-    TutorProfile ||--o{ AssessmentQuestion : "owns (bank)"
+    TutorProfile |o--o{ AssessmentQuestion : "owns (bank)"
 ```
 
 Notes:

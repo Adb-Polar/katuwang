@@ -89,8 +89,8 @@ erDiagram
     User ||--o{ Report : "files"
     User ||--o{ Report : "is reported (learner)"
     User |o--o{ Report : "reviews"
-    TutorProfile ||--o{ Report : "is reported"
-    TutorClass ||--o{ Report : "is reported"
+    TutorProfile |o--o{ Report : "is reported"
+    TutorClass |o--o{ Report : "is reported"
     Report ||--o{ ReportViolation : "cites"
 ```
 

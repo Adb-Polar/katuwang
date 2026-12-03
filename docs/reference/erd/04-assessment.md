@@ -125,7 +125,7 @@ erDiagram
     TutorProfile ||--o{ AssessmentAttempt : "attempts"
     TutorProfile ||--o{ TopicCertification : "earns"
     TutorProfile ||--o{ QuestionRequest : "requests"
-    TutorProfile ||--o{ AssessmentQuestion : "owns (bank)"
+    TutorProfile |o--o{ AssessmentQuestion : "owns (bank)"
     User ||--o{ AssessmentQuestion : "authors"
     User |o--o{ AssessmentQuestion : "reviews qualification"
     User |o--o{ QuestionRequest : "resolves"

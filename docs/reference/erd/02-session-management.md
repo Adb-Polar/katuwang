@@ -89,7 +89,7 @@ erDiagram
     TutorProfile ||--o{ TutorClass : "teaches"
     TutorClass ||--o{ ClassRecommendation : "is recommended"
     TutorClass ||--o{ ClassAppeal : "is appealed"
-    TutorClass ||--o{ Report : "is reported"
+    TutorClass |o--o{ Report : "is reported"
     TutorClass |o--o{ TopicRequest : "fulfills"
 ```
 

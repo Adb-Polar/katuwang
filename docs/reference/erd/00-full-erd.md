@@ -46,11 +46,11 @@ erDiagram
     TutorProfile ||--o{ TutorClass : "teaches"
     TutorProfile ||--o{ TopicCertification : "earns"
     TutorProfile ||--o{ AssessmentAttempt : "attempts"
-    TutorProfile ||--o{ AssessmentQuestion : "owns (bank)"
+    TutorProfile |o--o{ AssessmentQuestion : "owns (bank)"
     TutorProfile ||--o{ QuestionRequest : "requests"
     TutorProfile ||--o{ ClassAppeal : "appeals"
-    TutorProfile ||--o{ Report : "is reported"
-    TutorProfile ||--o{ TopicRequest : "is directed"
+    TutorProfile |o--o{ Report : "is reported"
+    TutorProfile |o--o{ TopicRequest : "is directed"
 
     Subject ||--o{ Topic : "contains"
 
@@ -59,7 +59,7 @@ erDiagram
     TutorClass ||--o{ ClassEnrollment : "has"
     TutorClass ||--o{ ClassRecommendation : "is recommended"
     TutorClass ||--o{ ClassAppeal : "is appealed"
-    TutorClass ||--o{ Report : "is reported"
+    TutorClass |o--o{ Report : "is reported"
     TutorClass ||--o{ CompletionCertificate : "issues"
     TutorClass |o--o{ TopicRequest : "fulfills"
 
