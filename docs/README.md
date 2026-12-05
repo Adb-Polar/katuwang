@@ -8,6 +8,7 @@ accounts, migration notes, and tool skills stay beside the files they describe.
 ```
 docs/
 ├── README.md            you are here — preview index
+├── manual/              end-user manual (learner, tutor, admin)
 ├── reference/           standing reference (how things are)
 ├── roles/               per-role feature + API reference
 ├── plans/               active implementation plans
@@ -26,11 +27,18 @@ docs/
 
 ---
 
+## `manual/` — end-user manual
+
+| File | Preview |
+|---|---|
+| [`USER-MANUAL.md`](manual/USER-MANUAL.md) | Plain-language guide for learners, tutors and admins: sign-up and account states, navigation, profile, every portal page, settings, privacy, troubleshooting, glossary. No API detail — see `roles/` for that. |
+
 ## `reference/` — standing reference
 
 | File | Preview |
 |---|---|
 | [`project-overview.md`](reference/project-overview.md) | **Start here.** Condensed domain/business context for agents — what Katuwang is, TRIS background, the three roles, the RA 10173 double-blind mandate, the six modules, domain vocabulary. Digest of `thesis.md`. |
+| [`literature-map.md`](reference/literature-map.md) | Creswell-style literature map of thesis Chapter II — 5 themes → studies → §2.2 gap → Katuwang, each study linked to the feature it justifies, plus citation issues found in the thesis. Diagram in `literature-map.png`/`.svg`, Mermaid source `.mmd`. |
 | [`decisions.md`](reference/decisions.md) | Authoritative record of where the running app deliberately diverges from the thesis proposal (3 roles not 4, live palette supersedes `theme.md`, Lucide supersedes the no-SVG rule, …). Wins over the thesis text on conflict. |
 | [`feature-checklist.md`](reference/feature-checklist.md) | Thesis spec vs. actual implementation status, module by module. Legend: ✅ implemented · ⚠️ partial · ❌ not implemented. |
 | [`dfd/`](reference/dfd/README.md) | Data flow diagrams, Level 0 (context) to Level 3, for every module, built from the API routes and checked for balancing. |

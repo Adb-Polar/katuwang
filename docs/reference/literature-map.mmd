@@ -1,0 +1,76 @@
+%% Katuwang literature map — built from thesis Chapter II (§2.1–2.2), docs/reference/thesis.md
+%% Render: mmdc -i literature-map.mmd -o literature-map.svg
+flowchart TB
+  ROOT["<b>Peer tutoring management for Philippine<br/>public secondary schools</b><br/><i>Katuwang — TRIS, Grades 7–12</i>"]
+
+  ROOT --> T1 & T2 & T3 & T4 & T5
+
+  T1["<b>§2.1.1 THE PROBLEM</b><br/>Academic skill gaps"]
+  T2["<b>§2.1.2 A ROOT CAUSE</b><br/>Out-of-field teaching"]
+  T3["<b>§2.1.3 THE REMEDY</b><br/>Peer tutoring and its effectiveness"]
+  T4["<b>§2.1.4 THE DELIVERY</b><br/>Technology-mediated management"]
+  T5["<b>§2.1.5 THE SAFEGUARD</b><br/>Data privacy in EdTech"]
+
+  %% ---- Theme 1
+  T1 --> T1a["Gaps are cumulative<br/>and socioeconomic"]
+  T1 --> T1b["Pandemic deepened<br/>learning loss"]
+  T1 --> T1c["Philippine gaps are<br/>long-standing and systemic"]
+  T1 --> T1d["Targeted interventions<br/>can close gaps"]
+  T1a --- R1["Scammacca et al. (2020)"]
+  T1b --- R2["Sooknanan & Seemungal (2023)"]
+  T1c --- R3["Igarashi & Suryadarma (2023)<br/>Baiño (2025)"]
+  T1d --- R4["Aguhayon et al. (2023)<br/>Baiño (2025) — peer tutoring<br/>beat lecture"]
+
+  %% ---- Theme 2
+  T2 --> T2a["Weakens instruction<br/>and student outcomes"]
+  T2 --> T2b["Lowers teacher<br/>self-efficacy"]
+  T2 --> T2c["Peer / collaborative<br/>remedies work"]
+  T2a --- R5["Luft et al. (2020)<br/>Hobbs & Porsch (2021)<br/>Int'l J. of Instruction (2026)"]
+  T2b --- R6["Bocar et al. (2023)"]
+  T2c --- R7["Goos et al. (2020) — blended PD<br/>Bajar et al. (2021) — SLAC"]
+
+  %% ---- Theme 3
+  T3 --> T3a["Raises achievement<br/>(international)"]
+  T3 --> T3b["Raises achievement<br/>(Philippine settings)"]
+  T3 --> T3c["Builds socio-emotional<br/>support and resilience"]
+  T3 --> T3d["Peer-learning<br/>platforms"]
+  T3a --- R8["Hidayat & Saad (2025) — meta-analysis<br/>Alegre et al. (2019)<br/>Al Yahyaei et al. (2024)"]
+  T3b --- R9["Lagmay & Bacena (2025)<br/>Atamosa & Dioso (2024)<br/>Añonuevo (2024)<br/>IJASE (2022) — buddy system"]
+  T3c --- R10["Adan (2022) — Tulong-Dunong<br/>Hartenstein (2024)<br/>Paw (2025)"]
+  T3d --- R11["Anantha (2022) — HELM"]
+
+  %% ---- Theme 4
+  T4 --> T4a["Web platforms replace<br/>manual coordination"]
+  T4 --> T4b["Tech-assisted tutoring<br/>scales and tracks progress"]
+  T4 --> T4c["Engagement needs usability<br/>and collaboration"]
+  T4a --- R12["Shan (2024) — NTU peer tutoring app<br/>Kayanja et al. (2025) — paperless"]
+  T4b --- R13["Garet & Zeiser (2023)"]
+  T4c --- R14["Libastari & Ziqri (2026) — U-NeedKC<br/>Cha et al. (2025)"]
+
+  %% ---- Theme 5
+  T5 --> T5a["Legal mandate"]
+  T5 --> T5b["Privacy literacy<br/>and consent"]
+  T5 --> T5c["Data minimization"]
+  T5 --> T5d["Privacy by Design"]
+  T5a --- R15["RA 10173 — Data Privacy Act (2012)"]
+  T5b --- R16["Anicete & Ambat (2024)"]
+  T5c --- R17["Garcia et al. (2025)"]
+  T5d --- R18["Veloso & Martinez (2026)"]
+
+  %% ---- Gap and study
+  R4 & R7 & R10 & R12 & R13 & R18 -.-> GAP
+  GAP["<b>§2.2 GAP</b><br/>No centralized, volunteer-driven digital platform<br/>built for a resource-limited Philippine public<br/>(resettlement) secondary school — existing work<br/>documents the gap, or serves well-resourced universities"]
+  GAP ==> STUDY["<b>THIS STUDY — KATUWANG</b><br/>Web-based peer tutoring management:<br/>classes & sessions · weighted matching · class requests<br/>tutor certification · pre/post-tests · certificates<br/>chatbot · analytics & reports · double-blind anonymity (RA 10173)<br/><i>aligned with RA 12028 (ARAL Program Act)</i>"]
+
+  classDef root fill:#1f5c52,color:#fff,stroke:#123c35,stroke-width:2px;
+  classDef theme fill:#e6f0ee,color:#123c35,stroke:#1f5c52,stroke-width:1.5px;
+  classDef sub fill:#fff,color:#222,stroke:#8aa9a3;
+  classDef ref fill:#f7f3ea,color:#333,stroke:#c9b98f,font-size:12px;
+  classDef gap fill:#fdf1d6,color:#5a3d00,stroke:#d19a1f,stroke-width:2px;
+  classDef study fill:#5b2a86,color:#fff,stroke:#3b1a58,stroke-width:2px;
+  class ROOT root;
+  class T1,T2,T3,T4,T5 theme;
+  class T1a,T1b,T1c,T1d,T2a,T2b,T2c,T3a,T3b,T3c,T3d,T4a,T4b,T4c,T5a,T5b,T5c,T5d sub;
+  class R1,R2,R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13,R14,R15,R16,R17,R18 ref;
+  class GAP gap;
+  class STUDY study;

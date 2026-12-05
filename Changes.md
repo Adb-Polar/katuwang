@@ -8,6 +8,8 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [123](#part-123) | **Thesis literature map** | Creswell-style literature map of thesis Chapter II: 5 themes → findings → studies → §2.2 gap → Katuwang, a per-study table linking each to the feature it justifies, and 10 citation inconsistencies found in the thesis. Docs only. | See Part 123 below. |
+| [122](#part-122) | **User manual** | New end-user manual `docs/manual/USER-MANUAL.md` for learners, tutors and admins (incl. super admins): sign-up and account states, navigation, profile/account, every portal page, settings, privacy, troubleshooting, glossary. Docs only. | See Part 122 below. |
 | [121](#part-121) | **Data flow diagrams, Level 0 to Level 3 (`docs/reference/dfd/`)** | A context diagram, a Level-1 diagram of the seven modules, and for each module a Level-2 diagram plus a Level-3 diagram for every Level-2 process (51 diagrams, 190 Level-3 processes). Built from the 110 API routes and checked for balancing between levels. Docs only. | See Part 121 below. |
 | [120](#part-120) | **Full ERD and one ERD per module (`docs/reference/erd/`)** | New hand-drawn Mermaid ERDs: the whole schema (38 tables, 57 FKs) and one per module: User Management, Session Management, Tutor Matching, Assessment (tutor qualification and learner pre/post tests), Chatbot, Analytics & Administration, and the shared Curriculum Catalog. Cardinality follows each FK. Docs only. | See Part 120 below. |
 | [119](#part-119) | **Blocked requests no longer use up the shared Wi-Fi limit** | A device that kept retrying after its own rate limit was still counted against the network ceiling, so one student could block the whole class (60 retries left 40 of 100 register slots). A request now counts only when every limit allows it. | See Part 119 below. |
@@ -4115,6 +4117,43 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 - All 113 test files and 874 tests passing (`pnpm exec vitest run`).
 - `pnpm exec tsc --noEmit` clean (0 errors).
 - `pnpm lint` clean (0 errors).
+
+<a id="part-123"></a>
+## Part 123 — Thesis literature map (2026-12-05)
+
+Added `docs/reference/literature-map.md`, `literature-map.mmd` (Mermaid source) and
+rendered `literature-map.png` / `.svg`. Built only from thesis Chapter II
+(§2.1.1–2.1.5, §2.2) and its reference list: each study grouped by theme and
+finding, mapped to the Katuwang feature it justifies. Lists 10 citation
+inconsistencies in the thesis (year and author-name mismatches; three §2.1.5
+sources whose reference titles don't match the claims made for them), and notes
+that §2.2's "teacher moderator" role was dropped (`decisions.md`). Rendered with
+mermaid and the pre-installed Playwright Chromium. Indexed in `docs/README.md`.
+The "Informs in Katuwang" column and the study box were checked against this
+branch (thesis Chapter II itself is unchanged here): updated for the 47-subject
+catalogue, grade rule, certificates, PDF/CSV reports, per-chart analytics,
+rule-based (not ML) recommendations, account deletion, recovery email, photo
+EXIF stripping, super-admin audit log and rate limiting.
+Docs only — no TOTEST entry.
+
+<a id="part-122"></a>
+## Part 122 — User manual (2026-12-05)
+
+Added `docs/manual/USER-MANUAL.md`, a plain-language manual for learners, tutors and
+admins, written against this branch. Sources: `docs/roles/*.md`, `decisions.md`,
+`password-recovery.md`, `features/completion-certificates.md`, Changes Parts 86–119,
+and the code (portal sidebars, registration/profile/settings forms, button and tab
+labels). Where docs and code disagreed the code won, e.g.: verification uses a
+6-digit code and password reset an 8-digit code then a link (role docs still say
+"link"); learner class requests are the **Request Tutor** tab of Find Tutors
+(`/learner/requests` redirects there); learner **My Reports** has no sidebar entry
+and is reached from the report-reviewed notification; tutor Requests tabs are
+**Sent to you / Public / Accepted by you** and Assessments tabs **Topics / History**
+(TUTOR.md uses older names); profile adds picture, recovery email and account
+deletion; settings add allowed email domains and profile-picture requirement. Covers
+grade rule (Part 86), LRN/adviser (Part 97), UI batch and dark mode (98), time
+limits (99), tutor-reports-learner (100), contact form (101), certificates, super
+admin Audit log / Admins. Indexed in `docs/README.md`. Docs only — no TOTEST entry.
 
 <a id="part-117"></a>
 ## Part 121 — Data flow diagrams, Level 0 to Level 3 (2026-12-03)
