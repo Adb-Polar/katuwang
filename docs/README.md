@@ -1,6 +1,6 @@
 # Katuwang Docs — Index & Previews
 
-Project documentation is grouped by purpose below. Updated 2026-10-22.
+Project documentation is grouped by purpose below. Updated 2026-12-06.
 The repository root keeps `README.md`, `Changes.md`, `AGENTS.md`, and
 `CLAUDE.md` as project entry points and instructions. Design notes, Prisma seed
 accounts, migration notes, and tool skills stay beside the files they describe.
@@ -37,6 +37,7 @@ docs/
 
 | File | Preview |
 |---|---|
+| [`architecture.mmd`](reference/architecture.mmd) | Code-derived system architecture: Next.js portals, API/auth boundary, seven application modules, shared services, MariaDB, and certificate worker/integrations. |
 | [`project-overview.md`](reference/project-overview.md) | **Start here.** Condensed domain/business context for agents — what Katuwang is, TRIS background, the three roles, the RA 10173 double-blind mandate, the six modules, domain vocabulary. Digest of `thesis.md`. |
 | [`literature-map.md`](reference/literature-map.md) | Creswell-style literature map of thesis Chapter II — 5 themes → studies → §2.2 gap → Katuwang, each study linked to the feature it justifies, plus citation issues found in the thesis. Diagram in `literature-map.png`/`.svg`, Mermaid source `.mmd`. |
 | [`decisions.md`](reference/decisions.md) | Authoritative record of where the running app deliberately diverges from the thesis proposal (3 roles not 4, live palette supersedes `theme.md`, Lucide supersedes the no-SVG rule, …). Wins over the thesis text on conflict. |
@@ -67,86 +68,5 @@ Non-markdown here: `architecture-design.html` / `.pdf` (rendered architecture di
 |---|---|---|
 | [`assessments.md`](plans/assessments.md) | Merged assessments plan: admin question bank + auto-graded topic quizzes, per-topic config → one global config, and learner per-session pre/post-tests (`SessionTest` per `ClassSession`). | **Mostly shipped** — Changes.md Parts 29–33. Question bank, global config, and per-session pre/post tests all implemented and `db push`ed; the pre-test-post-test section is retained as history (also in `archive/plans/`). Not committed. |
 | [`report-generation.md`](plans/report-generation.md) | PDF + CSV report generation for all three portals (learner progress, tutor class report + summary, admin overview + 6 exports), date-range filtered, on demand. | **Shipped** — Changes.md Part 92. Not committed. |
-| [`ui-ux-batch.md`](plans/ui-ux-batch.md) | UI/UX backlog batch: toasts, required-field asterisks, Overview rename, dark mode, start/end-time scheduling, email allowlist, super-admin audit log, dashboard + analytics merge, assessment hardening, tutor reports, contact form. | **Shipped** — Changes.md Part 98 covers phases 1–4 (no-schema parts) and 7. Part 99 adds test and quiz time limits (migration, local DB only). Part 100 adds tutor-reports-learner and Part 101 the contact form (migrations, local DB only). **Shipped**, except Google sign-in, which is deferred. |
-| [`request-queue.md`](plans/request-queue.md) | Bounded in-app request queue: `password`, `report` and `read` lanes that make bursts wait and shed overflow with `503` + `Retry-After`. | **Shipped** — Changes.md Part 94. Not committed. |
-| [`deployment.md`](plans/deployment.md) | Free-tier path from local dev to a public URL: Oracle Cloud **or** Render hosting, TiDB Cloud Serverless MySQL, free `.tech`/`.me` domain. | **Planning** — Changes.md Part 34. Hosting options + setup, DB bootstrap via `prisma migrate deploy`, env-var reference, pre-deploy code changes, `main → production` branching, verification checklist. Not executed. |
-| [`fixes.md`](plans/fixes.md) | Status audit of the ~55-item fixes/redesign backlog (raw source now `archive/plans/fixes.txt`) and a 6-phase implementation sequence. | **In progress** — Changes.md Part 36+. Sept 5/6 items reconciled as shipped (Parts 29–35); remaining work grouped Phase 1 (bugs/guardrails) → Phase 6 (appeal-notify schema change, needs DB confirmation). One commit per phase. |
-| [`landing-page-redesign.md`](plans/landing-page-redesign.md) | Modern redesign of the public `/` landing page: "The Key" direction — STU ⇄ TUT pairing hero, bento features, dark privacy section, real logo wired in. | **Prototype 10 (Story) implemented** — Changes.md Parts 78–82 (04 Timetable was built first, then superseded). Plan's original "The Key" scope is historical; all 10 prototypes kept in `design/landing/`. |
-| [`notification-system-expansion.md`](plans/notification-system-expansion.md) | Broaden the DB-backed notification system beyond topic requests; add the unread dot. | See the plan for current status. |
-| [`subject-topic-management.md`](plans/subject-topic-management.md) | Admin-editable subjects & topics. | **Done 2026-09-04** — `SubjectArea` enum removed, `subject` columns are string slugs, `/admin/subjects` CRUD live. |
-| [`dev-data-factory.md`](plans/dev-data-factory.md) | Dev-only page + API to spawn test data (users, classes, enrollments, topic requests) on demand without re-seeding. | See the plan for current status. |
+| [`ui-ux-batch.md`](plans/ui-ux-batch.md) | UI/UX backlog batch: toasts, required-field asterisks, Overview rename, dark mode, start/end-time scheduling, email allowlist, super-admin audit log, dashboard + analytics merge, assessment hardening, tutor reports, contact form. | **Shipped**, except Google sign-in, which is deferred. |
 
-Additional plans:
-
-| File | Preview |
-|---|---|
-| [`super-admin-implementation.md`](plans/super-admin-implementation.md) | Super Admin role and admin account management proposal. |
-| [`curriculum-database-integration.md`](plans/curriculum-database-integration.md) | Curriculum database integration plan. |
-| [`idempotent-seed-fix.md`](plans/idempotent-seed-fix.md) | Idempotent database seeding plan. |
-
-## `reviews/`
-
-| File | Preview |
-|---|---|
-| [`reviews.md`](reviews/reviews.md) | **Merged** consolidation of six review docs (newest first): Design Review, Back-Navigation Review, Repeated-Markup Scan, Component Reuse & Duplication (2026-09-10); Clean-Code Review, Security Review (2026-09-09). Each section is the original verbatim. |
-
-## `backlog/`
-
-| File | Preview |
-|---|---|
-| [`TODO.txt`](backlog/TODO.txt) | Flat UI/UX + feature backlog — the source list the archived todo-cleanup sprint chunked up. Finished items are deleted, not annotated (Changes.md is the record). |
-| [`TOTEST.txt`](backlog/TOTEST.txt) | Ad-hoc manual-test scratchpad. Every non-docs change adds a `[ ]` line here; tick `[Good]` or note findings when verified. |
-
-## `reports/`
-
-| File | Preview |
-|---|---|
-| [`project-progress.md`](reports/project-progress.md) | High-level project implementation and progress report. |
-| [`input-validation-audit.md`](reports/input-validation-audit.md) | Input validation audit and findings. |
-| [`image-optimization.md`](reports/image-optimization.md) | Image compression, storage, and upload optimization report. |
-| [`curriculum-coverage-matrix.md`](reports/curriculum-coverage-matrix.md) | Curriculum coverage matrix. |
-| [`philippine-k12-curriculum-research-report.md`](reports/philippine-k12-curriculum-research-report.md) | Philippine K–12 curriculum research. |
-
-`feature-status-and-sprint-report.xlsx` — current sprint / feature status spreadsheet. Older dated copies are in `archive/reports/`.
-
-## `testing/` — verification checklists
-
-| File | Coverage |
-|---|---|
-| [`avatar.md`](testing/avatar.md) | Avatar uploads, privacy, compression, and moderation. |
-| [`input-validation.md`](testing/input-validation.md) | Field-by-field input validation. |
-| [`super-admin.md`](testing/super-admin.md) | Super Admin and admin account management. |
-| [`grade-restrictions-and-datetime.md`](testing/grade-restrictions-and-datetime.md) | Grade eligibility restrictions and separated date/time inputs. |
-
-## `katuwang/` — Obsidian notes
-
-The Obsidian vault retains its original filenames and configuration:
-[Welcome](katuwang/Welcome.md), [Untitled](katuwang/Untitled.md), and
-[create a link](<katuwang/create a link.md>).
-
-## `to-submit/` — course deliverables
-
-| File | Preview |
-|---|---|
-| [`m01-presentation/assets/DFD.md`](to-submit/m01-presentation/assets/DFD.md) | Data Flow Diagrams (Level 0 & Level 1) for the IT 124 Module 01 panel — reflect the system as actually built, every process mapped to a real portal area + API route group. |
-
-Plus the module submission `.docx` / `.pdf` / `.pptx` files and rendered DFD images.
-
-## `archive/`
-
-Kept for history; not part of the living dev docs.
-
-**`archive/plans/`**
-
-| File | Preview |
-|---|---|
-| [`ui-redesign-tailwind-port.md`](archive/plans/ui-redesign-tailwind-port.md) | **Done** — ported the `design/` direction-E card system app-wide (phases 1–6, 2026-09-01). |
-| [`todo-cleanup-sprint.md`](archive/plans/todo-cleanup-sprint.md) | **Done** — `backlog/TODO.txt` reorganised into 13 PR-sized chunks; chunks 1–13 + "Aug 30" batch shipped, four migrations applied. Manual checklist alongside in [`todo-cleanup-sprint.totest.txt`](archive/plans/todo-cleanup-sprint.totest.txt). |
-| [`topic-requests-v2.md`](archive/plans/topic-requests-v2.md) | **Done 2026-09-03** — Topic Requests lifecycle overhaul: public/directed requests, tutor accept-to-class, DB-backed notifications, admin moderation. |
-| [`help-and-faq-pages.md`](archive/plans/help-and-faq-pages.md) | **Done** (Changes.md Part 26) — role-scoped in-app Help Center per portal: quick links, walkthroughs, searchable FAQ. |
-| [`pre-test-post-test-plan.md`](archive/plans/pre-test-post-test-plan.md) | **Done** (Changes.md Part 29) — learner per-session pre/post-tests. Also folded into `plans/assessments.md`. |
-| [`sept-5-fixes.md`](archive/plans/sept-5-fixes.md) | **Done** (Changes.md Part 31) — a 9-item bug/UX batch from the Sept 5 review. |
-| `fixes.txt`, `admin-portal-fixes.txt`, `leaner-portal-fixes.txt` | Raw, unordered backlog fragments now tracked through `plans/fixes.md`. |
-| [`tutor-class-creation-learner-enrollment.md`](archive/plans/tutor-class-creation-learner-enrollment.md) | **Done** — original tutor class scheduling + learner browse/enroll/unenroll build. Predates the `docs/plans/` convention (was `plan.md` at repo root); moved here 2026-09-23. |
-
-**`archive/reports/`** — `feature-status-and-sprint-report-2026-09-02.xlsx`, `-2026-09-06.xlsx` (superseded by the undated copy in `reports/`).
