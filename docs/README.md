@@ -38,6 +38,7 @@ docs/
 | File | Preview |
 |---|---|
 | [`architecture.mmd`](reference/architecture.mmd) | Code-derived system architecture: Next.js portals, API/auth boundary, seven application modules, shared services, MariaDB, and certificate worker/integrations. |
+| [`architecture/simple-architecture.mmd`](reference/architecture/simple-architecture.mmd) | Simplified, thesis-oriented view of system users, the Katuwang web application, seven main modules, database, and supporting services. |
 | [`project-overview.md`](reference/project-overview.md) | **Start here.** Condensed domain/business context for agents — what Katuwang is, TRIS background, the three roles, the RA 10173 double-blind mandate, the six modules, domain vocabulary. Digest of `thesis.md`. |
 | [`literature-map.md`](reference/literature-map.md) | Creswell-style literature map of thesis Chapter II — 5 themes → studies → §2.2 gap → Katuwang, each study linked to the feature it justifies, plus citation issues found in the thesis. Diagram in `literature-map.png`/`.svg`, Mermaid source `.mmd`. |
 | [`decisions.md`](reference/decisions.md) | Authoritative record of where the running app deliberately diverges from the thesis proposal (3 roles not 4, live palette supersedes `theme.md`, Lucide supersedes the no-SVG rule, …). Wins over the thesis text on conflict. |
@@ -69,4 +70,3 @@ Non-markdown here: `architecture-design.html` / `.pdf` (rendered architecture di
 | [`assessments.md`](plans/assessments.md) | Merged assessments plan: admin question bank + auto-graded topic quizzes, per-topic config → one global config, and learner per-session pre/post-tests (`SessionTest` per `ClassSession`). | **Mostly shipped** — Changes.md Parts 29–33. Question bank, global config, and per-session pre/post tests all implemented and `db push`ed; the pre-test-post-test section is retained as history (also in `archive/plans/`). Not committed. |
 | [`report-generation.md`](plans/report-generation.md) | PDF + CSV report generation for all three portals (learner progress, tutor class report + summary, admin overview + 6 exports), date-range filtered, on demand. | **Shipped** — Changes.md Part 92. Not committed. |
 | [`ui-ux-batch.md`](plans/ui-ux-batch.md) | UI/UX backlog batch: toasts, required-field asterisks, Overview rename, dark mode, start/end-time scheduling, email allowlist, super-admin audit log, dashboard + analytics merge, assessment hardening, tutor reports, contact form. | **Shipped**, except Google sign-in, which is deferred. |
-
