@@ -1,0 +1,83 @@
+%%{init: {"themeVariables": {"fontSize": "11px"}, "flowchart": {"htmlLabels": true, "curve": "basis"}}}%%
+%% Katuwang — Level 1 Data Flow Diagram, simplified for the thesis paper
+%% Explodes process 0 of level0-context-simplified.mmd; every external flow balances with Level 0.
+%% Derived from a source-code audit: API route handlers (src/app/api), services (src/lib), prisma/schema.prisma
+%% Notation: rectangles = external entities · circles = processes · cylinders = data stores · labelled arrows = data flows
+flowchart LR
+
+  %% ── External entities (same as Level 0) ──
+  LRN["STUDENT<br/>LEARNER"]
+  TUT["STUDENT<br/>TUTOR"]
+  ADM["ADMINISTRATOR"]
+  MAIL["E-MAIL<br/>SERVICE"]
+  FILE["FILE<br/>STORAGE"]
+
+  %% ── Processes ──
+  P1(("1.0<br/>Manage<br/>Accounts"))
+  P2(("2.0<br/>Certify<br/>Tutors"))
+  P3(("3.0<br/>Manage<br/>Classes"))
+  P4(("4.0<br/>Handle Topic<br/>Requests"))
+  P5(("5.0<br/>Conduct<br/>Pre/Post Tests"))
+  P6(("6.0<br/>Issue Reports &<br/>Certificates"))
+  P7(("7.0<br/>Administer<br/>Platform"))
+
+  %% ── Data stores ──
+  D1[("D1 Users")]
+  D2[("D2 Curriculum")]
+  D3[("D3 Classes")]
+  D4[("D4 Requests")]
+  D5[("D5 Test Results")]
+  D6[("D6 Certificates")]
+
+  %% 1.0 Manage Accounts
+  LRN -- "Registration" --> P1
+  TUT -- "Registration" --> P1
+  P1 -- "Registrations" --> ADM
+  ADM -- "Approvals" --> P1
+  P1 -- "E-mails" --> MAIL
+  P1 -- "Profile pictures" --> FILE
+  FILE -- "Image URLs" --> P1
+  P1 <--> D1
+
+  %% 2.0 Certify Tutors
+  TUT -- "Quiz answers" --> P2
+  P2 -- "Certification" --> TUT
+  ADM -- "Approvals" --> P2
+  D2 --> P2
+  P2 --> D1
+
+  %% 3.0 Manage Classes
+  TUT -- "Classes" --> P3
+  LRN -- "Enrollment" --> P3
+  P3 -- "Rosters" --> TUT
+  P3 -- "Classes" --> LRN
+  D2 --> P3
+  P3 <--> D3
+
+  %% 4.0 Handle Topic Requests
+  LRN -- "Requests" --> P4
+  P4 -- "Requests" --> TUT
+  D3 --> P4
+  P4 <--> D4
+
+  %% 5.0 Conduct Pre/Post Tests
+  TUT -- "Tests" --> P5
+  LRN -- "Test answers" --> P5
+  P5 -- "Results" --> LRN
+  P5 -- "Results" --> TUT
+  P5 <--> D5
+
+  %% 6.0 Issue Reports & Certificates
+  D3 --> P6
+  D5 --> P6
+  P6 -- "Certificates" --> LRN
+  P6 -- "Reports, analytics" --> ADM
+  P6 -- "E-mails" --> MAIL
+  MAIL -- "Delivery status" --> P6
+  P6 <--> D6
+
+  %% 7.0 Administer Platform
+  ADM -- "Moderation, settings" --> P7
+  P7 --> D1
+  P7 --> D2
+  P7 --> D3

@@ -8,6 +8,7 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [126](#part-126) | **Simplified Level 1 DFD for the thesis (`docs/reference/dfd/level1-system-simplified.mmd`)** | Process 0 exploded into seven processes (Accounts, Tutor certification, Classes, Topic requests, Pre/post tests, Reports & certificates, Platform administration) with six data stores, same notation as the Level 0 diagram and balanced with it. Docs only. | See Part 126 below. |
 | [125](#part-125) | **Simplified Level 0 DFD for the thesis (`docs/reference/dfd/level0-context-simplified.mmd`)** | A context diagram built from the code: Katuwang as process 0 with five external entities (Student Learner, Student Tutor, Administrator, E-mail Service, File Storage Service) and the main data flows each way. Docs only. | See Part 125 below. |
 | [124](#part-124) | **Final architecture diagrams from a code audit (`docs/reference/architecture/`)** | Two new Mermaid diagrams built only from the source code (not from existing docs): a full architecture (actors, Render host, proxy, portals, API groups, request pipeline, 13 domain services, Prisma, 38 tables in 7 groups, worker, e-mail and UploadThing, build/seed) and a simplified one for the thesis paper. Docs only. | See Part 124 below. |
 | [123](#part-123) | **Thesis literature map** | Creswell-style literature map of thesis Chapter II: 5 themes → findings → studies → §2.2 gap → Katuwang, a per-study table linking each to the feature it justifies, and 10 citation inconsistencies found in the thesis. Docs only. | See Part 123 below. |
@@ -4121,6 +4122,18 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 - `pnpm lint` clean (0 errors).
 
 <a id="part-123"></a>
+## Part 126 — Simplified Level 1 DFD for the thesis (2026-12-07)
+
+Docs only. New `docs/reference/dfd/level1-system-simplified.mmd`, derived from the API routes, `src/lib` services and `prisma/schema.prisma`, using the Level 0 notation (rectangles = external entities, circles = processes, labelled arrows = data flows; cylinders added for data stores) and 11px font.
+
+- Processes: 1.0 Manage Accounts · 2.0 Certify Tutors · 3.0 Manage Classes · 4.0 Handle Topic Requests · 5.0 Conduct Pre/Post Tests · 6.0 Issue Reports & Certificates · 7.0 Administer Platform.
+- Data stores: D1 Users · D2 Curriculum (subjects, topics, question bank) · D3 Classes (classes, sessions, enrollments) · D4 Requests · D5 Test Results · D6 Certificates.
+- Balancing: every external flow at Level 1 maps to a Level 0 flow. To make that hold, the Level 0 labels gained "Registration" (learner and tutor), "quiz answers" (tutor in) and "Certification" (tutor out).
+
+Indexed in `docs/README.md`.
+
+---
+
 ## Part 125 — Simplified Level 0 DFD for the thesis (2026-12-07)
 
 Docs only. New `docs/reference/dfd/level0-context-simplified.mmd`, a thesis-ready context diagram (11px font) derived from the API route handlers, `src/lib/mail.ts` and the UploadThing route:
@@ -4132,6 +4145,8 @@ Docs only. New `docs/reference/dfd/level0-context-simplified.mmd`, a thesis-read
 Indexed in `docs/README.md`.
 
 Labels were then shortened to two or three words per flow so the diagram stays readable at thesis-page size.
+
+Layout then rebalanced: Learner and Tutor sit left of the system circle, Administrator, E-mail Service and File Storage right. The flows back to Learner and Tutor are written `<-->` with the system-side arrowhead hidden by `linkStyle 1,3 marker-end:none`, since Mermaid otherwise puts every entity but the first on one side.
 
 ---
 

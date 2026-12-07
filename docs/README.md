@@ -45,6 +45,7 @@ docs/
 | [`feature-checklist.md`](reference/feature-checklist.md) | Thesis spec vs. actual implementation status, module by module. Legend: ✅ implemented · ⚠️ partial · ❌ not implemented. |
 | [`dfd/`](reference/dfd/README.md) | Data flow diagrams, Level 0 (context) to Level 3, for every module, built from the API routes and checked for balancing. |
 | [`dfd/level0-context-simplified.mmd`](reference/dfd/level0-context-simplified.mmd) | Simplified Level 0 (context) DFD for the thesis paper: Katuwang, its five external entities and the main data flows. |
+| [`dfd/level1-system-simplified.mmd`](reference/dfd/level1-system-simplified.mmd) | Simplified Level 1 DFD for the thesis paper: seven processes and six data stores, balanced with the simplified Level 0. |
 | [`erd/`](reference/erd/README.md) | Hand-drawn Mermaid ERDs checked against the schema: the full schema plus one per module (user management, session management, tutor matching, assessment ×2, chatbot, analytics/admin, curriculum catalog). |
 | [`erd.md`](reference/erd.md) | Auto-generated Prisma ERD (mermaid) for the current schema. Do not hand-edit — `npx prisma generate` overwrites it. Raw mermaid source alongside in [`erd.mmd`](reference/erd.mmd). |
 | [`architecture/katuwang-architecture-full.mmd`](reference/architecture/katuwang-architecture-full.mmd) | Final full architecture, audited from source code: actors, Render host, proxy, portals, API groups, request pipeline, domain services, Prisma, 38-table database, worker and external services. |

@@ -4,6 +4,13 @@
 %% Notation: rectangles = external entities · circle = the system (process 0) · labelled arrows = data flows
 flowchart LR
 
+  %% Layout: Learner and Tutor sit left of the system, Administrator and the
+  %% two services sit right. Mermaid places a node left of the circle only when
+  %% every edge between them is written entity -> system, so the two flows that
+  %% go back to Learner and Tutor are written "<-->" and their system-side
+  %% arrowhead is hidden with linkStyle (links 1 and 3): each still reads as a
+  %% one-way flow from the system to the entity.
+
   LRN["STUDENT<br/>LEARNER"]
   TUT["STUDENT<br/>TUTOR"]
   SYS(("0<br/><b>KATUWANG</b><br/>Peer Tutoring<br/>System"))
@@ -11,16 +18,19 @@ flowchart LR
   MAIL["E-MAIL<br/>SERVICE"]
   FILE["FILE<br/>STORAGE"]
 
-  LRN -- "Enrollment, requests,<br/>test answers" --> SYS
-  SYS -- "Classes, results,<br/>certificates" --> LRN
+  LRN -- "Registration, enrollment,<br/>requests, test answers" --> SYS
+  LRN <-- "Classes, results,<br/>certificates" --> SYS
 
-  TUT -- "Classes, schedules,<br/>tests" --> SYS
-  SYS -- "Requests, rosters,<br/>results" --> TUT
+  TUT -- "Registration, quiz answers,<br/>classes, tests" --> SYS
+  TUT <-- "Certification, requests,<br/>rosters, results" --> SYS
 
-  ADM -- "Approvals,<br/>moderation, settings" --> SYS
   SYS -- "Registrations,<br/>reports, analytics" --> ADM
+  ADM -- "Approvals,<br/>moderation, settings" --> SYS
 
   SYS -- "E-mails" --> MAIL
   MAIL -- "Delivery status" --> SYS
+
   SYS -- "Profile pictures" --> FILE
   FILE -- "Image URLs" --> SYS
+
+  linkStyle 1,3 marker-end:none
