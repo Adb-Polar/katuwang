@@ -4129,6 +4129,8 @@ Docs only. Audited `src/`, `prisma/schema.prisma`, `next.config.ts`, `scripts/` 
 
 Indexed in `docs/README.md`.
 
+Both files start with a Mermaid `%%{init}%%` directive that sets the diagram font size to 11px.
+
 ---
 
 ## Part 123 — Thesis literature map (2026-12-05)
