@@ -48,6 +48,7 @@ docs/
 | [`dfd/level1-system-simplified.mmd`](reference/dfd/level1-system-simplified.mmd) | Simplified Level 1 DFD for the thesis paper: seven processes and six data stores, balanced with the simplified Level 0. |
 | [`use-case-diagram/use-case-diagram-simplified.mmd`](reference/use-case-diagram/use-case-diagram-simplified.mmd) | Simplified use case diagram for the thesis paper: three actors and 13 use cases. |
 | [`erd/`](reference/erd/README.md) | Hand-drawn Mermaid ERDs checked against the schema: the full schema plus one per module (user management, session management, tutor matching, assessment ×2, chatbot, analytics/admin, curriculum catalog). |
+| [`erd/mmd/`](reference/erd/mmd/) | The same module ERDs as standalone `.mmd` files (one per `.md` page). |
 | [`erd.md`](reference/erd.md) | Auto-generated Prisma ERD (mermaid) for the current schema. Do not hand-edit — `npx prisma generate` overwrites it. Raw mermaid source alongside in [`erd.mmd`](reference/erd.mmd). |
 | [`architecture/katuwang-architecture-full.mmd`](reference/architecture/katuwang-architecture-full.mmd) | Final full architecture, audited from source code: actors, Render host, proxy, portals, API groups, request pipeline, domain services, Prisma, 38-table database, worker and external services. |
 | [`architecture/katuwang-architecture-simplified.mmd`](reference/architecture/katuwang-architecture-simplified.mmd) | Final simplified three-tier architecture for the thesis paper. |

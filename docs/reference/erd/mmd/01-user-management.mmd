@@ -1,0 +1,106 @@
+%% Module 1 — User Management
+%% Source: docs/reference/erd/01-user-management.md (keep both in sync)
+erDiagram
+    User {
+        string id PK
+        string anonymousId UK
+        string firstName
+        string lastName
+        string email UK
+        string password
+        int sessionVersion
+        string recoveryEmail "nullable"
+        datetime recoveryEmailVerifiedAt "nullable"
+        Role role
+        GradeLevel gradeLevel
+        string section
+        string studentIdNumber "nullable"
+        string adviserTeacherName "nullable"
+        string contactInfo "nullable"
+        boolean consentGiven
+        AccountStatus status
+        text statusReason "nullable"
+        datetime statusUpdatedAt "nullable"
+        datetime statusExpiresAt "nullable"
+        datetime createdAt
+        datetime updatedAt
+        datetime emailVerifiedAt "nullable"
+        text image "nullable"
+        string imageKey "nullable"
+        boolean profilePictureLocked
+        datetime profilePictureUpdatedAt "nullable"
+    }
+    TutorProfile {
+        string id PK
+        string userId FK,UK
+    }
+    PasswordResetToken {
+        string id PK
+        string userId FK
+        string tokenHash UK
+        datetime expiresAt
+        datetime usedAt "nullable"
+        datetime createdAt
+    }
+    VerificationToken {
+        string id PK
+        string userId FK
+        string tokenHash UK
+        datetime expiresAt
+        datetime usedAt "nullable"
+        datetime createdAt
+    }
+    RecoveryEmailToken {
+        string id PK
+        string userId FK
+        string email
+        string tokenHash UK
+        datetime expiresAt
+        datetime usedAt "nullable"
+        datetime createdAt
+    }
+    RecoveryChallenge {
+        string id PK
+        string userId FK
+        string tokenHash UK
+        string purpose
+        string email
+        string codeHash "nullable"
+        int attempts
+        datetime verifiedAt "nullable"
+        datetime usedAt "nullable"
+        datetime expiresAt
+        datetime createdAt
+    }
+    IdCounter {
+        string role PK
+        int count
+    }
+    Notification {
+        string id PK
+        string userId FK
+        string type
+        text message
+        string link "nullable"
+        datetime readAt "nullable"
+        datetime createdAt
+    }
+    ContactMessage {
+        string id PK
+        string name
+        string email
+        ContactCategory category
+        text message
+        ContactMessageStatus status
+        string handledById FK "nullable"
+        datetime handledAt "nullable"
+        datetime createdAt
+    }
+
+    User ||--o| TutorProfile : "userId"
+    User ||--o{ PasswordResetToken : "userId"
+    User ||--o{ VerificationToken : "userId"
+    User ||--o{ RecoveryEmailToken : "userId"
+    User ||--o{ RecoveryChallenge : "userId"
+    User ||--o{ Notification : "userId"
+    User |o--o{ ContactMessage : "handledById"

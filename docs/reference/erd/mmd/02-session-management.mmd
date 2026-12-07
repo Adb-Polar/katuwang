@@ -1,0 +1,127 @@
+%% Module 2 — Session Management
+%% Source: docs/reference/erd/02-session-management.md (keep both in sync)
+erDiagram
+    TutorClass {
+        string id PK
+        string code UK
+        string tutorProfileId FK
+        string subject
+        GradeLevel gradeLevel "nullable"
+        text description "nullable"
+        int maxStudents
+        string building "nullable"
+        string room "nullable"
+        string meetingLink "nullable"
+        boolean published
+        ClassStatus status
+        text suspendedReason "nullable"
+        datetime suspendedUntil "nullable"
+        datetime completedAt "nullable"
+        datetime createdAt
+        datetime updatedAt
+    }
+    ClassTopic {
+        string id PK
+        string classId FK
+        string topic
+    }
+    ClassSession {
+        string id PK
+        string classId FK
+        string topic
+        datetime scheduledAt
+        int duration
+        SessionStatus status
+        datetime createdAt
+        datetime updatedAt
+    }
+    ClassEnrollment {
+        string id PK
+        string classId FK
+        string learnerId FK
+        datetime enrolledAt
+        datetime withdrawnAt "nullable"
+    }
+    CompletionCertificate {
+        string id PK
+        string certificateNumber UK
+        string learnerId FK
+        string tutorId FK
+        string classId FK
+        string learnerName
+        string tutorName
+        string subjectName
+        string classCode
+        datetime completedAt
+        datetime issuedAt
+        bytes pdf "nullable"
+        CertificateEmailStatus emailStatus
+        datetime emailSentAt "nullable"
+        int attempts
+        datetime nextAttemptAt "nullable"
+        string leaseToken "nullable"
+        datetime leaseExpiresAt "nullable"
+        string lastError "nullable"
+        datetime createdAt
+        datetime updatedAt
+    }
+    ClassAppeal {
+        string id PK
+        string classId FK
+        string tutorProfileId FK
+        text reason
+        ClassAppealStatus status
+        text reviewNote "nullable"
+        string reviewedById FK "nullable"
+        datetime reviewedAt "nullable"
+        datetime createdAt
+    }
+    Report {
+        string id PK
+        string reporterId FK
+        ReportTargetType targetType
+        string reportedTutorProfileId FK "nullable"
+        string classId FK "nullable"
+        string reportedLearnerId FK "nullable"
+        text details "nullable"
+        ReportStatus status
+        text resolutionNote "nullable"
+        string reviewedById FK "nullable"
+        datetime reviewedAt "nullable"
+        datetime createdAt
+    }
+    ReportViolation {
+        string id PK
+        string reportId FK
+        ReportViolationType type
+    }
+    User {
+        string id PK
+        string anonymousId UK
+        Role role
+        GradeLevel gradeLevel
+        AccountStatus status
+    }
+    TutorProfile {
+        string id PK
+        string userId FK,UK
+    }
+
+    User ||--o| TutorProfile : "userId"
+    TutorProfile ||--o{ TutorClass : "tutorProfileId"
+    TutorClass ||--o{ ClassTopic : "classId"
+    TutorClass ||--o{ ClassSession : "classId"
+    TutorClass ||--o{ ClassEnrollment : "classId"
+    User ||--o{ ClassEnrollment : "learnerId"
+    TutorClass ||--o{ CompletionCertificate : "classId"
+    User ||--o{ CompletionCertificate : "learnerId"
+    User ||--o{ CompletionCertificate : "tutorId"
+    TutorClass ||--o{ ClassAppeal : "classId"
+    TutorProfile ||--o{ ClassAppeal : "tutorProfileId"
+    User |o--o{ ClassAppeal : "reviewedById"
+    User ||--o{ Report : "reporterId"
+    TutorProfile |o--o{ Report : "reportedTutorProfileId"
+    TutorClass |o--o{ Report : "classId"
+    User |o--o{ Report : "reportedLearnerId"
+    User |o--o{ Report : "reviewedById"
+    Report ||--o{ ReportViolation : "reportId"

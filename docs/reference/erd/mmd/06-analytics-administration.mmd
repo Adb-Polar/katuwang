@@ -1,0 +1,36 @@
+%% Module 6 — Analytics Dashboard & Administration
+%% Source: docs/reference/erd/06-analytics-administration.md (keep both in sync)
+erDiagram
+    AuditLog {
+        string id PK
+        string adminId FK
+        string action
+        string targetType
+        string targetId
+        text reason "nullable"
+        datetime createdAt
+    }
+    PlatformSetting {
+        string key PK
+        string value
+        datetime updatedAt
+    }
+    SeedDataRebuild {
+        string id PK
+        string revision
+        string adminId "no FK"
+        text reason
+        bytes backup
+        string backupSha256
+        json summary
+        datetime createdAt
+    }
+    User {
+        string id PK
+        string anonymousId UK
+        Role role
+        GradeLevel gradeLevel
+        AccountStatus status
+    }
+
+    User ||--o{ AuditLog : "adminId"

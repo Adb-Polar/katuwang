@@ -8,6 +8,7 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [128](#part-128) | **Module ERDs as standalone `.mmd` files (`docs/reference/erd/mmd/`)** | The Mermaid block of each ERD page (full ERD + 8 module ERDs) saved as its own `.mmd` file with the same name. Docs only. | See Part 128 below. |
 | [127](#part-127) | **Simplified use case diagram for the thesis (`docs/reference/use-case-diagram/use-case-diagram-simplified.mmd`)** | Three actors (Student Learner, Student Tutor, Administrator) and 13 use cases inside the Katuwang system boundary, built from the portal pages and API routes. Docs only. | See Part 127 below. |
 | [126](#part-126) | **Simplified Level 1 DFD for the thesis (`docs/reference/dfd/level1-system-simplified.mmd`)** | Process 0 exploded into seven processes (Accounts, Tutor certification, Classes, Topic requests, Pre/post tests, Reports & certificates, Platform administration) with six data stores, same notation as the Level 0 diagram and balanced with it. Docs only. | See Part 126 below. |
 | [125](#part-125) | **Simplified Level 0 DFD for the thesis (`docs/reference/dfd/level0-context-simplified.mmd`)** | A context diagram built from the code: Katuwang as process 0 with five external entities (Student Learner, Student Tutor, Administrator, E-mail Service, File Storage Service) and the main data flows each way. Docs only. | See Part 125 below. |
@@ -4123,6 +4124,12 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 - `pnpm lint` clean (0 errors).
 
 <a id="part-123"></a>
+## Part 128 — Module ERDs as standalone `.mmd` files (2026-12-07)
+
+Docs only. Copied the `erDiagram` block of every page in `docs/reference/erd/` into `docs/reference/erd/mmd/`, one file per page with the same base name: `00-full-erd`, `01-user-management`, `02-session-management`, `03-tutor-matching`, `04a-assessment-tutor-qualification`, `04b-assessment-session-tests`, `05-chatbot`, `06-analytics-administration`, `07-curriculum-catalog`. Diagram content is unchanged; each file starts with a comment naming its source page. Noted in `docs/reference/erd/README.md` (the `.md` page stays the source) and indexed in `docs/README.md`.
+
+---
+
 ## Part 127 — Simplified use case diagram for the thesis (2026-12-07)
 
 Docs only. New `docs/reference/use-case-diagram/use-case-diagram-simplified.mmd` (Mermaid, 11px font), derived from the portal pages under `src/app/{learner,tutor,admin}` and the API routes:

@@ -1,0 +1,96 @@
+%% Module 3 — Tutor Matching
+%% Source: docs/reference/erd/03-tutor-matching.md (keep both in sync)
+erDiagram
+    TopicRequest {
+        string id PK
+        string learnerId FK
+        string subject
+        GradeLevel gradeLevel
+        text note "nullable"
+        TopicRequestStatus status
+        string fulfilledClassId FK "nullable"
+        string directedTutorProfileId FK "nullable"
+        datetime createdAt
+        datetime updatedAt
+        datetime expiresAt
+        datetime lastSubmittedAt
+    }
+    TopicRequestTopic {
+        string id PK
+        string requestId FK
+        string topic
+    }
+    TopicRequestSlot {
+        string id PK
+        string requestId FK
+        string date "nullable"
+        string day
+        string startTime
+        string endTime
+    }
+    TopicRequestHistory {
+        string id PK
+        string requestId FK
+        string actorId "nullable, no FK"
+        string eventType
+        json before "nullable"
+        json after
+        datetime createdAt
+    }
+    ClassRecommendation {
+        string id PK
+        string classId FK
+        string learnerId FK
+        string adminId FK
+        text note "nullable"
+        datetime createdAt
+        datetime dismissedAt "nullable"
+    }
+    User {
+        string id PK
+        string anonymousId UK
+        Role role
+        GradeLevel gradeLevel
+        AccountStatus status
+    }
+    TutorProfile {
+        string id PK
+        string userId FK,UK
+    }
+    TutorClass {
+        string id PK
+        string code UK
+        string tutorProfileId FK
+        string subject
+        GradeLevel gradeLevel "nullable"
+        int maxStudents
+        boolean published
+        ClassStatus status
+    }
+    ClassTopic {
+        string id PK
+        string classId FK
+        string topic
+    }
+    ClassSession {
+        string id PK
+        string classId FK
+        string topic
+        datetime scheduledAt
+        int duration
+        SessionStatus status
+    }
+
+    User ||--o| TutorProfile : "userId"
+    TutorProfile ||--o{ TutorClass : "tutorProfileId"
+    TutorClass ||--o{ ClassTopic : "classId"
+    TutorClass ||--o{ ClassSession : "classId"
+    User ||--o{ TopicRequest : "learnerId"
+    TutorProfile |o--o{ TopicRequest : "directedTutorProfileId"
+    TutorClass |o--o{ TopicRequest : "fulfilledClassId"
+    TopicRequest ||--o{ TopicRequestTopic : "requestId"
+    TopicRequest ||--o{ TopicRequestSlot : "requestId"
+    TopicRequest ||--o{ TopicRequestHistory : "requestId"
+    TutorClass ||--o{ ClassRecommendation : "classId"
+    User ||--o{ ClassRecommendation : "learnerId"
+    User ||--o{ ClassRecommendation : "adminId"

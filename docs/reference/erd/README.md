@@ -71,3 +71,7 @@ No line is drawn for these, because the schema declares no relation:
 | SessionTestAttempt | sessionTestId, learnerId, kind |
 | SessionTestAttemptItem | attemptId, position · attemptId, questionId |
 | CompletionCertificate | classId, learnerId |
+
+## Standalone Mermaid files
+
+Each diagram is also saved on its own as a `.mmd` file in [`mmd/`](mmd/), with the same name as its `.md` page (e.g. `mmd/01-user-management.mmd`), for tools that open Mermaid source directly. The `.md` page is the source: when a diagram changes, update both.
