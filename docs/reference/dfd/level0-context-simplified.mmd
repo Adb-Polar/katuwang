@@ -1,0 +1,30 @@
+%%{init: {"themeVariables": {"fontSize": "11px"}, "flowchart": {"htmlLabels": true, "curve": "basis"}}}%%
+%% Katuwang — Level 0 Data Flow Diagram (Context Diagram), simplified for the thesis paper
+%% Derived from a source-code audit: API route handlers (src/app/api), src/lib/mail.ts, src/app/api/uploadthing
+%% Notation: rectangles = external entities · circle = the system (process 0) · labelled arrows = data flows
+flowchart LR
+
+  LRN["STUDENT<br/>LEARNER"]
+  TUT["STUDENT<br/>TUTOR"]
+  SYS(("0<br/><b>KATUWANG</b><br/>Peer Tutoring and<br/>Academic Mentoring<br/>System"))
+  ADM["ADMINISTRATOR"]
+  MAIL["E-MAIL<br/>SERVICE"]
+  FILE["FILE STORAGE<br/>SERVICE"]
+
+  %% Student Learner
+  LRN -- "Registration details, login credentials,<br/>class enrollment, topic requests,<br/>pre/post-test answers, abuse reports,<br/>chatbot questions" --> SYS
+  SYS -- "Anonymous class and tutor listings,<br/>tutor matches, test results,<br/>progress reports, completion certificates,<br/>notifications, chatbot replies" --> LRN
+
+  %% Student Tutor
+  TUT -- "Tutor application, qualification answers,<br/>classes and session schedules,<br/>pre/post tests, accepted requests,<br/>class appeals, learner reports" --> SYS
+  SYS -- "Certification results, anonymous rosters,<br/>topic requests, learner test results,<br/>tutoring reports, notifications" --> TUT
+
+  %% Administrator
+  ADM -- "Registration and certification decisions,<br/>user and class moderation, subjects and topics,<br/>question bank, platform settings,<br/>report and appeal decisions" --> SYS
+  SYS -- "Pending registrations and certifications,<br/>abuse reports, class appeals, contact messages,<br/>analytics and reports, audit log" --> ADM
+
+  %% External services
+  SYS -- "Verification and recovery codes,<br/>password reset and admin invitation links,<br/>completion certificate e-mails" --> MAIL
+  MAIL -- "Delivery status" --> SYS
+  SYS -- "Profile picture uploads" --> FILE
+  FILE -- "Stored image URLs" --> SYS

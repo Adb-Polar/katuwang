@@ -8,6 +8,7 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [125](#part-125) | **Simplified Level 0 DFD for the thesis (`docs/reference/dfd/level0-context-simplified.mmd`)** | A context diagram built from the code: Katuwang as process 0 with five external entities (Student Learner, Student Tutor, Administrator, E-mail Service, File Storage Service) and the main data flows each way. Docs only. | See Part 125 below. |
 | [124](#part-124) | **Final architecture diagrams from a code audit (`docs/reference/architecture/`)** | Two new Mermaid diagrams built only from the source code (not from existing docs): a full architecture (actors, Render host, proxy, portals, API groups, request pipeline, 13 domain services, Prisma, 38 tables in 7 groups, worker, e-mail and UploadThing, build/seed) and a simplified one for the thesis paper. Docs only. | See Part 124 below. |
 | [123](#part-123) | **Thesis literature map** | Creswell-style literature map of thesis Chapter II: 5 themes → findings → studies → §2.2 gap → Katuwang, a per-study table linking each to the feature it justifies, and 10 citation inconsistencies found in the thesis. Docs only. | See Part 123 below. |
 | [122](#part-122) | **User manual** | New end-user manual `docs/manual/USER-MANUAL.md` for learners, tutors and admins (incl. super admins): sign-up and account states, navigation, profile/account, every portal page, settings, privacy, troubleshooting, glossary. Docs only. | See Part 122 below. |
@@ -4120,6 +4121,18 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 - `pnpm lint` clean (0 errors).
 
 <a id="part-123"></a>
+## Part 125 — Simplified Level 0 DFD for the thesis (2026-12-07)
+
+Docs only. New `docs/reference/dfd/level0-context-simplified.mmd`, a thesis-ready context diagram (11px font) derived from the API route handlers, `src/lib/mail.ts` and the UploadThing route:
+
+- Process 0: the Katuwang system.
+- External entities: Student Learner, Student Tutor, Administrator (Super Admin included), E-mail Service (Brevo / Resend / SMTP) and File Storage Service (UploadThing).
+- Data flows grouped per entity in both directions: e.g. enrollments, topic requests and test answers in; anonymous listings, matches, results, reports, certificates and notifications out. Outbound e-mail covers verification/recovery codes, password-reset and admin-invitation links and certificate e-mails.
+
+Indexed in `docs/README.md`.
+
+---
+
 ## Part 124 — Final architecture diagrams from a code audit (2026-12-07)
 
 Docs only. Audited `src/`, `prisma/schema.prisma`, `next.config.ts`, `scripts/` and `package.json` (no existing documentation was used as a source) and drew:
