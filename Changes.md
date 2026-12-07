@@ -8,6 +8,7 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [124](#part-124) | **Final architecture diagrams from a code audit (`docs/reference/architecture/`)** | Two new Mermaid diagrams built only from the source code (not from existing docs): a full architecture (actors, Render host, proxy, portals, API groups, request pipeline, 13 domain services, Prisma, 38 tables in 7 groups, worker, e-mail and UploadThing, build/seed) and a simplified one for the thesis paper. Docs only. | See Part 124 below. |
 | [123](#part-123) | **Thesis literature map** | Creswell-style literature map of thesis Chapter II: 5 themes → findings → studies → §2.2 gap → Katuwang, a per-study table linking each to the feature it justifies, and 10 citation inconsistencies found in the thesis. Docs only. | See Part 123 below. |
 | [122](#part-122) | **User manual** | New end-user manual `docs/manual/USER-MANUAL.md` for learners, tutors and admins (incl. super admins): sign-up and account states, navigation, profile/account, every portal page, settings, privacy, troubleshooting, glossary. Docs only. | See Part 122 below. |
 | [121](#part-121) | **Data flow diagrams, Level 0 to Level 3 (`docs/reference/dfd/`)** | A context diagram, a Level-1 diagram of the seven modules, and for each module a Level-2 diagram plus a Level-3 diagram for every Level-2 process (51 diagrams, 190 Level-3 processes). Built from the 110 API routes and checked for balancing between levels. Docs only. | See Part 121 below. |
@@ -4119,6 +4120,17 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 - `pnpm lint` clean (0 errors).
 
 <a id="part-123"></a>
+## Part 124 — Final architecture diagrams from a code audit (2026-12-07)
+
+Docs only. Audited `src/`, `prisma/schema.prisma`, `next.config.ts`, `scripts/` and `package.json` (no existing documentation was used as a source) and drew:
+
+- `docs/reference/architecture/katuwang-architecture-full.mmd` — full architecture: users, browser, Render web service (`scripts/render-start.mjs` runs Next.js + certificate worker), security headers, edge proxy (`src/proxy.ts`), public pages and the three role portals, REST API groups, request pipeline (session/RBAC, rate limiter, request queue, Zod), domain services in `src/lib`, Prisma 7 + MariaDB adapter, MySQL/MariaDB grouped into 7 table groups (38 models), Brevo/Resend/SMTP, UploadThing, and build/seed/test tooling.
+- `docs/reference/architecture/katuwang-architecture-simplified.mmd` — thesis-ready three-tier view (client, application, data) with external services and the background worker.
+
+Indexed in `docs/README.md`.
+
+---
+
 ## Part 123 — Thesis literature map (2026-12-05)
 
 Added `docs/reference/literature-map.md`, `literature-map.mmd` (Mermaid source) and

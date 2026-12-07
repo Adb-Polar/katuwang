@@ -46,6 +46,8 @@ docs/
 | [`dfd/`](reference/dfd/README.md) | Data flow diagrams, Level 0 (context) to Level 3, for every module, built from the API routes and checked for balancing. |
 | [`erd/`](reference/erd/README.md) | Hand-drawn Mermaid ERDs checked against the schema: the full schema plus one per module (user management, session management, tutor matching, assessment ×2, chatbot, analytics/admin, curriculum catalog). |
 | [`erd.md`](reference/erd.md) | Auto-generated Prisma ERD (mermaid) for the current schema. Do not hand-edit — `npx prisma generate` overwrites it. Raw mermaid source alongside in [`erd.mmd`](reference/erd.mmd). |
+| [`architecture/katuwang-architecture-full.mmd`](reference/architecture/katuwang-architecture-full.mmd) | Final full architecture, audited from source code: actors, Render host, proxy, portals, API groups, request pipeline, domain services, Prisma, 38-table database, worker and external services. |
+| [`architecture/katuwang-architecture-simplified.mmd`](reference/architecture/katuwang-architecture-simplified.mmd) | Final simplified three-tier architecture for the thesis paper. |
 | [`auth-implementation.md`](reference/auth-implementation.md) | Full registration & login build guide (NextAuth 4 credentials + JWT, Prisma, bcrypt). Schema snippets predate later migrations; the architecture is still current. |
 | [`chatbot.md`](reference/chatbot.md) | Chatbot Assistant architecture & workflow — a deterministic intent/FAQ responder, no LLM. Now includes the original implementation plan as an appendix. |
 | [`theme.md`](reference/theme.md) | **Retired 2026-09-10** to a pointer at `src/app/globals.css` — it had drifted to an older palette. Kept so old links don't 404. |

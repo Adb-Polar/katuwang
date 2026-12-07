@@ -1,0 +1,42 @@
+%% Katuwang — Simplified System Architecture (for thesis paper)
+%% Derived from a source-code audit of the running application
+flowchart LR
+
+  subgraph U["Users"]
+    direction TB
+    L(["Student Learner"])
+    T(["Student Tutor"])
+    A(["Administrator"])
+  end
+
+  subgraph C["Client tier"]
+    B["Web browser<br/>React 19 · Tailwind CSS + DaisyUI"]
+  end
+
+  subgraph S["Application tier · Next.js 16 on Node.js (Render)"]
+    direction TB
+    P["Route guard<br/>NextAuth JWT · role-based access"]
+    UI["Role portals<br/>Learner · Tutor · Admin"]
+    API["REST API route handlers<br/>validation · rate limiting · request queue"]
+    BL["Business modules<br/>Accounts & anonymity · Curriculum<br/>Tutor qualification · Classes & scheduling<br/>Matching & requests · Pre/Post tests<br/>Progress reports · Certificates · Moderation<br/>Notifications · Chatbot"]
+    ORM["Prisma ORM"]
+    W["Background worker<br/>certificate PDF + e-mail"]
+  end
+
+  subgraph D["Data tier"]
+    DB[("MySQL / MariaDB<br/>relational database")]
+  end
+
+  subgraph X["External services"]
+    direction TB
+    M["E-mail service<br/>Brevo / Resend / SMTP"]
+    F["UploadThing<br/>profile pictures"]
+  end
+
+  L & T & A --> B
+  B -- "HTTPS" --> P --> UI
+  UI -- "JSON requests" --> API --> BL --> ORM --> DB
+  W --> ORM
+  BL --> M
+  W --> M
+  B --> F

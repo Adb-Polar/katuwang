@@ -1,0 +1,134 @@
+%% Katuwang — Full System Architecture (derived from a source-code audit)
+%% Source of truth: src/, prisma/schema.prisma, next.config.ts, scripts/, package.json
+flowchart TB
+
+  %% ───────────── Actors ─────────────
+  subgraph ACTORS["Users and external callers"]
+    direction LR
+    LRN(["Student Learner<br/>STU-XXXX"])
+    TUT(["Student Tutor<br/>TUT-XXXX"])
+    ADM(["Administrator"])
+    SADM(["Super Administrator"])
+    PUB(["Guest / Visitor"])
+    CRON(["Uptime monitor / HTTP scheduler"])
+  end
+
+  BROWSER["Web Browser<br/>React 19 client components · Tailwind CSS 4 + DaisyUI 5"]
+
+  LRN & TUT & ADM & SADM & PUB --> BROWSER
+
+  %% ───────────── Hosting ─────────────
+  subgraph HOST["Render Web Service · Node.js runtime (scripts/render-start.mjs supervisor)"]
+    direction TB
+
+    subgraph NEXT["Next.js 16 App Router (monolithic full-stack application, TypeScript 5)"]
+      direction TB
+
+      HDR["Security headers (next.config.ts)<br/>CSP · HSTS · X-Frame-Options · nosniff"]
+      PROXY["Edge proxy (src/proxy.ts)<br/>NextAuth withAuth · role-based route guards<br/>account-status check · kt-device cookie"]
+
+      %% ── Presentation layer ──
+      subgraph UI["Presentation layer · Server Components (pages) + Client Components (src/components)"]
+        direction LR
+        PUBPAGES["Public pages<br/>Landing · Login · Register (Learner / Tutor)<br/>Verify email · Forgot / Reset password<br/>Contact · Privacy policy · Status pages"]
+        DISPATCH["/dashboard<br/>role dispatcher"]
+        LPORTAL["Learner portal /learner<br/>Browse classes · My classes · Find tutors / Match<br/>Topic requests · Progress · Reports<br/>Certificates · Profile · Notifications · Search · Help"]
+        TPORTAL["Tutor portal /tutor<br/>Qualification assessments · Classes & sessions<br/>Pre/Post tests · Requests · Students<br/>Reports · Profile · Notifications · Help"]
+        APORTAL["Admin portal /admin<br/>Registrations · Users · Subjects & topics<br/>Classes · Topic requests · Certifications<br/>Question bank · Session tests · Abuse reports<br/>Class appeals · Contact messages · Certificates<br/>Chatbot misses · Reports & analytics · Settings<br/>Admins* · Audit log* (*Super Admin only)"]
+        SHARED["Shared UI<br/>PortalLayout · GlobalSearch · NotificationBell<br/>Chatbot widget · Quiz runner · Recharts charts<br/>UploadThing avatar uploader"]
+      end
+
+      %% ── API layer ──
+      subgraph API["REST API layer · Route Handlers (src/app/api/**/route.ts)"]
+        direction LR
+        A_AUTH["/api/auth/*<br/>NextAuth credentials · verify-email<br/>resend-verification · forgot / reset password<br/>account recovery"]
+        A_REG["/api/register<br/>/api/account<br/>/api/user/*"]
+        A_LRN["/api/learner/*<br/>classes · match · tutors · profile<br/>progress · reports · topic-requests<br/>session-test-attempts"]
+        A_TUT["/api/tutor/*<br/>assessments · classes · sessions<br/>test-results · appeals · question-bank<br/>questions · topic-certifications<br/>topic-requests · schedule · students · reports"]
+        A_ADM["/api/admin/*<br/>registrations · users · admins · subjects<br/>topics · classes · class-appeals · certifications<br/>assessment-questions / configs / attempts<br/>question-requests · session-tests · topic-requests<br/>abuse-reports · contact-messages · audit-log<br/>completion-certificates · chatbot-misses<br/>reports · settings"]
+        A_COM["Shared endpoints<br/>/api/classes · /api/subjects · /api/search<br/>/api/notifications · /api/chatbot<br/>/api/certificates · /api/contact"]
+        A_UP["/api/uploadthing<br/>file router"]
+        A_OPS["Ops endpoints (Bearer secret)<br/>/api/health · /api/internal/certificate-jobs<br/>/api/dev (development only)"]
+      end
+
+      %% ── Cross-cutting guards ──
+      subgraph GUARD["Request pipeline (applied inside every route handler)"]
+        direction LR
+        G_SESS["Session & RBAC<br/>getServerSession · permissions"]
+        G_RL["Rate limiter<br/>per device / IP / account<br/>in-memory fixed window"]
+        G_Q["Request queue<br/>password · report · read lanes<br/>load shedding → 503"]
+        G_VAL["Zod 4 validation<br/>input sanitisation · text rules"]
+      end
+
+      %% ── Domain services ──
+      subgraph SVC["Business logic layer · Domain services (src/lib)"]
+        direction LR
+        S_ID["Identity & Accounts<br/>registration · bcrypt passwords<br/>anonymous ID generator<br/>email OTP verification<br/>password reset · recovery email"]
+        S_CUR["Curriculum catalog<br/>subjects · topics · grade levels 7–12"]
+        S_QUAL["Tutor qualification<br/>assessment picker & grader<br/>topic certification approval"]
+        S_CLS["Classes & scheduling<br/>sessions · overlap checks<br/>enrollment cut-off · class locks"]
+        S_MATCH["Matching & requests<br/>tutor search · ranking<br/>class recommendation<br/>topic requests & history"]
+        S_TEST["Session pre/post tests<br/>test window · scoring<br/>feedback & results"]
+        S_PROG["Progress & reporting<br/>learner progress · analytics<br/>CSV / PDF report builder"]
+        S_CERT["Completion certificates<br/>issuance · PDF render · e-mail jobs<br/>lease-based retry queue"]
+        S_MOD["Moderation & governance<br/>abuse reports · violations<br/>class appeals · audit log · settings"]
+        S_NOTIF["In-app notifications"]
+        S_BOT["Rule-based chatbot<br/>intent classifier · FAQ<br/>class recommender · miss log"]
+        S_PRIV["Privacy layer (RA 10173)<br/>double-blind display labels<br/>avatar privacy · public tutor facts"]
+        S_MAIL["Mailer<br/>provider switch: Brevo / Resend / SMTP"]
+      end
+
+      ORM["Prisma 7 ORM client<br/>@prisma/adapter-mariadb · connection pool<br/>TLS with CA certificate"]
+    end
+
+    WORKER["Certificate worker process<br/>tsx scripts/process-certificates.ts<br/>polls due jobs · retries failed e-mails"]
+  end
+
+  %% ───────────── Data tier ─────────────
+  subgraph DATA["Data tier · MySQL 8 (Aiven cloud) / MariaDB (local) · 38 tables, 3NF"]
+    direction LR
+    D_USR[("Users & auth<br/>User · TutorProfile · IdCounter<br/>VerificationToken · PasswordResetToken<br/>RecoveryEmailToken · RecoveryChallenge")]
+    D_CUR[("Curriculum<br/>Subject · Topic<br/>TopicCertification")]
+    D_CLS[("Classes<br/>TutorClass · ClassTopic<br/>ClassSession · ClassEnrollment<br/>ClassRecommendation · ClassAppeal")]
+    D_REQ[("Topic requests<br/>TopicRequest · TopicRequestTopic<br/>TopicRequestSlot · TopicRequestHistory")]
+    D_ASM[("Assessments<br/>AssessmentQuestion · AssessmentOption<br/>AssessmentAttempt · AssessmentAttemptItem<br/>QuestionRequest")]
+    D_TST[("Session tests<br/>SessionTest · SessionTestQuestion<br/>SessionTestAttempt · SessionTestAttemptItem")]
+    D_GOV[("Governance & system<br/>Report · ReportViolation · AuditLog<br/>Notification · ChatbotMiss · ContactMessage<br/>CompletionCertificate · PlatformSetting<br/>SeedDataRebuild")]
+  end
+
+  %% ───────────── External services ─────────────
+  subgraph EXT["External services"]
+    direction LR
+    MAILSVC["Transactional e-mail<br/>Brevo API · Resend API · SMTP"]
+    UPT["UploadThing<br/>profile-picture storage + CDN (utfs.io)"]
+  end
+
+  %% ───────────── Build & DevOps ─────────────
+  subgraph OPS["Build & operations"]
+    direction LR
+    BUILD["pnpm build<br/>migrate-on-deploy → prisma migrate deploy<br/>next build"]
+    SEED["Seed & maintenance scripts<br/>curriculum · question bank · super admin"]
+    TEST["Vitest 4 · ESLint · tsc"]
+  end
+
+  %% ───────────── Flows ─────────────
+  BROWSER -- "HTTPS page requests" --> HDR --> PROXY --> UI
+  PUBPAGES --> DISPATCH
+  DISPATCH --> LPORTAL & TPORTAL & APORTAL
+  UI -- "fetch JSON (REST)" --> API
+  BROWSER -- "direct file upload" --> UPT
+  CRON -- "Bearer token" --> A_OPS
+
+  API --> GUARD
+  GUARD --> SVC
+  A_UP --> UPT
+
+  S_CERT --> S_MAIL
+  S_ID --> S_MAIL
+  S_MAIL --> MAILSVC
+  SVC --> ORM
+  WORKER --> S_CERT
+  ORM -- "SQL over TLS" --> DATA
+
+  BUILD -. "schema migrations" .-> DATA
+  SEED -. "reference data" .-> DATA
