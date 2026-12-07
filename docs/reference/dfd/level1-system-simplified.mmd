@@ -1,83 +1,80 @@
-%%{init: {"themeVariables": {"fontSize": "11px"}, "flowchart": {"htmlLabels": true, "curve": "basis"}}}%%
+%%{init: {"themeVariables": {"fontSize": "11px"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 20, "rankSpacing": 80}}}%%
 %% Katuwang — Level 1 Data Flow Diagram, simplified for the thesis paper
 %% Explodes process 0 of level0-context-simplified.mmd; every external flow balances with Level 0.
 %% Derived from a source-code audit: API route handlers (src/app/api), services (src/lib), prisma/schema.prisma
 %% Notation: rectangles = external entities · circles = processes · cylinders = data stores · labelled arrows = data flows
-flowchart LR
+%% Compact form: a two-way arrow labelled "A / B" is two flows — A goes in the direction the
+%% line is written, B comes back. Layout is three rows: actors on top, processes in the
+%% middle, data stores and outside services at the bottom. One-way flows that had to be
+%% written "<-->" to keep that order hide their sending-end arrowhead (linkStyle at the end).
+flowchart TB
 
   %% ── External entities (same as Level 0) ──
   LRN["STUDENT<br/>LEARNER"]
   TUT["STUDENT<br/>TUTOR"]
   ADM["ADMINISTRATOR"]
-  MAIL["E-MAIL<br/>SERVICE"]
-  FILE["FILE<br/>STORAGE"]
 
   %% ── Processes ──
   P1(("1.0<br/>Manage<br/>Accounts"))
   P2(("2.0<br/>Certify<br/>Tutors"))
   P3(("3.0<br/>Manage<br/>Classes"))
-  P4(("4.0<br/>Handle Topic<br/>Requests"))
-  P5(("5.0<br/>Conduct<br/>Pre/Post Tests"))
-  P6(("6.0<br/>Issue Reports &<br/>Certificates"))
+  P4(("4.0<br/>Topic<br/>Requests"))
+  P5(("5.0<br/>Pre/Post<br/>Tests"))
+  P6(("6.0<br/>Reports &<br/>Certificates"))
   P7(("7.0<br/>Administer<br/>Platform"))
 
-  %% ── Data stores ──
+  %% ── Data stores and outside services ──
+  FILE["FILE<br/>STORAGE"]
   D1[("D1 Users")]
   D2[("D2 Curriculum")]
   D3[("D3 Classes")]
   D4[("D4 Requests")]
   D5[("D5 Test Results")]
   D6[("D6 Certificates")]
+  MAIL["E-MAIL<br/>SERVICE"]
 
-  %% 1.0 Manage Accounts
+  %% ── Student Learner (links 0-4) ──
   LRN -- "Registration" --> P1
-  TUT -- "Registration" --> P1
-  P1 -- "Registrations" --> ADM
-  ADM -- "Approvals" --> P1
-  P1 -- "E-mails" --> MAIL
-  P1 -- "Profile pictures" --> FILE
-  FILE -- "Image URLs" --> P1
-  P1 <--> D1
-
-  %% 2.0 Certify Tutors
-  TUT -- "Quiz answers" --> P2
-  P2 -- "Certification" --> TUT
-  ADM -- "Approvals" --> P2
-  D2 --> P2
-  P2 --> D1
-
-  %% 3.0 Manage Classes
-  TUT -- "Classes" --> P3
-  LRN -- "Enrollment" --> P3
-  P3 -- "Rosters" --> TUT
-  P3 -- "Classes" --> LRN
-  D2 --> P3
-  P3 <--> D3
-
-  %% 4.0 Handle Topic Requests
+  LRN <-- "Enrollment / classes" --> P3
   LRN -- "Requests" --> P4
-  P4 -- "Requests" --> TUT
-  D3 --> P4
-  P4 <--> D4
+  LRN <-- "Test answers / results" --> P5
+  LRN <-- "Certificates" --> P6
 
-  %% 5.0 Conduct Pre/Post Tests
-  TUT -- "Tests" --> P5
-  LRN -- "Test answers" --> P5
-  P5 -- "Results" --> LRN
-  P5 -- "Results" --> TUT
-  P5 <--> D5
+  %% ── Student Tutor (links 5-9) ──
+  TUT -- "Registration" --> P1
+  TUT <-- "Quiz answers / certification" --> P2
+  TUT <-- "Classes / rosters" --> P3
+  TUT <-- "Requests" --> P4
+  TUT <-- "Tests / results" --> P5
 
-  %% 6.0 Issue Reports & Certificates
-  D3 --> P6
-  D5 --> P6
-  P6 -- "Certificates" --> LRN
-  P6 -- "Reports, analytics" --> ADM
-  P6 -- "E-mails" --> MAIL
-  MAIL -- "Delivery status" --> P6
-  P6 <--> D6
-
-  %% 7.0 Administer Platform
+  %% ── Administrator (links 10-13) ──
+  ADM <-- "Approvals / registrations" --> P1
+  ADM -- "Approvals" --> P2
+  ADM <-- "Reports, analytics" --> P6
   ADM -- "Moderation, settings" --> P7
+
+  %% ── Outside services (links 14-16) ──
+  P1 <-- "Profile pictures / image URLs" --> FILE
+  P1 -- "E-mails" --> MAIL
+  P6 <-- "E-mails / delivery status" --> MAIL
+
+  %% ── Data stores (links 17-30) ──
+  P1 <--> D1
+  P2 --> D1
+  P2 <--> D2
+  P3 <--> D2
+  P3 <--> D3
+  P4 <--> D3
+  P4 <--> D4
+  P5 <--> D5
+  P6 <--> D3
+  P6 <--> D5
+  P6 <--> D6
   P7 --> D1
   P7 --> D2
   P7 --> D3
+
+  %% Hide the sending-end arrowhead of one-way flows written "<-->":
+  %% 4 certificates, 8 tutor requests, 12 reports (process -> entity);
+  %% 19, 20, 22, 25, 26 store reads (store -> process).
+  linkStyle 4,8,12,19,20,22,25,26 marker-end:none

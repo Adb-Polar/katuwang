@@ -8,6 +8,7 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [129](#part-129) | **Compact Level 1 DFD (`docs/reference/dfd/level1-system-simplified.mmd`)** | Same seven processes, six stores and Level 0-balanced flows, redrawn as three rows (actors / processes / stores + services) with each request-and-reply pair on one two-way arrow. Docs only. | See Part 129 below. |
 | [128](#part-128) | **Module ERDs as standalone `.mmd` files (`docs/reference/erd/mmd/`)** | The Mermaid block of each ERD page (full ERD + 8 module ERDs) saved as its own `.mmd` file with the same name. Docs only. | See Part 128 below. |
 | [127](#part-127) | **Simplified use case diagram for the thesis (`docs/reference/use-case-diagram/use-case-diagram-simplified.mmd`)** | Three actors (Student Learner, Student Tutor, Administrator) and 13 use cases inside the Katuwang system boundary, built from the portal pages and API routes. Docs only. | See Part 127 below. |
 | [126](#part-126) | **Simplified Level 1 DFD for the thesis (`docs/reference/dfd/level1-system-simplified.mmd`)** | Process 0 exploded into seven processes (Accounts, Tutor certification, Classes, Topic requests, Pre/post tests, Reports & certificates, Platform administration) with six data stores, same notation as the Level 0 diagram and balanced with it. Docs only. | See Part 126 below. |
@@ -4122,6 +4123,19 @@ Implemented a comprehensive, end-to-end grade restriction system enforcing acade
 - All 113 test files and 874 tests passing (`pnpm exec vitest run`).
 - `pnpm exec tsc --noEmit` clean (0 errors).
 - `pnpm lint` clean (0 errors).
+
+<a id="part-129"></a>
+## Part 129 — Compact Level 1 DFD (2026-12-07)
+
+Docs only. `docs/reference/dfd/level1-system-simplified.mmd` (Part 126) redrawn smaller and easier to follow:
+
+- Layout `flowchart TB` in three rows: Student Learner, Student Tutor and Administrator on top; processes 1.0–7.0 in the middle; data stores D1–D6, File Storage and E-mail Service at the bottom. The old left-to-right layout ran long edges around the whole page.
+- A flow and its reply share one two-way arrow labelled "A / B" (e.g. "Quiz answers / certification", "E-mails / delivery status"); 31 links instead of 39.
+- One-way flows written `<-->` to keep the row order hide their sending-end arrowhead with `linkStyle … marker-end:none` (same trick as the Level 0 diagram); store reads keep a single arrowhead into the process.
+- Shorter process names: "Topic Requests", "Pre/Post Tests", "Reports & Certificates".
+- Nothing removed: same 7 processes, 6 stores and 5 external entities, and every external flow still balances with `level0-context-simplified.mmd`.
+
+---
 
 <a id="part-123"></a>
 ## Part 128 — Module ERDs as standalone `.mmd` files (2026-12-07)
