@@ -4180,6 +4180,7 @@ Docs only. Audited `src/`, `prisma/schema.prisma`, `next.config.ts`, `scripts/` 
 
 - `docs/reference/architecture/katuwang-architecture-full.mmd` — full architecture: users, browser, Render web service (`scripts/render-start.mjs` runs Next.js + certificate worker), security headers, edge proxy (`src/proxy.ts`), public pages and the three role portals, REST API groups, request pipeline (session/RBAC, rate limiter, request queue, Zod), domain services in `src/lib`, Prisma 7 + MariaDB adapter, MySQL/MariaDB grouped into 7 table groups (38 models), Brevo/Resend/SMTP, UploadThing, and build/seed/test tooling.
 - `docs/reference/architecture/katuwang-architecture-simplified.mmd` — thesis-ready three-tier view (client, application, data) with external services and the background worker.
+- Later revision: the single "Business modules" box in the simplified view became a boxed **Core modules** group with one box per module — User Management, Session Management, Tutor Matching, Assessment, Chatbot, Analytics & Administration, Curriculum Catalog.
 
 Indexed in `docs/README.md`.
 

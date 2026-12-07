@@ -19,7 +19,16 @@ flowchart LR
     P["Route guard<br/>NextAuth JWT · role-based access"]
     UI["Role portals<br/>Learner · Tutor · Admin"]
     API["REST API route handlers<br/>validation · rate limiting · request queue"]
-    BL["Business modules<br/>Accounts & anonymity · Curriculum<br/>Tutor qualification · Classes & scheduling<br/>Matching & requests · Pre/Post tests<br/>Progress reports · Certificates · Moderation<br/>Notifications · Chatbot"]
+    subgraph CORE["Core modules"]
+      direction TB
+      M1["User Management"]
+      M2["Session Management"]
+      M3["Tutor Matching"]
+      M4["Assessment"]
+      M5["Chatbot"]
+      M6["Analytics & Administration"]
+      M7["Curriculum Catalog"]
+    end
     ORM["Prisma ORM"]
     W["Background worker<br/>certificate PDF + e-mail"]
   end
@@ -36,8 +45,10 @@ flowchart LR
 
   L & T & A --> B
   B -- "HTTPS" --> P --> UI
-  UI -- "JSON requests" --> API --> BL --> ORM --> DB
+  UI -- "JSON requests" --> API --> CORE --> ORM --> DB
   W --> ORM
-  BL --> M
+  CORE --> M
   W --> M
   B --> F
+
+  style CORE fill:#ffffff,stroke:#333,stroke-width:1.5px
