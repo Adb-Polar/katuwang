@@ -6,25 +6,21 @@ flowchart LR
 
   LRN["STUDENT<br/>LEARNER"]
   TUT["STUDENT<br/>TUTOR"]
-  SYS(("0<br/><b>KATUWANG</b><br/>Peer Tutoring and<br/>Academic Mentoring<br/>System"))
+  SYS(("0<br/><b>KATUWANG</b><br/>Peer Tutoring<br/>System"))
   ADM["ADMINISTRATOR"]
   MAIL["E-MAIL<br/>SERVICE"]
-  FILE["FILE STORAGE<br/>SERVICE"]
+  FILE["FILE<br/>STORAGE"]
 
-  %% Student Learner
-  LRN -- "Registration details, login credentials,<br/>class enrollment, topic requests,<br/>pre/post-test answers, abuse reports,<br/>chatbot questions" --> SYS
-  SYS -- "Anonymous class and tutor listings,<br/>tutor matches, test results,<br/>progress reports, completion certificates,<br/>notifications, chatbot replies" --> LRN
+  LRN -- "Enrollment, requests,<br/>test answers" --> SYS
+  SYS -- "Classes, results,<br/>certificates" --> LRN
 
-  %% Student Tutor
-  TUT -- "Tutor application, qualification answers,<br/>classes and session schedules,<br/>pre/post tests, accepted requests,<br/>class appeals, learner reports" --> SYS
-  SYS -- "Certification results, anonymous rosters,<br/>topic requests, learner test results,<br/>tutoring reports, notifications" --> TUT
+  TUT -- "Classes, schedules,<br/>tests" --> SYS
+  SYS -- "Requests, rosters,<br/>results" --> TUT
 
-  %% Administrator
-  ADM -- "Registration and certification decisions,<br/>user and class moderation, subjects and topics,<br/>question bank, platform settings,<br/>report and appeal decisions" --> SYS
-  SYS -- "Pending registrations and certifications,<br/>abuse reports, class appeals, contact messages,<br/>analytics and reports, audit log" --> ADM
+  ADM -- "Approvals,<br/>moderation, settings" --> SYS
+  SYS -- "Registrations,<br/>reports, analytics" --> ADM
 
-  %% External services
-  SYS -- "Verification and recovery codes,<br/>password reset and admin invitation links,<br/>completion certificate e-mails" --> MAIL
+  SYS -- "E-mails" --> MAIL
   MAIL -- "Delivery status" --> SYS
-  SYS -- "Profile picture uploads" --> FILE
-  FILE -- "Stored image URLs" --> SYS
+  SYS -- "Profile pictures" --> FILE
+  FILE -- "Image URLs" --> SYS

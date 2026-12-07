@@ -4131,6 +4131,8 @@ Docs only. New `docs/reference/dfd/level0-context-simplified.mmd`, a thesis-read
 
 Indexed in `docs/README.md`.
 
+Labels were then shortened to two or three words per flow so the diagram stays readable at thesis-page size.
+
 ---
 
 ## Part 124 — Final architecture diagrams from a code audit (2026-12-07)
