@@ -8,7 +8,7 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
-| [127](#part-127) | **Simplified use case diagram for the thesis (`docs/reference/use-case-diagram-simplified.mmd`)** | Three actors (Student Learner, Student Tutor, Administrator) and 24 use cases inside the Katuwang system boundary, built from the portal pages and API routes. Docs only. | See Part 127 below. |
+| [127](#part-127) | **Simplified use case diagram for the thesis (`docs/reference/use-case-diagram-simplified.mmd`)** | Three actors (Student Learner, Student Tutor, Administrator) and 13 use cases inside the Katuwang system boundary, built from the portal pages and API routes. Docs only. | See Part 127 below. |
 | [126](#part-126) | **Simplified Level 1 DFD for the thesis (`docs/reference/dfd/level1-system-simplified.mmd`)** | Process 0 exploded into seven processes (Accounts, Tutor certification, Classes, Topic requests, Pre/post tests, Reports & certificates, Platform administration) with six data stores, same notation as the Level 0 diagram and balanced with it. Docs only. | See Part 126 below. |
 | [125](#part-125) | **Simplified Level 0 DFD for the thesis (`docs/reference/dfd/level0-context-simplified.mmd`)** | A context diagram built from the code: Katuwang as process 0 with five external entities (Student Learner, Student Tutor, Administrator, E-mail Service, File Storage Service) and the main data flows each way. Docs only. | See Part 125 below. |
 | [124](#part-124) | **Final architecture diagrams from a code audit (`docs/reference/architecture/`)** | Two new Mermaid diagrams built only from the source code (not from existing docs): a full architecture (actors, Render host, proxy, portals, API groups, request pipeline, 13 domain services, Prisma, 38 tables in 7 groups, worker, e-mail and UploadThing, build/seed) and a simplified one for the thesis paper. Docs only. | See Part 124 below. |
@@ -4132,6 +4132,8 @@ Docs only. New `docs/reference/use-case-diagram-simplified.mmd` (Mermaid, 11px f
 - Learner: Browse and enroll in classes, Find matching tutors, Request a topic class, Take pre/post tests, View progress and reports, Download certificates.
 - Tutor: Take qualification quiz, Create classes and sessions, Build pre/post tests, Accept topic requests, View students and results.
 - Administrator: Approve registrations, Manage users, Manage subjects and question bank, Review tutor certifications, Moderate classes, reports and appeals, Configure platform settings, View analytics and reports.
+
+Then cut from 24 to 13 use cases so it fits a thesis page: four per actor plus a shared "Log in" — Learner: Enroll in classes, Request a topic class, Take pre/post tests, View progress and certificates; Tutor: Take qualification quiz, Manage classes and sessions, Build pre/post tests, Accept topic requests; Administrator: Approve registrations and certifications, Moderate users and classes, Manage subjects and question bank, View analytics and reports. Node spacing tightened.
 
 Indexed in `docs/README.md`.
 

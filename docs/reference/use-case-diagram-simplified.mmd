@@ -1,4 +1,4 @@
-%%{init: {"themeVariables": {"fontSize": "11px"}, "flowchart": {"htmlLabels": true, "curve": "basis"}}}%%
+%%{init: {"themeVariables": {"fontSize": "11px"}, "flowchart": {"htmlLabels": true, "nodeSpacing": 18, "rankSpacing": 70}}}%%
 %% Katuwang — Use Case Diagram, simplified for the thesis paper
 %% Derived from a source-code audit: portal pages (src/app/{learner,tutor,admin}) and API route handlers (src/app/api)
 %% Notation: plain labels = actors · ovals = use cases · box = system boundary · lines = associations
@@ -11,82 +11,43 @@ flowchart LR
 
   subgraph SYS["KATUWANG PEER TUTORING SYSTEM"]
     direction TB
+    L1(["Enroll in classes"])
+    L2(["Request a topic class"])
+    L3(["Take pre/post tests"])
+    L4(["View progress and certificates"])
 
-    %% Shared
-    UC1(["Register account"])
-    UC2(["Log in"])
-    UC3(["Manage profile"])
-    UC4(["View notifications"])
-    UC5(["Ask the chatbot"])
+    C1(["Log in"])
 
-    %% Student Learner
-    UC6(["Browse and enroll in classes"])
-    UC7(["Find matching tutors"])
-    UC8(["Request a topic class"])
-    UC9(["Take pre/post tests"])
-    UC10(["View progress and reports"])
-    UC11(["Download certificates"])
+    T1(["Take qualification quiz"])
+    T2(["Manage classes and sessions"])
+    T3(["Build pre/post tests"])
+    T4(["Accept topic requests"])
 
-    %% Student Tutor
-    UC12(["Take qualification quiz"])
-    UC13(["Create classes and sessions"])
-    UC14(["Build pre/post tests"])
-    UC15(["Accept topic requests"])
-    UC16(["View students and results"])
-
-    %% Shared by students
-    UC17(["Report abuse"])
-
-    %% Administrator
-    UC18(["Approve registrations"])
-    UC19(["Manage users"])
-    UC20(["Manage subjects and question bank"])
-    UC21(["Review tutor certifications"])
-    UC22(["Moderate classes, reports and appeals"])
-    UC23(["Configure platform settings"])
-    UC24(["View analytics and reports"])
+    A1(["Approve registrations and certifications"])
+    A2(["Moderate users and classes"])
+    A3(["Manage subjects and question bank"])
+    A4(["View analytics and reports"])
   end
 
   ADM["👤<br/><b>ADMINISTRATOR</b>"]:::actor
 
-  %% Student Learner associations
-  LRN --- UC1
-  LRN --- UC2
-  LRN --- UC3
-  LRN --- UC4
-  LRN --- UC5
-  LRN --- UC6
-  LRN --- UC7
-  LRN --- UC8
-  LRN --- UC9
-  LRN --- UC10
-  LRN --- UC11
-  LRN --- UC17
+  LRN --- L1
+  LRN --- L2
+  LRN --- L3
+  LRN --- L4
+  LRN --- C1
 
-  %% Student Tutor associations
-  TUT --- UC1
-  TUT --- UC2
-  TUT --- UC3
-  TUT --- UC4
-  TUT --- UC5
-  TUT --- UC12
-  TUT --- UC13
-  TUT --- UC14
-  TUT --- UC15
-  TUT --- UC16
-  TUT --- UC17
+  TUT --- C1
+  TUT --- T1
+  TUT --- T2
+  TUT --- T3
+  TUT --- T4
 
-  %% Administrator associations
-  UC2 --- ADM
-  UC3 --- ADM
-  UC4 --- ADM
-  UC18 --- ADM
-  UC19 --- ADM
-  UC20 --- ADM
-  UC21 --- ADM
-  UC22 --- ADM
-  UC23 --- ADM
-  UC24 --- ADM
+  C1 --- ADM
+  A1 --- ADM
+  A2 --- ADM
+  A3 --- ADM
+  A4 --- ADM
 
   classDef actor fill:none,stroke:none,font-weight:bold
   style SYS fill:none,stroke:#333,stroke-width:1.5px
