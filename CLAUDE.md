@@ -12,10 +12,9 @@
 - **[`docs/README.md`](docs/README.md)** indexes everything else; **[`CONTRIBUTING.md`](CONTRIBUTING.md)** says where a new doc belongs.
 
 ### Warning
-- Only commit when told
-- Only push when told
-- If asked to commit ask for confirmation
-- database modification needs confirmation
+- DO NOT NAME ANY BRANCH claude/* use meaningfull names
+- Before doing task check if you are in the right branch check if the branch youre in is not too far behind if not instructed where to do the task ask if first before proceeding with the task 
+- database modification must be reviewed first
 - tables should be normalize 3NF
 - every plan should be written on /docs/plans/{plan overview name}.md — and **deleted once it ships** (its outcome goes in `CHANGELOG.md`, any lasting "why" in a decision record). `docs/plans/` holds active plans only.
 - All changes must be logged in `CHANGELOG.md`: one line under the current month saying what changed. Details (files, checks, reasoning) go in the commit message. `docs/history/changes-2026.md` is the frozen old `Changes.md` — never append to it.
