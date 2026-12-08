@@ -1,8 +1,10 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
+import { verifyPassword } from "./password";
+import { QueueOverloadedError } from "./requestQueue";
 import { prisma } from "./prisma";
-import { rateLimit, rateLimitEnabled, clientIp } from "./rateLimit";
+import { bucket, checkLimits, clientIp, peekLimits, rateLimitEnabled, type Bucket, type HeaderBag } from "./rateLimit";
+import { readDeviceId } from "./deviceId";
 import { getSetting } from "./settings";
 
 // A real bcrypt hash (cost 12) of a throwaway string keeps missing-account
@@ -13,6 +15,28 @@ const DUMMY_PASSWORD_HASH = "$2b$12$IoGXJ6Gc974qVtoXzHgX0ON1saFbEG.vkr3Fz2b44U45
 // callback re-reads them from the DB for client/proxy display. Protected server
 // operations independently check the live account on every request.
 const TOKEN_STALE_MS = 5 * 60 * 1000;
+
+const TOO_MANY_ATTEMPTS_MESSAGE = "Too many sign-in attempts. Please wait a few minutes and try again.";
+
+/** Failed-sign-in buckets: one per device + email, one shared by the whole IP. */
+function loginLimitBuckets(email: string, headers: HeaderBag): Bucket[] {
+  const ip = clientIp(headers);
+  const device = readDeviceId(headers) ?? `nodevice:${ip}`;
+  const account = email.trim().toLowerCase();
+  return [bucket(`login:dev:${device}:${account}`, "LOGIN_DEVICE"), bucket(`login:ip:${ip}`, "LOGIN_IP")];
+}
+
+const SERVER_BUSY_MESSAGE = "The server is busy right now. Please try again in a moment.";
+
+/** Password check through the bounded `password` lane; a full lane becomes a sign-in error. */
+async function checkPassword(password: string, hash: string): Promise<boolean> {
+  try {
+    return await verifyPassword(password, hash);
+  } catch (error) {
+    if (error instanceof QueueOverloadedError) throw new Error(SERVER_BUSY_MESSAGE);
+    throw error;
+  }
+}
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -27,14 +51,13 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Email and password are required.");
         }
 
-        // Throttle sign-in attempts per IP+email to blunt password spraying /
-        // credential stuffing. Skipped under tests and when `req` is absent.
-        if (rateLimitEnabled() && req?.headers) {
-          const ip = clientIp(req.headers as Record<string, string | string[] | undefined>);
-          const limited = rateLimit(`login:${ip}:${credentials.email}`, 10, 10 * 60 * 1000);
-          if (!limited.ok) {
-            throw new Error("Too many sign-in attempts. Please wait a few minutes and try again.");
-          }
+        // Throttle failed sign-ins per device+email (tight) and per IP (a
+        // classroom-sized ceiling) to blunt password spraying / credential
+        // stuffing. Successful sign-ins never count, so a shared school
+        // network or a repeatedly used demo account can't lock anyone out.
+        const loginBuckets = rateLimitEnabled() && req?.headers ? loginLimitBuckets(credentials.email, req.headers) : [];
+        if (loginBuckets.length > 0 && !peekLimits(loginBuckets).ok) {
+          throw new Error(TOO_MANY_ATTEMPTS_MESSAGE);
         }
 
         const user = await prisma.user.findUnique({
@@ -43,16 +66,18 @@ export const authOptions: NextAuthOptions = {
 
         if (!user) {
           // Keep response time comparable even though field feedback differs.
-          await bcrypt.compare(credentials.password, DUMMY_PASSWORD_HASH);
+          await checkPassword(credentials.password, DUMMY_PASSWORD_HASH);
+          checkLimits(loginBuckets);
           throw new Error("EMAIL_NOT_FOUND");
         }
 
-        const passwordMatch = await bcrypt.compare(
+        const passwordMatch = await checkPassword(
           credentials.password,
           user.password
         );
 
         if (!passwordMatch) {
+          checkLimits(loginBuckets);
           throw new Error("INCORRECT_PASSWORD");
         }
 
@@ -69,7 +94,7 @@ export const authOptions: NextAuthOptions = {
         }
 
         if (user.status === "BANNED") {
-          throw new Error("Your account has been banned.");
+          throw new Error("Your account has been banned. Contact an administrator for details.");
         }
 
         // Verification is checked before approval/pending status — a user who

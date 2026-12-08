@@ -1,8 +1,30 @@
+Katuwang — manual test checklist (open items only)
+
+Add a `[ ]` line for anything tests do not cover. When it is verified, delete the line
+(CONTRIBUTING.md). "Part N" = docs/history/changes-2026.md#part-N.
+
+Report generation (2026-11-19, Part 92)
+ [ ] CSV opens correctly in Excel/Sheets (Ñ and dashes intact, gains like +12 not shown as '+12).
+
+Input sanitization fixes (Part 91, 2026-11-18)
+ [] Profile picture: upload a normal JPEG/PNG photo -> it saves and shows; download the stored
+    avatar and confirm it has no EXIF/GPS (e.g. `exiftool`), even for a small phone photo.
+ [] Profile picture: rename a text/SVG file to `avatar-test.webp` and upload it (devtools or a
+    direct UploadThing call) -> rejected with "That image could not be processed..." and the
+    previous avatar is still shown (not a broken image).
+ [] Profile picture: replacing an avatar removes the old one (no orphan in the UploadThing
+    dashboard) and the new one appears on ClassCard / tutor roster.
+ [] New class + Edit class: meeting link `javascript:alert(1)` or `ftp://x` -> inline error
+    under Meeting link, no request sent; `https://meet.google.com/abc` saves.
+ [] A class whose stored meetingLink is not http(s) (legacy row) shows "Place not set"
+    instead of a clickable link on the learner class page.
+ [] /register: first/last name or section of only spaces -> field error; section stops at 50
+    characters; Contact Info shows a phone keypad on mobile, "call my tita" -> PH-mobile error
+    under Contact Info, "+63 917 123 4567" registers and the admin user view shows 09171234567.
+ [] /admin/admins (super admin): create an admin whose first name is `<b>Hi</b>` -> the
+    invitation email shows the literal text `<b>Hi</b>`, not bold text.
+
 Portals on the landing theme (2026-11-17)
- [Good] /learner (demo learner): "Your week" heading, one stats line, day-grouped sessions with
-    full topics, desktop and 375px; /tutor, /admin, /admin/reports themed, charts recoloured.
- [Good] /learner calendar rail: Today tinted, Tomorrow label, "Next · in N h" on the first
-    session only, rows stack on 375px.
  [ ] /learner late at night / on a day with no session today: "Next" shows "tomorrow" or the
     weekday; a learner with only next-week sessions sees them in the rail under the notice.
  [ ] Walk every other learner, tutor and admin page: nothing reads as broken with Plex, the new
@@ -11,29 +33,15 @@ Portals on the landing theme (2026-11-17)
     tables); nothing still violet for learners.
  [ ] Learner dashboard with an account that has no sessions this week but later ones: shows
     "Your next sessions"; with no sessions at all: "Browse classes" link.
- [ ] Decide: certificates show the tutor's real name to learners (see Changes.md).
- [Good] /learner/classes and /learner/my-classes as catalog cards (demo learner, desktop and 375px):
-    date first, full topics, seats left, ube tutor IDs, no horizontal scroll.
+ [ ] Decide: certificates show the tutor's real name to learners (see changes log).
  [ ] My classes > Completed and Cancelled tabs: rows show the last session date (muted) and the
     status; a class with no sessions shows "No date yet".
- [Good] /learner/certificates (demo learner, desktop and 375px): empty state links to My classes;
-    with mocked data, rows show the date block, serif subject, unbroken TUT ID, certificate no.,
-    44px Download PDF; only Plex Serif/Sans, no horizontal scroll.
  [ ] /learner/certificates with a learner who has real certificates: Download PDF saves the file;
     a pending PDF shows the "still being made" line; more than 20 shows pagination.
- [Good] /learner/progress (demo learner, desktop and 375px): serif header, tinted gain band, slate/blue
-    bars with ink legend, no chart scrollbar for 1 session, 44px "Show data table"; compact view on
-    /learner/classes/[id] matches; only Plex Serif/Sans, no console errors.
  [ ] /learner/progress with a learner in 2+ tested classes: the Class filter shows, lists only tested
     classes, and switching it reloads the band and chart; with 4+ sessions the chart scrolls and says so.
  [ ] Tutor class page pre/post chart (ClassProgressPanel) and /admin reports tables after the shared
     chart/table restyle: serif chart title, 12px ticks, larger "Show data table".
- [Good] Class detail, learner (demo learner; CUR-0086 not enrolled, CUR-H1 enrolled/completed; ~726px
-    and 375px): h1 + kicker, facts row, Enroll after facts, calendar sessions, "Last session" and
-    "Enrolled" on a completed class, session tests + progress band without nested cards, back label
-    follows ?from=. Only Plex Serif/Sans, no horizontal scroll, no console/server errors.
- [Good] Class detail, tutor (demo tutor, C-0240, ~800px) and admin (super admin, 1280px and 375px):
-    multi-topic header, session controls under calendar rows, roster, chart ticks "Session N", tests rows.
  [ ] Tutor class page at 375px: session controls (reschedule/finish/cancel/delete) wrap cleanly
     under each calendar row; Manage menu opens and its items work.
  [ ] Enroll and Unenroll from a learner class page (writes to the DB — needs go-ahead): button
@@ -41,14 +49,6 @@ Portals on the landing theme (2026-11-17)
  [ ] Suspended/banned class on all three pages: moderation panel, frozen-enrollment note, tutor appeal card.
  [ ] Unpublished class: tutor sees the one-line notice; an enrolled learner sees "This class is hidden for now".
  [ ] Class with a meeting link and no room: "Online meeting link" shows in Where and opens in a new tab.
- [Good] /learner/match (demo learner, 1280px and 375px): Filipino + 1 topic → 2 results as catalog
-    cards with "1. Covers your topic"; Change what I need / Back to results keep the subject and topics
-    with no catalog reload; focus moves to the results heading; nothing under 14px; only Plex Serif/Sans.
- [Good] Auto match "When you're free" rows (demo learner, ~800px and 375px): labelled Day/From/To,
-    "On a specific date" shows a Date field, blank date blocks submit with "Pick a date, or choose a
-    weekday instead.", switching back to a weekday submits normally; rows stack cleanly on a phone.
- [Good] Auto match results grouping (demo learner, Grade 8 Arts, all topics → 3 tied results; desktop and
-    375px): one "Equally good fits · soonest first" group with the shared reason once, no rank numbers.
  [ ] Auto match with results of different fit (e.g. preferred times that only some classes meet): "Best fit"
     then "Also fits", each card's own reason above it when reasons differ.
  [ ] /learner/match with preferred times and several topics: reason line shows "covers 2 of your 3
@@ -57,37 +57,20 @@ Portals on the landing theme (2026-11-17)
     MatchCriteriaFields resize: topics list, time rows and "Add a time" fit the modal on a phone.
  [ ] Forms using FormField size="md" (login, register, profile…): hints/errors now 14px — nothing wraps badly.
  [ ] Decide: update the landing page's MatchResultSample to the new Auto match result layout.
- [Good] /learner/notifications (demo learner, 1280px and 375px): day heading + one read row, My reports as
-    one flat row (Class CUR-H1 · Araling Panlipunan, Dismissed, reason, admin note); nothing under 14px; no
-    hydration error after reload; saved sidebar group state still applies.
- [Good] Notifications flat list with sample data (fetch stubbed in the browser, 5 items over 3 days,
-    2 unread; 1280px and 375px): "Test · 03:47 PM · New", "Request · Yesterday · 02:47 PM",
-    "Class · Sat, Nov 14 · 08:47 AM"; no icon tiles; "2 new" band.
  [ ] Notifications with unread items: left rule + "· New", "N new" + Mark all as read clears them and the
     bell count; clicking a row marks it read and opens its link (writes to DB — needs go-ahead).
  [ ] /tutor/notifications and /admin/notifications with real data: day groups, icons per kind.
  [ ] Sidebar groups: collapse/expand a group, reload — the choice persists on all three portals.
- [Good] /learner/profile and /tutor/profile (demo learner + demo tutor, 1280px and 375px): avatar + serif name +
-    ID line, one account card with two groups, tutor certified topics, recovery row, delete section; Change and
-    Delete account… open their forms; nothing under 14px; only Plex Serif/Sans.
  [ ] Recovery email end to end (writes to DB — needs go-ahead): change address with password, send code,
     verify, remove by saving blank.
  [ ] Decide: clear the personal Gmail recovery address on the shared demo learner account.
- [Good] /learner/help (demo learner, 1280px and 375px): search "enroll" opens matching guides and questions,
-    numbered step rail, questions under serif categories, chat-helper footer; only Plex Serif/Sans, nothing <14px.
  [ ] /tutor/help and /admin/help in the browser after the HelpCenter restyle and copy changes (checked in tests
     only): privacy answer, plain status words, admin setting names.
  [ ] Help footer with the Chatbot assistant setting off: no mention of the chat helper.
- [Good] Open select dropdowns have a border + soft shadow (/learner/my-classes grade filter, Chrome).
  [ ] Same dropdowns in Firefox/Safari (no customizable select there — the native list should be unchanged).
- [Good] Request Tutor tab (demo learner, 1280px and 375px): calendar block + serif topic rows, meta line,
-    underline tabs with counts (Active 37 / Expired 0 / Past 15), "Ask for a class" form opens without nested
-    boxes; nothing under 14px; no horizontal scroll.
  [ ] Post, edit, cancel and renew a request end to end (writes to DB — needs go-ahead).
  [ ] Request rows in other states: Class created (Review & enroll), Enrolled (View class), Expired (renew buttons),
     Past; a public request shows "Any certified tutor".
- [Good] /learner/tutors catalog cards (demo learner, desktop and 375px): no date block, serif
-    ube tutor ID, capped subjects/topics, footer counts, no horizontal scroll.
  [ ] /learner/tutors with "show tutor real names" ON: card title shows the name with the ID and
     section underneath; the "Any subject" picker opens, filters, and Clear resets it.
  [ ] Follow-up: My classes is ordered newest-enrolled first (API `createdAt desc`); with dates
@@ -96,19 +79,14 @@ Portals on the landing theme (2026-11-17)
     tells), and a themed 404 page (Next.js default black page shows today).
 
 Public pages match the landing page (2026-11-17)
- [Good] All 15 public routes: IBM Plex only, Dagat buttons, no horizontal scroll at
-    desktop and 375px; unknown-email login shows the inline error; ?registered banner shows.
  [ ] Register a learner and a tutor with test accounts: grouped fields, consent required,
     field errors inline, redirect to /login with the right banner (or to check-email).
  [ ] Forgot password -> code -> reset -> /login?reset=true banner, in the new style.
  [ ] Log in with a real account: success line shows, then the portal opens. The portal still
     uses the old theme (Apfel, teal) - only public pages changed.
  [ ] /logout while signed in: Sign Out works, Cancel returns to the portal.
- [Good] Privacy policy wording now matches the "show tutor real names" setting.
 
 Landing and theme unslop pass (2026-11-17)
- [Good] New landing page at desktop and 375px: two IBM Plex fonts only,
-    every link returns 200, FAQ items open, no horizontal scroll, no errors.
  [ ] Landing page while signed in: header shows "Your portal" and the hero
     shows "Go to your portal" (both to /dashboard), on desktop and phone.
  [ ] Production build (`pnpm build`) succeeds where it will be deployed;
@@ -138,17 +116,12 @@ Certification setting and session bank (2026-11-16)
     save and linked-test access. Certified topics remain accessible.
 
 Tutor question-bank search (2026-11-16)
- [Good] Chromium sample-response checks: picker loads on opening; Enter and
-    Search submit; topic changes refresh; >50 results have pagination; selected
-    questions persist across pages/searches and all IDs reach the save request.
-    Existing questions remain disabled, errors/no matches are distinct, retry
-    recovers, and stale requests cannot overwrite newer results. No page errors.
  [] Live admin-to-tutor check: active bank questions in the class subject and
     tutor's certified topics appear; inactive/other-subject/uncertified topics
     stay unavailable. Add questions across pages, save, reload, and verify the
     complete set appears once. Verify review-status labels on bank questions.
 
-Separate Date & Time Form Inputs (fix/separate-time-date-inputs, Changes.md Part 88)
+Separate Date & Time Form Inputs (fix/separate-time-date-inputs, Part 88)
  [] /tutor/classes/new (Class creation):
     - Session rows display distinct Date (<input type="date">) and Time (<input type="time">) fields side by side.
     - Adding a session row creates empty date and time fields.
@@ -167,20 +140,18 @@ Separate Date & Time Form Inputs (fix/separate-time-date-inputs, Changes.md Part
 
 Learner
  - check if class schedule confict detection exist
-
 Tutor
  [] Edit Class page (/tutor/classes/[classId]/edit) with a SCHEDULED session:
     no "form cannot be a descendant of form" console error on load; the
     Pencil/Reschedule button opens the modal AND IT STAYS OPEN (no flash-close),
     the Topic/Date/Duration form submits and saves, Cancel + ✕ close it.
     Same check for the "Add Session" button/modal. Neither modal submits or
-    resets the outer Edit Class form. (Changes.md Part 35)
- [Good] Schedule detection on class creation
+    resets the outer Edit Class form. (Part 35)
  [] Schedule detection on request accept
  [] What happen if u unpublish class with enrolled student
  [] What happen if u suspend or baned classes with enrolled students
 
-fixes.md Phase 1 (Changes.md Part 37)
+fixes.md Phase 1 (Part 37)
  [] Any admin list table (/admin/users, /admin/classes): click a sortable
     column header repeatedly -> direction flips asc<->desc every click (not
     stuck after the first click)
@@ -200,7 +171,7 @@ fixes.md Phase 1 (Changes.md Part 37)
     "This class isn't published yet" placeholder + "Back to my classes", not
     the full class details
 
-fixes.md Phase 2 (Changes.md Part 38)
+fixes.md Phase 2 (Part 38)
  [] Suspended/banned class -> tutor class page -> "Appeal this decision" ->
     the reason textarea shows a live "N/500" counter that turns amber near 500
  [] Verified topics now render as green-outlined pills (with a check) wherever
@@ -213,7 +184,7 @@ fixes.md Phase 2 (Changes.md Part 38)
  [] /tutor/classes/new: each session row has a visible grey fill + border
     (doesn't blend into the form background)
 
-fixes.md Phase 3 (Changes.md Part 39)
+fixes.md Phase 3 (Part 39)
  [] Char counter shows + updates on: class description (create + edit class),
     topic-request note (learner request form + request-a-specific-tutor),
     session-test instructions; typing stops at the limit and the counter turns
@@ -226,7 +197,7 @@ fixes.md Phase 3 (Changes.md Part 39)
  [] /tutor/requests/[id]/accept (few certified topics) -> no search box, or it
     still filters correctly
 
-fixes.md Phase 4a (Changes.md Part 40)
+fixes.md Phase 4a (Part 40)
  [] /admin/users: a "Code" column header sorts by anonymous ID (asc/desc,
     re-clickable); combines with search + pagination
  [] /admin/classes: a dedicated "Code" column sorts by class code
@@ -237,7 +208,7 @@ fixes.md Phase 4a (Changes.md Part 40)
  [] /tutor/profile: a "Verified Topics" card lists the tutor's certified
     topics grouped by subject (green pills); empty state when none
 
-fixes.md Phase 4b (Changes.md Part 41)
+fixes.md Phase 4b (Part 41)
  [] /tutor/requests: three tabs — "Directed to me" (only requests sent to
     this tutor), "Public requests" (open pool, no direct target), "Accepted
     by me"; subject filter + pagination work on each
@@ -253,7 +224,7 @@ fixes.md Phase 4b (Changes.md Part 41)
     an already-certified topic is rejected; a thin question bank shows the
     BANK_NOT_READY message
 
-fixes.md Phase 4c (Changes.md Part 42)
+fixes.md Phase 4c (Part 42)
  [] /tutor dashboard: each of the 4 stat cards shows an icon; numbers still
     correct; "Enrolled Learners" / "Open Topic Requests" cards still link out
  [] /tutor dashboard: "Upcoming sessions" rows show a weekday+date badge,
@@ -267,7 +238,7 @@ fixes.md Phase 4c (Changes.md Part 42)
     current values, saves, shows "Profile updated", "Back to profile" works;
     visiting the edit URL logged out redirects to login
 
-fixes.md Phase 5 (Changes.md Part 43)
+fixes.md Phase 5 (Part 43)
  [] Every place that said "topic request" now says "class request": learner
     "My class requests" nav + page, tutor "Requests" page + dashboard stat
     ("Open Class Requests"), admin "Class Requests" nav + page title,
@@ -275,7 +246,7 @@ fixes.md Phase 5 (Changes.md Part 43)
  [] The feature still works end to end (post a request, tutor accepts, class
     created) — routes and data unaffected by the copy change
 
-fixes.md Phase 6 (Changes.md Part 44)
+fixes.md Phase 6 (Part 44)
  [] Admin suspends/bans a tutor's class -> tutor files an appeal from the
     class page -> every admin gets a "TUT-xxxx appealed the moderation on
     <subject> · <code>" notification; the bell dot + sidebar badge update;
@@ -283,12 +254,12 @@ fixes.md Phase 6 (Changes.md Part 44)
  [] Filing a second appeal while one is pending still 409s and sends no
     notification
 
-UI fix (Changes.md Part 45)
+UI fix (Part 45)
  [] /tutor dashboard: each of the 4 stat cards shows the label on its own
     line, the number below it, and the tinted icon top-right — not all three
     on one line. Check the learner + admin dashboards look right too.
 
-Seed — session-test charts (Changes.md Part 46)
+Seed — session-test charts (Part 46)
  [] Run `pnpm exec tsx prisma/seed.ts` then
     `pnpm exec tsx prisma/seed-session-tests.ts` — completes with no error and
     prints the summary.
@@ -306,12 +277,7 @@ Seed — session-test charts (Changes.md Part 46)
  [] Re-run seed-session-tests.ts a second time -> still succeeds, no duplicate
     sessions/tests/questions, roster count unchanged.
 
-Chart fix — pre-vs-post charts, duplicate-label + order (Changes.md Part 47)
- [Good] /learner/progress as demo@learner.test: hovering the 4th point (pre-only
-    "Linear Equations & Inequalities") shows "Pre-test: 33%" then
-    "Post-test: not taken yet" — verified live in-browser. Each of the 5
-    points now shows its OWN row (was collapsing duplicate topic labels).
- [Good] Legend + tooltip list Pre-test before Post-test.
+Chart fix — pre-vs-post charts, duplicate-label + order (Part 47)
  [] Tutor chart (a) — /tutor/classes -> C-0012 (demo MATH class, has 3
     "Algebraic Expressions" + 2 "Linear Equations" sessions) -> Progress
     panel: each bar group is its own session (duplicates not merged), the
@@ -320,7 +286,7 @@ Chart fix — pre-vs-post charts, duplicate-label + order (Changes.md Part 47)
  [] Tutor chart (c) per-question rate ("Q1".."Q6"): unchanged — labels were
     already unique; confirm nothing regressed.
 
-Dev Chart Lab (Changes.md Part 48)
+Dev Chart Lab (Part 48)
  [] /dev/charts loads (dev only; 404 in a production build). "Chart Lab ->"
     link on /dev works; "<- Dev Tools" link back works.
  [] Edit a pre/post cell -> all three charts (a/b/d) update live. Blank the
@@ -335,7 +301,7 @@ Dev Chart Lab (Changes.md Part 48)
 
 Admin (2026-09-03 session)
  [] Question bank drill-down: subject list -> topic list -> questions table;
-    breadcrumb "Back" + crumbs navigate back up (Changes.md Part 11)
+    breadcrumb "Back" + crumbs navigate back up (Part 11)
  [] Assessment pages: /admin/assessment/{question-bank,requests,results} each
     load, sidebar "Assessment" group highlights correctly, old
     /admin/question-bank redirects (Part 11)
@@ -354,7 +320,7 @@ Auth (2026-09-03 session)
  [] Log in with a PENDING account -> lands on /pending-approval (not an inline
     error); "Back to sign in" returns to /login (Part 14)
 
-Notifications (2026-09-04 session — Changes.md Part 18)
+Notifications (2026-09-04 session — Part 18)
  [] Topbar bell: click opens the dropdown; outside-click, Escape, and navigating
     all close it — check in learner, tutor, and admin portals
  [] Red dot shows on the bell when unread > 0; after clicking a dropdown row (or
@@ -378,7 +344,7 @@ Notifications (2026-09-04 session — Changes.md Part 18)
     learner is notified once; a learner who joined via a topic request gets only
     the TOPIC_REQUEST_* notification (no duplicate CLASS_* one)
 
-Chatbot assistant (2026-09-04 session — Changes.md Part 19)
+Chatbot assistant (2026-09-04 session — Part 19)
  [] Floating launcher (bottom-right) appears in learner, tutor AND admin
     portals; click opens the panel with a greeting + suggestion chips; Escape
     or the X closes it; the page still scrolls behind it
@@ -400,11 +366,11 @@ Chatbot assistant (2026-09-04 session — Changes.md Part 19)
  [] After sending gibberish, a chatbot_misses row exists (prisma studio /
     direct query) with the message, role and userId
 
-Registration Approvals filters (Changes.md Part 21)
+Registration Approvals filters (Part 21)
  [] /admin/registrations: role tabs (All / Learners / Tutors) filter the queue;
     grade-level dropdown filters it; combine with the text search + pagination
 
-Declined-registration state (Changes.md Part 22)
+Declined-registration state (Part 22)
  [] Admin declines a pending registration with a reason -> account status is
     DECLINED (not BANNED); it no longer shows in the Users table unless the
     status filter is set to "Declined"
@@ -415,7 +381,7 @@ Declined-registration state (Changes.md Part 22)
  [] Admin opens a DECLINED user via the "Declined" filter and sets it back to
     ACTIVE -> that person can now sign in
 
-Tutor class appeals (Changes.md Part 23)
+Tutor class appeals (Part 23)
  [] Admin suspends/bans a tutor's class -> tutor opens the class edit page,
     sees the appeal card under the moderation panel; "Appeal this decision" ->
     reason textarea (needs >=10 chars) -> submit -> card flips to "awaiting review"
@@ -427,7 +393,7 @@ Tutor class appeals (Changes.md Part 23)
     tutor gets CLASS_APPEAL_REJECTED with the note; "Appeal again" button appears
  [] "Class Appeals" nav item shows under the admin Review group and highlights
 
-Sortable admin table headers (Changes.md Part 24)
+Sortable admin table headers (Part 24)
  [] /admin/users: click "Name" / "Status" headers -> rows reorder, chevron
     shows direction, second click flips it, list stays on page 1
  [] Same for /admin/registrations (Name/Role/Requested), /admin/classes
@@ -435,7 +401,7 @@ Sortable admin table headers (Changes.md Part 24)
     (Filed/Reviewed)
  [] Sorting combines with the existing search/filter/pagination controls
 
-Subjects & Topics management (Changes.md Part 25)
+Subjects & Topics management (Part 25)
  [] /admin/subjects: add a subject (name + SLUG) -> appears in the list;
     add topics under it; reorder + disable toggles work
  [] Rename a topic that's used by a class/question -> the class detail, roster,
@@ -451,7 +417,7 @@ Subjects & Topics management (Changes.md Part 25)
  [] `grep -r SubjectArea src/` returns nothing; `npx prisma studio` shows
     subjects/topics tables populated and the `subject` columns unchanged
 
-Help & FAQs pages (2026-09-04 session, Changes.md Part 26)
+Help & FAQs pages (2026-09-04 session, Part 26)
  [] /learner/help, /tutor/help, /admin/help each load; sidebar "Help & FAQs"
     item highlights; a learner hitting /admin/help is redirected (role guard)
  [] Topbar "?" button navigates to the current portal's /help page
@@ -459,7 +425,7 @@ Help & FAQs pages (2026-09-04 session, Changes.md Part 26)
     auto-expands matches; "No FAQs match" shows for a nonsense query
  [] "Jump to" quick links and guide content point to real pages for that role
 
-Chatbot FAQ role-scoping (2026-09-04 session, Changes.md Part 27)
+Chatbot FAQ role-scoping (2026-09-04 session, Part 27)
  [] As a learner, ask the chatbot "how do I become a tutor" / "what happens
     after I pass an assessment" -> gets the role fallback, NOT the tutor answer
  [] As a tutor or admin, ask "how does matching work" / "my class was cancelled"
@@ -467,7 +433,7 @@ Chatbot FAQ role-scoping (2026-09-04 session, Changes.md Part 27)
  [] As every role, ask "is Katuwang free" / "why can't I see real names" ->
     still answered (platform-wide FAQs unaffected)
 
-Global search + Find Tutors (Changes.md Part 28)
+Global search + Find Tutors (Part 28)
  [] Top-bar search: type 2+ chars -> a dropdown appears with grouped results
     (Classes / Tutors / Topics); it closes on outside-click and Escape
  [] Cmd/Ctrl+K and "/" (when not already typing) focus the search box
@@ -487,12 +453,12 @@ Global search + Find Tutors (Changes.md Part 28)
  [] "Find Tutors" appears in the learner sidebar under Main menu and highlights
     when active
 
-Session pre/post-tests - Phase 0: chart extraction (Changes.md Part 29)
+Session pre/post-tests - Phase 0: chart extraction (Part 29)
  [] /admin/reports still renders every chart exactly as before (enrollments
     area chart + the 6 bar-chart cards); "Show data table" toggles still work
  [] No visual/console regression on that page after the recharts extraction
 
-Session pre/post-tests - Phase 2: origin isolation (Changes.md Part 29)
+Session pre/post-tests - Phase 2: origin isolation (Part 29)
  [] Admin -> Assessment -> Question Bank: add + edit a question still works
     (shared QuestionFormModal); the modal shows "<subject> . <topic>" context
  [] The admin question-bank list/count still shows only admin-authored questions
@@ -500,7 +466,7 @@ Session pre/post-tests - Phase 2: origin isolation (Changes.md Part 29)
     tutor still gets BANK_NOT_READY even after authoring custom questions
  [] Certification quiz still serves bank-only questions (no tutor-authored ones)
 
-Session pre/post-tests - Phases 3-4: backend routes (Changes.md Part 29)
+Session pre/post-tests - Phases 3-4: backend routes (Part 29)
 NOTE: the exact status codes/error codes below are easiest to check via
 curl/Postman against the seeded demo class+session; the Phase 6 block covers
 the same flows through the actual screens.
@@ -518,7 +484,7 @@ the same flows through the actual screens.
  [] GET /api/learner/progress returns only this learner's own series - no
     tutor name, no class-average figure anywhere in the payload
 
-Session pre/post-tests - Phase 5: tutor UI (Changes.md Part 29)
+Session pre/post-tests - Phase 5: tutor UI (Part 29)
  [] Tutor class page: a session with no test shows "Build test" in the new
     Session Tests card; clicking it lands on the builder with the create-test
     form (title/instructions only)
@@ -544,7 +510,7 @@ Session pre/post-tests - Phase 5: tutor UI (Changes.md Part 29)
     the builder's create-test POST 403s with a clear error banner; existing
     results/builder pages for already-created tests stay reachable
 
-Session pre/post-tests - Phase 6: learner + admin UI (Changes.md Part 29)
+Session pre/post-tests - Phase 6: learner + admin UI (Part 29)
  [] Learner class page: Session Tests card shows "Take pre-test" once
     published; taking it and submitting shows the score banner (no correct
     answers revealed on an in-progress attempt if you refresh mid-test)
@@ -575,7 +541,7 @@ Session pre/post-tests - Phase 6: learner + admin UI (Changes.md Part 29)
  [] Both nav items highlight correctly when active: "My Progress" (learner,
     Main menu) and "Session Tests" (admin, Assessment group)
 
-Session pre/post-tests - Phase 7: seed data (Changes.md Part 29)
+Session pre/post-tests - Phase 7: seed data (Part 29)
  [] Log in as demo@tutor.test -> the "Algebraic Expressions" session under
     the demo MATH class is COMPLETED and has a PUBLISHED session test with 6
     questions (5 bank + 1 custom); its results page shows demo@learner.test's
@@ -586,7 +552,7 @@ Session pre/post-tests - Phase 7: seed data (Changes.md Part 29)
  [] Re-running `pnpm exec tsx prisma/seed.ts` a second time is clean (no FK
     errors) and reproduces the same seeded session-test state each time
 
-Chatbot v1.1 - usability pass (Changes.md Part 30)
+Chatbot v1.1 - usability pass (Part 30)
  [] /admin/chatbot renders; role filter + text search + sort by count/first
     seen/last seen + pagination all work; "Chatbot" nav item highlights when active
  [] Ask the assistant gibberish ("asdf qwerty zxcv") as each role -> after a
@@ -605,7 +571,7 @@ Chatbot v1.1 - usability pass (Changes.md Part 30)
  [] Chatbot still answers its existing pre-v1.1 canned topics unchanged (e.g.
     "how do I enroll", "is katuwang free")
 
-Sept 5 fixes - 9-item batch (Changes.md Part 31)
+Sept 5 fixes - 9-item batch (Part 31)
  [] /learner/match: run Auto Match -> the panel swaps from the criteria form to
     the ranked results with a short, subtle fade (not a tilted 3D spin);
     "Adjust filters" swaps back; once results exist a "View results" button on
@@ -653,7 +619,7 @@ Sept 5 fixes - 9-item batch (Changes.md Part 31)
     page. "Cancel" returns to /tutor/requests. Visiting the accept URL for a
     request NOT open to you (or when matching is disabled) 404s.
 
-Session pre/post-tests - Phase 8: learner review + RSC fix (Changes.md Part 29 Phase 8)
+Session pre/post-tests - Phase 8: learner review + RSC fix (Part 29 Phase 8)
  [] Tutor: open a published session test's "Results" (from the class page
     Session Tests card or /tutor/classes/.../test/results) -> page renders, no
     "Functions cannot be passed to Client Components" console error; clicking a
@@ -676,7 +642,7 @@ Session pre/post-tests - Phase 8: learner review + RSC fix (Changes.md Part 29 P
     background; hovering one lifts it, brightens to white, and highlights the
     border.
 
-Admin IA - Certifications moved under Assessment (Changes.md Part 32)
+Admin IA - Certifications moved under Assessment (Part 32)
  [] Admin sidebar: "Certifications" now appears in the Assessment group (after
     Results), not in Review; it highlights when active.
  [] Visiting /admin/certifications redirects to /admin/assessment/certifications;
@@ -686,7 +652,7 @@ Admin IA - Certifications moved under Assessment (Changes.md Part 32)
     certifications link, and the chatbot "review certifications" answer all
     deep-link to /admin/assessment/certifications.
 
-Class appeal moved to class detail page (Changes.md Part 33)
+Class appeal moved to class detail page (Part 33)
  [] Admin suspends or bans a tutor's class -> the tutor opens
     /tutor/classes/[id] (the normal class page, not Edit) and sees the
     moderation panel WITH the "Appeal this decision" card right below it;
@@ -696,8 +662,8 @@ Class appeal moved to class detail page (Changes.md Part 33)
  [] The edit page still shows the moderation panel for a locked class, now with
     a "go back to the class page" link instead of the appeal form.
 
-M01 group presentation deck (Changes.md Part 49)
- [] Open docs/to-submit/m01-presentation/Katuwang_M01_System-Design-Refinement.pptx
+M01 group presentation deck (Part 49)
+ [] Open m01-presentation/Katuwang_M01_System-Design-Refinement.pptx in the Drive folder (docs/thesis/submissions.md)
     in PowerPoint / Google Slides -> all 16 slides render, no overflow text,
     speaker notes present on slides 1-16.
  [] Architecture (slide 4), Context DFD (slide 10) and Level 1 DFD (slide 11)
@@ -714,13 +680,13 @@ M01 group presentation deck (Changes.md Part 49)
     present.
  [] Rehearse against a timer -> core content lands in 10-13 min leaving room
     for 2-3 min Q&A; every one of the 5 members speaks for at least one section.
- [] DFDs: open assets/DFD.md (GitHub / VS Code mermaid preview) -> both Level 0
+ [] DFDs: open docs/reference/dfd/00-level0-context.md and 01-level1-system.md (GitHub / VS Code mermaid preview) -> both Level 0
     and Level 1 diagrams render; cross-check every DS1-DS12 store against a real
     model in prisma/schema.prisma and every process against a route group.
  [] Deck slides 10 (Level 0 image), 11 (8-process map), 17-18 (DFD appendices)
     render correctly in PowerPoint / Google Slides.
 
-Learner portal fixes (Changes.md Part 52)
+Learner portal fixes (Part 52)
  [] Topbar avatar: click it in the learner portal -> /learner/profile. Same in
     the tutor portal -> /tutor/profile. Admin avatar stays non-clickable.
  [] Progress chart (enrolled class -> class page, or /learner/progress): a
@@ -756,7 +722,7 @@ Learner portal fixes (Changes.md Part 52)
  [] Auto Match (/learner/match): run a match -> each result card shows a
     "Match <n>" badge and the list is ordered highest-first.
 
-Admin portal fixes (Changes.md Part 53)
+Admin portal fixes (Part 53)
  [] Sidebar (any portal): only the "essential" groups show their items on first load
     (admin: Main menu + Review; tutor: Main menu + Teaching; learner: Main menu + Tools);
     other group titles show a collapsed chevron. Click a collapsed group -> expands,
@@ -782,12 +748,12 @@ Admin portal fixes (Changes.md Part 53)
     Menu closes on outside-click / Escape / scrolling the list; move up/down, disable,
     and delete (-> confirm dialog) all still work.
 
-Minimalist scrollbars (Changes.md Part 54)
+Minimalist scrollbars (Part 54)
  [] Scrollable areas (page body, sidebar, wide tables, modals, code blocks) show a
     thin rounded grey thumb with no visible track in Chrome/Edge and Firefox;
     thumb darkens slightly on hover. No layout shift where scrollbars appear.
 
-Learner reports for tutors & classes (Changes.md Part 55)
+Learner reports for tutors & classes (Part 55)
  [] /learner/tutors/[id] for a tutor whose class you have NOT joined: no "Report this
     tutor" button in the header. Enroll in one of that tutor's classes, reload -> the
     button appears next to "Request a topic from this tutor".
@@ -816,7 +782,7 @@ Learner reports for tutors & classes (Changes.md Part 55)
  [] No real name or email of the reporter or the reported tutor appears anywhere in the
     learner flow, the admin queue, or any notification message.
 
-Clean-code cleanup backlog (Changes.md Part 56) — behaviour-preserving, spot-check only
+Clean-code cleanup backlog (Part 56) — behaviour-preserving, spot-check only
  [] Dates render consistently after the datetime.ts consolidation. Eyeball a few pages
     that used to have their own format: /admin (recent audit rows), /admin/audit-log,
     /admin/users/[id] + /admin/classes/[id] (Joined / Enrolled / suspended-until),
@@ -837,7 +803,7 @@ Clean-code cleanup backlog (Changes.md Part 56) — behaviour-preserving, spot-c
  [] Auto-match / browse ordering unchanged: run /learner/match and the browse list and
     confirm results and scores look the same as before (grade weighting still 6/3/2).
 
-Security-review fixes (Changes.md Part 57)
+Security-review fixes (Part 57)
  [] Login throttle: from one browser/IP, submit ~11 wrong-password logins for the same
     email within 10 min -> the 11th shows "Too many sign-in attempts. Please wait a few
     minutes and try again." A different email from the same IP still works.
@@ -938,13 +904,6 @@ Security-review fixes (Changes.md Part 57)
 --- Part 69 (docs/ reorganisation) ---
  [] `npx prisma generate` writes the ERD to docs/reference/erd.md (not docs/erd.md)
     and the file is non-empty.
- [] Skim docs/README.md: every linked path resolves (no 404s), including archive/
-    and to-submit/ entries.
- [] CLAUDE.md convention paths point at real files: docs/backlog/TODO.txt,
-    docs/backlog/TOTEST.txt, docs/reference/feature-checklist.md,
-    docs/reference/thesis.md, docs/reference/decisions.md.
- [] docs/reviews/reviews.md Contents links jump to the right sections;
-    docs/reference/chatbot.md appendix anchor works.
 
 --- Part 71 (9/11 tutor/learner bug-fix batch) ---
  [] /tutor/profile/edit and /learner/profile/edit: Contact info field rejects
@@ -1081,181 +1040,106 @@ Security-review fixes (Changes.md Part 57)
     Verify quiz can be started immediately (no BANK_NOT_READY error since all topics have >=15 questions).
     Complete the 5 served questions and submit -> verify score is calculated correctly against the new questions.
 
-
-
-
 Email verification OTP (codex/email-verification-otp)
  [] With signup verification enabled, register a learner and a tutor; each receives a six-digit code and can verify on the check-email screen, then sign in.
  [] On the account-unverified screen, enter the original code or resend a new one; the old code fails, the new code succeeds, and a verified account can sign in.
  [] Check the code-entry screen at mobile width and confirm an expired code shows an error and can be replaced by a resend.
-
-
-[Good: SUPER_ADMIN browser / ADMIN regression tests] Avatar moderation hierarchy (fix/staged-security-integrity): verify ADMIN and SUPER_ADMIN can warn/lock/unlock learner and tutor avatars on dev-test, with notifications/audit records; direct requests targeting either administrator role must fail without changes.
-
-[Good: browser/API checks passed 3a09934] Effective class-edit scope: on dev-test, save and restore a valid class description through the editor; reject a nonexistent subject and a target grade above the tutor's grade; with certification enabled, subject/topic-only edits and retained uncertified topics must be rejected.
-
-[Good: isolated browser flow and live stale/fresh checks eb45a4f] Password session revocation: on dev-test, change a seeded test account password through the profile form; confirm a second existing browser session immediately loses API access, fresh login with the new password works, and restore the fixture password. Legacy pre-migration sessions must require sign-in. Reset version increment covered by isolated MariaDB integration.
-
-[Good: browser/API b91a335] Assessment current-access checks: on dev-test, resume an existing attempt during ordinary closure grace; withdraw and moderate its disposable class and confirm direct resume/submission are rejected. Use isolated tests for expired grace and platform-wide disabling.
-
-[Good: browser/API 334024e and real DB races] Enrollment capacity: on dev-test, race enrollment retries for a disposable one-seat class, confirm exactly one enrollment and one tutor notification, reject additional enrollment/full or duplicate, then withdraw and clean up. Real MariaDB tests also cover distinct learners and a concurrent capacity reduction.
-
-[Good: browser/API d6ef4a5 and real DB races] Tutor scheduling: on dev-test, race overlapping additions to a disposable class and confirm only one succeeds; reschedule through the browser and confirm persistence; reject a conflicting move; clean fixtures. Isolated real DB tests cover all writer combinations and moderated-class reservations.
-
-[Good: two-tutor browser/API b029695; history via DB integration] Request acceptance: on dev-test, accept a disposable request with duplicate competing calls; verify one class, accepted linkage, history and learner notification; repeat must return 409. Real DB tests cover two different tutors, expiry, rollback and stale learner edits.
-
-[Good: browser/API d17e718 and real DB races] Assessment submission: race browser and duplicate API submissions on a disposable learner test; verify one 200, remaining 409, one persisted score and one tutor notification. Qualification concurrency and access-change rollback use real isolated MariaDB tests.
-
-[Good: isolated reset/reuse/sign-in and live invalid-link 327b16e] Reset token: complete a valid reset through the isolated production app, verify reuse fails and new-password sign-in works; on dev-test verify a fabricated invalid link is rejected with a generic error. Keep demo credentials unchanged. Real DB races verify one password/version update and expiry after lookup.
-
-[Good: live 409/cancellation c99df65 and DB constraints] Session history: completed session reopening/topic/time changes return 409; deleting a scheduled session or class with test records returns 409; cancellation preserves tests and attempts. Database foreign key protects against direct/cascading deletion and test-creation races.
-
-[Good: live Grade12 cross-grade discovery/enrollment fe7f1f4 and policy tests] Any-grade policy: Grade 12 learner sees a lower-grade tutor and class in Browse/search/profile and Auto Match, can request/enroll, and receives chatbot recommendations. Explicit grade filters still apply; tutor cannot target above their own grade.
-
-[Good: live partial/full/edit checks 959385e and DB acceptance] Request coverage: rejecting a two-topic request with one class topic leaves it OPEN with no class/notification; accepting all topics succeeds; learner sees actual class coverage; later edits cannot remove promised topics or change the subject.
-
-[Good: live action guards and restored setting 6e6040c] Picture policy: TUTORS_ONLY blocks missing-avatar creation/publication and request acceptance; ALL_USERS also blocks learner enrollment with actionable copy; profile remains accessible; OPTIONAL allows enrollment. Restore the original dev-test setting after QA.
-
-[Good: local SMTP/browser positive and live guards 1d96784] Recovery email: registration and both profile APIs persist normalized addresses; current password required for changes; backup cannot reset until verified; code expiry/reuse/address change rejected; duplicate primary/backup or verified backup matches reject recovery with no token/mail; local SMTP browser flow verifies ownership without external mail; live UI and invalid-code checks preserve seeded account recovery addresses.
-
-[Good: live draft privacy/publish/default cf10319] Publication: create published:false, verify tutor persistence and absence from learner Browse/search/matching and direct class view/enrollment; publish and verify discoverability. Omitted flag defaults true. Avatar-required settings permit drafts while protecting publication.
-
-[Good: live DB-only/outage/retry/deactivation 5ce8ded] Live catalog: add a temporary subject/topic and verify picker, coverage, question authoring and chatbot use it; inactive topic disappears and rejects writes. Intercept a browser catalog failure: no static options appear, retry recovers. Server outage regression must return retryable 503 with no write. Remove QA catalog records afterward.
-
-[Good: live retained score/roster/re-enrollment 1675176] Withdrawal history: browser enroll/PRE/withdraw preserves score and withdrawn progress choice, removes active seat/roster access, retains report action and historical tutor result. Re-enroll returns the same ID; duplicate withdrawal emits one notification. Current vs historical admin counts remain distinct. Archive QA classes/assessments instead of deleting history.
-
-[Good: live 83d4d90, no page errors] Question versions: publish a BANK question without attempts; content edit/delete must 409 and UI Edit disabled. Create corrected version through the modal with reason; old prompt/options/test links remain, old version retires, new ID/version selects for future use. Retirement removes successor from selection. Race checks cover publication vs edit/set/delete and qualification selection vs retirement. Archive QA class and retire QA bank versions.
-
-[Good: local/live 7bbc713, no page errors] PRE feedback: both BANK and TUTOR keys, per-item correctness and explanations hidden on submit/reload until matching POST submitted by same learner. Selected answers stay neutral; POST and later PRE review reveal answers. Archive QA history.
-
-[Good: local positive and live guards c02dce1, no page errors] Certification approval: no-pass standard approval blocked; manual action requires reason and evidence; isolated positive manual approval persists provenance and audit; concurrent reviews yield one decision; live UI/guards without granting unsupported real credentials.
-
-[Good: isolated positive and live guards 284ba6e, no page errors] Reviewed bank: demo/unreviewed questions labeled and excluded from qualification readiness/start; correction requires new review. In isolated browser verify documented approval, immutability, eligible attempt, revocation and old practice attempt cannot certify. Live guards must not mark any content qualified without actual review evidence.
-
-[Good: local checks] Current question bank: 2,700 items cover all 135 topics with 6/10/4 difficulty; standalone check, 1,213 tests, TypeScript, targeted lint and 278 numeric checks pass. No live database writes.
-
 [ ] Academic/staging review: obtain genuine review for all items; verify grade/difficulty/distractor suitability and source support. After approval, run standalone replacement against a disposable staging database with BANK version chains, archived catalogue rows and SUPER_ADMIN-only author; verify rollback, exact 20 active items per topic, practice grading, learner PRE/POST, and qualification exclusion until actual application review evidence exists.
 
 Admin activity summaries
  [ ] /admin and /admin/audit-log: catalog replacement events show readable topic changes and reassessment status without JSON, operation IDs, or backup hashes; plain-text reasons remain visible.
  [ ] /admin on a narrow screen: summaries wrap and timestamps stack without horizontal overflow.
 
-Learner dashboard (Changes.md Part 90)
+Learner dashboard (Part 90)
  [ ] /learner as a learner with one active and one withdrawn enrolment: "Enrolled classes" shows only the active one (matches My Classes).
  [ ] /learner keyboard: Tab from the top goes Upcoming session links → stat cards → This week timetable → Certificates, same order as on screen, at desktop and phone width.
 
-Tutor profile unslop (Changes.md 2026-11-18)
- [Good: demo tutor, 1280px + 375px] /tutor/profile and /tutor/profile/edit render in the profile style: serif section titles, full-size controls, Plex fonts only, no horizontal scroll.
+Tutor profile unslop (2026-11-18)
  [ ] /admin/settings: turn "show tutor real names" on, then /tutor/profile reads "Learners see your name and TUT-…" and the details note no longer says only admins see the real name. Turn it back off afterwards (shared DB write).
  [ ] /tutor/profile/edit: upload a photo — the progress overlay is dark with readable white text; then Remove — "Photo removed." shows. (Not done: writes to the shared DB / UploadThing.)
  [ ] /tutor/profile/edit as a tutor whose photo an admin locked: the lock line shows and both photo buttons are disabled.
  [ ] /admin/settings: the change-password form under "My Account" still lays out well with the larger labels.
 
-Tutor dashboard restyle (Changes.md 2026-11-18)
- [Good: demo tutor, desktop + 375px] /tutor: "Your week" header, numbers line, one day-grouped "This week" card with the Next pill; Plex only, no horizontal scroll.
+Tutor dashboard restyle (2026-11-18)
  [ ] /learner as the demo learner: dashboard looks and links exactly as before (day rail moved to a shared component).
  [ ] /tutor as a tutor with no classes and no assessments: "Getting started" shows both steps as links; the empty "This week" links to Create a class.
  [ ] /tutor as a tutor with sessions only beyond 7 days: "Nothing scheduled in the next 7 days. Your next sessions:" with up to 3 sessions.
  [ ] /tutor as a suspended tutor: the notice shows reason and end date at readable size.
 
-Tutor classes restyle (Changes.md 2026-11-18)
- [Good: demo tutor, 1280px + 375px] /tutor/classes: learner-style cards on Active and History, "Not published" / "N of M enrolled" / "Completed" at the bottom right; header "Schedule a class" opens /tutor/classes/new.
+Tutor classes restyle (2026-11-18)
  [ ] /tutor/classes with a suspended or banned class: "Suspended"/"Banned" in red and "Reason: …" under the topics; suspended class stays in Active while the suspension runs.
  [ ] /tutor/classes as a tutor with no classes: "No active classes. Schedule a class" line links to /tutor/classes/new.
  [ ] /learner/my-classes and /learner/classes with no results: the plain empty line shows; "Clear filters" link resets filters.
- [Good: demo tutor, 1280px + 375px] /tutor/classes multi-topic card: first topic is the serif title, the others listed under it one per line; meta and footer lines wrap by whole piece.
  [ ] /learner/classes and /learner/my-classes: multi-topic classes show the same title + topic list.
 
-Tutor students roster (Changes.md 2026-11-18)
- [Good: demo tutor, 1280px + 375px] /tutor/students: one row per learner (serif ID link, grade/section, classes by topic with subject and code); Plex only, no horizontal scroll.
+Tutor students roster (2026-11-18)
  [ ] /tutor/students filters: search by ID, grade, section and class each narrow the list and reset to page 1; "No students match these filters yet." shows for no results.
  [ ] /tutor/students with a learner who withdrew from a class: that class line is muted with "· withdrawn".
 
-Tutor class requests (Changes.md 2026-11-18)
- [Good: demo tutor, 1280px + 375px] /tutor/requests: header, tabs with counts, per-tab note, subject filter and empty state render; Plex only, no horizontal scroll.
+Tutor class requests (2026-11-18)
  [ ] /tutor/requests with real requests (demo tutor has none): rows show the date block, first topic as the title, other topics listed, the info line, "Also free" times, the note and "Accept & create class"; check at 375px too.
  [ ] /tutor/requests "Accepted by you": waiting vs enrolled text and "View class" link.
  [ ] /learner/tutors?tab=requests: the learner's request cards look the same as before (date block helpers moved to a shared file).
 
-Class request history and accept pages (Changes.md 2026-11-18)
- [Good: admin, request cmw7i81hr…, 1280px + 375px] /admin/topic-requests/[id]: "What was asked" rows and a History timeline with plain event titles, "by STU-…", and readable change lines; no internal IDs or JSON.
+Class request history and accept pages (2026-11-18)
  [ ] /learner/requests/[id] and /tutor/requests/[id]: same page, back link goes to the right list; tutor actors show as TUT-… in ube.
  [ ] /tutor/requests/[id]/accept as a tutor certified in every topic: intro line, pre-filled form, "Accept & create class" creates the class (DB write).
  [ ] /tutor/requests/[id]/accept as a tutor missing a topic: "You can't accept this request yet." with the topic list and "Go to assessments".
 
-Tutor student page (Changes.md 2026-11-18)
- [Good: demo tutor, STU-0329, 1280px + 375px] /tutor/students/[id]: coral band with ID as heading, "Classes with you" rows with topic links to the class.
+Tutor student page (2026-11-18)
  [ ] /tutor/students/[id] for a learner with a profile photo: avatar opens full size; for a learner who withdrew: row muted with "Withdrew …".
 
-Session test builder (Changes.md 2026-11-18)
- [Good: demo tutor, draft test, 1280px + 375px] builder header (topic h1, "Subject · Draft" subtitle), Test details and Questions sections with the publish how-to note.
+Session test builder (2026-11-18)
  [ ] Session with no test yet: "Create the test" form at full size; Create test opens the builder.
  [ ] Builder with questions: numbered list, move up/down/remove, Save question set, Publish test; then the published states (Close pre-test, Publish post-test, View results, Close all testing) and their status sentences.
- [Good: demo tutor, 1280px] "Add from the question bank": readable subject, prompts without "[Topic]", topic once per row, "2 selected · Add 2 questions"; Cancel closes without adding.
  [ ] Add questions from the bank and from "My questions" (DB write on Save question set): rows show without the "[Topic]" prefix; already-added questions are ticked and disabled when the picker reopens.
- [Good: demo tutor, 1280px] "Write a question" modal: readable subject, full-size fields, "Correct answer" under the chosen choice; Cancel closes without saving.
  [ ] Write and add a question (DB write); a server-side error on a choice focuses that choice.
  [ ] /admin question bank: Add question / Edit question / Create corrected version modals in the new style, context line "Subject · Topic".
 
-Portal pop-ups (Changes.md 2026-11-18)
- [Good: demo tutor on /tutor/requests] Notifications panel: serif heading, 14px messages with subject names, codes not split; Assistant panel: serif heading, 14px bubbles, full-size suggestions and input.
+Portal pop-ups (2026-11-18)
  [ ] Notifications panel with unread items: unread rows bold with the dot, "N new" in the heading, Mark all read clears them; at 375px the panel fits the screen.
  [ ] /learner/notifications and /tutor/notifications: messages show subject names instead of codes.
  [ ] Assistant: ask something that returns links and class cards; link buttons and cards are readable and card titles show subject names.
 
-Tutor assessments (Changes.md 2026-11-18)
- [Good: demo tutor, 1280px + 375px] /tutor/assessments: Topics card with ruled rows and status text, "Any other topic" form, History tab with Attempts and Topic status cards.
+Tutor assessments (2026-11-18)
  [ ] /tutor/assessments: a topic without enough questions shows "N of M questions ready" and Request questions → "Questions requested"; a failed attempt shows "last score N%, not passed" and Retake; a passed attempt awaiting confirmation shows that text.
 
-Long dropdown values (Changes.md 2026-11-18)
- [Good: Chrome, /tutor/assessments Topic select] long value stops before the arrow; the open list shows full names.
+Long dropdown values (2026-11-18)
  [ ] Firefox / Safari: selects look as before (rule only applies where appearance: base-select is supported).
 
-Class page session rows (Changes.md 2026-11-18)
- [Good: demo tutor, C-0240, 1280px + 375px] sessions show "· Completed" in the time line and one row of text actions.
+Class page session rows (2026-11-18)
  [ ] Mark as done / Reschedule / Cancel / Delete each open the right dialog and work (DB writes); a cancelled session shows "· Cancelled" in red; the learner class page shows the same status wording.
 
-Session tests card (Changes.md 2026-11-18)
- [Good: demo tutor, C-0240, 1280px] "Post-test open" as green text under the title; View test + Results; "No test yet" rows match.
+Session tests card (2026-11-18)
  [ ] Same card at 375px, a draft test ("Finish building"), a cancelled session, and the learner class page ("Post-test open · pre N% · post …" with Take/Review buttons).
 
-Class page header (Changes.md 2026-11-18)
- [Good: demo tutor, C-0240, 1280px + 375px] kicker with class code, muted topic list, one facts line, Manage class beside the title.
+Class page header (2026-11-18)
  [ ] Learner class page (/learner/classes/[id]): facts line shows seats left and the tutor; Enroll/Withdraw buttons still after the facts. Admin class page: same line, admin tools unchanged.
  [ ] Manage class menu opens inward from the right edge; every item still works.
 
-Manage class menu (Changes.md 2026-11-18)
- [Good: demo tutor, C-0240, 1280px] menu items with notes; only Cancel/Delete in red.
+Manage class menu (2026-11-18)
  [ ] Each item still works (Edit opens the edit page; Publish/Unpublish toggles; Finish/Cancel/Delete open their confirm dialogs) — DB writes; keyboard Tab reaches every item; at 375px the menu fits on screen; a suspended class shows the single "can't be changed" line.
 
-Edit class page (Changes.md 2026-11-18)
- [Good: demo tutor, C-0240, 1280px + 375px] header with Save changes, Details card with full-size fields and topic toggles, Sessions in calendar rows.
+Edit class page (2026-11-18)
  [ ] Save changes with a new topic, place, class size and description (DB write); errors: no topic → focus on Topics; no place or link → focus on Location; class size below enrolled count blocked.
  [ ] Unpublished class: subtitle says so, no grey page tint. Suspended class: read-only with the moderation panel and appeal link.
- [Good: edit class page] form labels 0.9rem body colour, helper text 0.85rem muted.
  [ ] Eyeball the other size="md" forms (profile edit, password, recovery email, test builder, write-a-question modal, assessments "Any other topic", students filters): labels darker than hints, nothing misaligned.
 
-Tutor assessment quiz (Changes.md 2026-11-18)
- [Good: demo tutor, in-progress attempt, 1280px + 375px] topic h1, prompts without "[Topic]", full-size answers, answered count + Submit.
+Tutor assessment quiz (2026-11-18)
  [ ] Answer and submit an attempt (DB write): result block with score, Passed/Not passed, correct/your-answer marks and explanations; partial submit shows the confirm dialog; a practice-only attempt says "Practice result".
 
-Learner pre/post-tests (Changes.md 2026-11-18)
- [Good: tutor graded attempt] tutor quiz renders through the shared QuizQuestionList / QuizResult.
+Learner pre/post-tests (2026-11-18)
  [ ] As a learner (opening a test starts an attempt — DB write): pre-test page with title h1, instructions, answered count and Submit test; after the post-test, "Up/Down N points", pre-test score line, Correct answer / Your answer marks; a pre-test with answers held back shows the "after you submit the post-test" line.
- [Good: demo tutor, 1280px + 375px] /tutor/profile/edit: stacked labels, Grade | Section and New | Confirm password side by side, one column on phones.
  [ ] /admin/settings "My Account" password form with the stacked layout.
 
-Tutor portal audit — remaining pieces (Changes.md 2026-11-18)
- [Good: demo tutor] test results page + answers dialog, new class page (1280px + 375px), "Grade 8 · …" on the class page, confirm dialog look, sidebar "Your ID".
+Tutor portal audit — remaining pieces (2026-11-18)
  [ ] Create a class through /tutor/classes/new (DB write): field errors still focus Subject / Topics / Sessions / Location / Class size.
  [ ] Add session and Reschedule modals: no inner box, serif title; save works.
  [ ] Suspended class: appeal card (send an appeal, pending state, rejected state).
  [ ] Admin session-test drill-down (/admin session tests → open one): results page reads well inside the admin page.
  [ ] Learner and admin pages: grades read "Grade N" everywhere gradeLabel/gradeSection is used; dialogs app-wide use the new serif title.
 
-
-Admin portal unslop pass (Changes.md 2026-11-18)
- [Good: demo super admin, 1280px + 375px] /admin dashboard, users, classes (moderation menu + Suspend dialog opened and cancelled), question bank, analytics, subjects, settings, admins: Plex fonts only, no sideways scroll, no console/server errors.
+Admin portal unslop pass (2026-11-18)
  [ ] Manage account modal on /admin/users: save Active/Suspended/Banned (DB write); success message reads "is now suspended".
  [ ] /admin/registrations: approve and decline (with reason) a pending registration; phone rows.
  [ ] /admin/classes: Suspend, Ban and Reinstate through the "⋮" menu on desktop and the buttons on phones.
@@ -1268,12 +1152,179 @@ Admin portal unslop pass (Changes.md 2026-11-18)
  [ ] /admin/users/[id]: avatar moderation actions (warn, remove, lock/unlock) and the moderation history list.
  [ ] /admin/classes/[id]: recommend-class form (search a learner, add note, recommend).
  [ ] Learner/tutor lists that use Pagination still read well (no mono, 14px page count).
- [Good: admin 1280px + 375px drawer, tutor + learner 1280px] Sidebar/header: plain nav icons, 15px items, avatar colour by role (admin blue, tutor ube, learner coral), "Log out" muted.
  [ ] Sidebar unread count shows as red text when there are unread notifications (none were unread for the demo accounts).
  [ ] Ctrl+K / Cmd+K still focuses the search box (hint removed from the UI).
  [ ] Tutor and learner phone drawers.
- [Good: demo learner, 1280px + 375px] /learner/tutors/[id] (no-image tutor, names off), Find tutors, Browse classes.
  [ ] Tutor profile with showTutorRealNames on, with a profile picture, and with sessions this week (timetable columns).
  [ ] Moderated / unpublished ClassCard on a tutor profile.
  [ ] Request topic and Report pop-ups: send each once (DB write); close button and Escape behaviour.
+
+Allowed-character rules for identity/location fields (2026-11-19)
+ [ ] Register as tutor and learner end to end with real values (ñ / accented names, hyphenated LRN, section like "7-A"); confirm the account saves.
+ [ ] Profile edit (learner + tutor): section "<x>" is refused with "Use letters, numbers, spaces or hyphens only."; "STEM 1" saves.
+ [ ] Create class + Edit class: building "Bldg. 2" / room "Rm 101" save; "@@@" shows the location message.
+ [ ] Accept a topic request with a building/room (same rule through createClassSchema).
+ [ ] /admin/admins (super admin): name "123" is refused; contact "0917 123 4567" saves as 09171234567; "abc" is refused under Contact info.
+ [ ] Existing account whose stored section predates the rule (e.g. "7@A"): profile page loads; saving shows the section message until the section is corrected (the form always sends section).
+ [ ] /api/health auth (Part 93): with HEALTH_CHECK_SECRET set on Render, `curl -i <site>/api/health` → 401; with `-H "Authorization: Bearer <secret>"` → 200 healthy. Update the cron job's request header before deploying, or it starts failing.
+ [ ] Certificate-jobs scheduler still gets 200 after the shared bearerAuth refactor (Part 93).
  [ ] /admin/reports "Classes by subject" with the real data: horizontal top-10 bars, readable subject names, "Top 10 of N" line, full list in the data table; other cards unchanged.
+ [ ] Global search, signed in as admin and as learner: type 2+ letters → grouped results with subject names and readable status; arrows + Enter open a result; Escape and Tab-out close the panel.
+ [ ] Global search no-match: "Search everything instead" (admin, narrowed scope) and "Search classes/tutors instead" (learner) rerun the search; check in Safari that the link works.
+ [ ] Global search with the network off (or after 40 searches in a minute): shows "Search isn't working right now", not "No matches".
+ [ ] /admin/search and /learner/search signed in: "See all results" from the top-bar dropdown opens the page with the same query and scope; result links open the right class / tutor / account.
+ [ ] Search results page: change scope or query in the form and submit; a query with more than 30 matches shows the "First 30 matches" line; 1-character query shows the "at least 2 characters" line.
+ [ ] /learner/search with showTutorRealNames off: tutor rows show only the TUT code.
+ [ ] /tutor/search does not exist (404) and /admin/search is refused for a learner.
+ [ ] Request queue (Part 94): normal sign-in, register, change password, report download (PDF + CSV), global search, class browser, tutor browser and chatbot all still work on the deployed site.
+ [ ] Request queue (Part 94): set QUEUE_PASSWORD_CONCURRENCY=1 and QUEUE_PASSWORD_MAX_QUEUED=1, fire ~10 sign-ins at once -> the extra ones show "The server is busy right now. Please try again in a moment." on the login form (not a blank error), and sign-in works again right after.
+ [ ] Request queue (Part 94): with QUEUE_REPORT_CONCURRENCY=1 and QUEUE_REPORT_MAX_QUEUED=1, click a report download several times fast -> extra clicks get a readable "server is busy" message, not a broken file.
+ [ ] /api/health (Part 94): authorised call shows a `queues` block with password / report / read counters.
+ [ ] Names (Part 95): /register with first "alejandro d", last "BEATO" -> the account shows as "Alejandro D Beato" in /admin/users.
+ [ ] Names (Part 95): /register with last name "McDonald" or "dela Cruz" is stored exactly as typed.
+ [ ] Names (Part 95): /register with pasted Zalgo text in a name field -> the browser blocks submit with "Use letters, spaces, periods, apostrophes or hyphens only."; "Niño", "Peñaflor", "O'Brien", "Ma. Teresa" are accepted.
+ [ ] Names (Part 95): /admin create-admin modal with "maria" / "SANTOS" creates "Maria Santos".
+ [ ] Names (Part 95): on a phone, the name fields in /register start each word with a capital letter.
+ [ ] Name cleanup (Part 96): `pnpm names:cleanup` against the local DB lists the expected before -> after names and writes nothing (re-running shows the same list).
+ [ ] Name cleanup (Part 96): `pnpm names:cleanup --apply` updates them; a second dry run reports 0 to update; /admin/users shows the cleaned names (STU-0337 reads "Angelica Santos").
+ [ ] Names (Part 96): /register with first name "alejandro D" is stored as "Alejandro D".
+ [ ] LRN (Part 97): /register/learner and /register/tutor show "LRN (Learner Reference Number)"; the field stops at 12 characters; 11 digits, letters or hyphens are blocked with "Enter exactly 12 digits."; a 12-digit LRN registers.
+ [ ] LRN (Part 97): /admin registration approvals shows "LRN:" and still displays older accounts' existing IDs unchanged.
+
+UI/UX batch (Part 98)
+ [ ] Toasts: as a tutor create a class, edit it, publish/unpublish, add a session, reschedule, cancel and delete a session, delete the class -> each shows a toast at the bottom right; "Class created." is still visible after the redirect to the class page.
+ [ ] Toasts: as a learner enroll in a class, leave it, and send a class request from a tutor profile -> a toast confirms each.
+ [ ] Required fields: /login, /forgot-password, /reset-password, /verify-email, /register, schedule-class form, add-session modal, report dialog -> every required field has a red asterisk and optional ones do not.
+ [ ] Navigation: learner and tutor sidebars read "Overview" (no "Dashboard", no "Profile"); clicking the top-bar avatar opens the profile; the admin avatar opens Settings.
+ [ ] Dark mode: toggle the moon/sun button in each portal -> every page is readable (tables, modals, badges, charts, toasts); reload keeps the choice with no light flash; the landing, login and register pages stay light.
+ [ ] Overview: /tutor and /learner at desktop width show the week beside Getting started / Quick actions with no large empty area; at phone width they stack with no sideways scroll.
+ [ ] Schedule class: the date picker does not offer days before today; start 15:00 fills end 16:00 and shows "Length: 1 hr"; end 16:30 shows "1 hr 30 min"; end 14:00 shows "End time must be after the start time." and the form will not submit.
+ [ ] Schedule class: pick a date and time that overlaps one of your own sessions -> the row names that class and its time before you submit; two rows of the same form that overlap flag each other.
+ [ ] Add session / Reschedule modals: same start/end behaviour; rescheduling a session does not report it as clashing with itself.
+ [ ] Enrollment conflict: enroll in a class whose session overlaps one you are in -> the error names the other class, its code and the date/time.
+ [ ] Email allowlist: /admin/settings -> "Allowed email domains" = school.edu.ph -> registering with @gmail.com is rejected with the approved domain named; a @school.edu.ph address registers; clearing the list accepts any domain again; "test.123" is refused as a domain.
+ [ ] Register: typing asa@qwqe or user@test.123 as the email is blocked in the browser with "Enter a full email address…".
+ [ ] Audit log: a standard admin has no "Audit log" in the sidebar, /admin/audit-log sends them to Access Denied, the report dropdown has no "Audit log", and a user page has no "Recent moderation history"; the super admin sees all four.
+ [ ] Admin dashboard: cards on top, no "Recent activity", analytics below; /admin/reports redirects to it; Period / User role / Grade level / Subject change the charts and cards; "Custom range" waits for both dates; a range over 92 days charts per month; "Clear filters" restores all-time.
+ [ ] Post-test: two learners (or one learner, pre vs post) see the questions and the options in different orders; refreshing mid-test keeps the same order; the submitted review is in the tutor's order.
+ [ ] Quiz copy protection: during a pre/post-test and a tutor certification quiz, text cannot be selected, Ctrl+C copies nothing and right-click shows no menu; after submitting, the review text can be selected.
+ [ ] Tutor profile (learner view): shows grade level, section, certified subjects, classes offered, sessions completed and tutor since; no name, email or contact unless "show tutor real names" is on. Find Tutors cards show grade and section.
+
+Time limits (Part 99)
+ [ ] Session test builder: a draft test accepts a time limit of 1 to 180 minutes; 0, 181 and 2.5 are refused; clearing the field removes the limit; the field is read-only once the test is published.
+ [ ] Timed pre-test: the learner sees "Time left" counting down; refreshing the page does not reset it; it turns orange in the last minute; at 0:00 the test submits itself with the answers chosen so far and shows the result.
+ [ ] Timed post-test: same behaviour; an untimed test (no limit) shows no countdown.
+ [ ] Opening a timed attempt after its deadline (start, close the tab, come back later) submits it immediately.
+ [ ] Changing a test's limit after a learner has started does not change that learner's countdown.
+ [ ] /admin/settings -> Assessment -> "Time limit (minutes)" = 2 -> a tutor's next certification quiz shows a 2-minute countdown and auto-submits; 0 removes the limit.
+ [ ] Dark mode: the countdown bar is readable in both themes.
+
+Tutor reports a learner (Part 100)
+ [ ] As a tutor open Students -> a learner -> "Report this learner": the dialog lists learner-conduct reasons; submitting with none selected is blocked; "Other" needs a description of at least 10 characters.
+ [ ] After submitting, the button is replaced by "Report sent to the admins."; reporting the same learner again while it is pending is refused with a clear message.
+ [ ] Tutor sidebar -> My reports lists the report as Pending with the learner's STU ID only (no name).
+ [ ] As an admin, Abuse reports shows it as a Learner report from the TUT ID; the "Learner reports" filter shows only these; the learner's ID links to their user page.
+ [ ] Resolve it with a note -> the tutor gets a notification that opens My reports, where the report is Resolved with the note. Dismiss works the same way.
+ [ ] The reported learner sees nothing about the report anywhere in their portal.
+ [ ] Learner reports of tutors and classes still work as before (Report buttons on a tutor profile and a class page, "My reports" tab under Notifications).
+
+Contact an administrator (Part 101)
+ [ ] Signed out, open /contact from the login page: all four fields show an asterisk; submitting empty marks each field; an email like asa@qwqe is refused; a message under 20 characters is refused.
+ [ ] A valid message shows "Your message was sent…" with the reply address.
+ [ ] Sign in with a suspended account -> the error offers "Contact an administrator", which opens /contact with "My account was suspended or banned" preselected. Same for a banned account.
+ [ ] While signed in, have an admin suspend the account -> within a few minutes the next page load returns to /login with "You were signed out because your account is no longer active" and the contact link.
+ [ ] /unauthorized, /account-declined and /pending-approval each link to /contact; the public footer shows "Contact an administrator".
+ [ ] As an admin: the sidebar "Contact messages" shows the number of open messages; the inbox lists the oldest first with name, email (opens the mail app), category, time and the message.
+ [ ] "Mark as handled" shows a toast and moves the message to the Handled tab with who handled it and when; "Reopen" brings it back.
+ [ ] Sending six messages within an hour from one connection: the sixth is refused with "Too many requests".
+ [ ] Dark mode: the inbox is readable; the /contact page stays in the light public theme.
+
+Migrations on Render deploy (Part 102)
+ [ ] First Render deploy of this branch: the build log shows "[migrate-on-deploy] Applying pending migrations…" followed by the three new migrations (add_assessment_time_limits, add_learner_reports, add_contact_messages), then the Next.js build; the site then loads /contact and an admin can open Contact messages.
+ [ ] A second deploy with no new migrations logs "No pending migrations to apply." and builds normally.
+ [ ] Local `pnpm build` logs "Skipping migrations (not a Render build)." and does not touch the database.
+
+Catalog seed on a remote database (Part 103)
+ [ ] Against the production database: `pnpm exec tsx prisma/seedEssentials.ts` finishes without a P2028 timeout and reports 47 subjects / 292 topics; `pnpm seed` run again reports reusedTopics 292 and changes nothing.
+ [ ] `pnpm seed:questions` finishes against the production database (5,840 questions). If it times out, re-run with SEED_TRANSACTION_TIMEOUT_MS=1800000.
+ [ ] After seeding, /register shows the subject list and an admin sees Subjects & topics populated.
+ [ ] Landing page on a wide desktop: content reaches near both edges, header/footer line up with it; login, register and privacy pages still look right under the wider header.
+ [ ] /learner/profile and /tutor/profile on a wide desktop: name band full width, details left, recovery email + delete account right; stacks to one column on a narrow window and on a phone.
+ [ ] Ask for a class: Grade level is editable and prefilled with your grade; picking another grade reloads Subject/Topics for that grade; post a request for a different grade and confirm it saves with that grade and a tutor certified in the topic sees it; edit an open request to another grade.
+
+Per-chart analytics filters (Part 104)
+ [ ] /admin: the "Filter the charts" panel is gone; the Enrollments card shows Period, Grade level and Subject only, with the four stat cards and the trend inside it.
+ [ ] Each bar chart shows only its own filters: Users by role (Period, Grade), Users by grade level (Period, Role), Users by status (Period, Role, Grade), Classes by subject (Period, Grade), Classes by status and Certifications by status (Period, Grade, Subject).
+ [ ] Changing a filter on one chart updates only that chart; the others keep their own filters and numbers. "Clear" appears only on a filtered chart and resets just that chart.
+ [ ] Custom range: picking only one date shows "Choose both a start and an end date…" and keeps the previous numbers; picking both updates the chart. A range over 92 days charts the enrollment trend by month.
+ [ ] Subject picker lists every subject that has classes; filter rows wrap cleanly on a phone; dark mode readable.
+
+Sidebar rename (Part 105)
+ [ ] Admin sidebar → Assessment shows "Tutor certifications" (opens /admin/assessment/certifications, highlighted when active); Main menu still shows "Certificates". Admin chatbot "approve certifications" links to "Tutor certifications".
+
+Class recommendation notification (Part 106)
+ [ ] As an admin, recommend a class (with a note) to a learner. The learner's notification reads "…recommended the <Subject> class (C-XXXX) for you — Grade N, tutor TUT-XXXX, topics: …. Next session: <date, time PHT>." and does NOT contain the admin's note.
+ [ ] Recommend a class with no upcoming sessions → message ends "No upcoming session is scheduled yet."
+ [ ] /learner/notifications: the recommendation row shows "View class →"; clicking it opens /learner/classes/<id> and marks it read. Other linked notifications show "Open →"; ones with no link show no cue.
+ [ ] Bell dropdown still shows the full message and opens the class.
+
+Tutor student page layout (Part 107)
+ [ ] /tutor/students/<id> on a wide desktop: ID band full width; "Classes with you" left, "At a glance" and "Session test results" right. On a laptop/phone width it stacks to one column.
+ [ ] Session test results lists only sessions from your classes where the learner submitted a test, newest first, with pre/post % ("—" for a missing one); the topic opens that session's test page. Learner with no tests → "No session tests taken in your classes yet." and Avg. change "—".
+ [ ] Active classes excludes classes the learner withdrew from.
+
+Admin search picker (Part 108)
+ [ ] Admin top-bar search: picker lists only Tutor, Student, Class (Tutor selected first); placeholder changes with the choice.
+ [ ] Tutor: a tutor's name, email or TUT code finds them (group "Tutors"); a learner's name does not. Student: same for learners (group "Students"). Clicking opens /admin/users/<id>.
+ [ ] Class: "math", a topic name and a class code each find classes; no accounts appear. Clicking opens Classes filtered to that code.
+ [ ] /admin/search results page shows the same three choices; an empty Tutor search offers "Search students instead". Old link /admin/search?q=x&scope=all opens as Tutor.
+
+Wide-screen pass + admin chatbot (Part 109) — check each on a wide desktop AND a phone/narrow window
+ [ ] Admin portal: no floating chat button on any page; Help & FAQs doesn't mention a chat helper. Learner and tutor portals still show it (when the setting is on).
+ [ ] Tutor /tutor/reports fills the width.
+ [ ] Help & FAQs (each portal): guides and questions side by side; search still filters both.
+ [ ] Edit profile (learner, tutor): photo + details left, password right; stacks on narrow.
+ [ ] Class page (learner, tutor): sessions left; About / roster / extras right. Admin class page unchanged.
+ [ ] Tutor new class and edit class: form uses the width; edit class shows details and sessions side by side; Save still works.
+ [ ] Class request detail (learner and tutor): details left, history right.
+ [ ] Session test editor: details left, questions right; create-test step fine. Session test results: two charts side by side.
+ [ ] Learner pre/post test and tutor topic assessment: on desktop the timer and Submit stay visible on the right while scrolling the questions; on a phone the timer sticks at the top and Submit is under the questions; submitting with unanswered questions still asks to confirm; after submit, "Back to class"/"Back to assessments" shows.
+
+Search dropdown in dark mode (Part 110)
+ [ ] Dark mode: open the top-bar search's scope list (admin and learner) — every choice is readable on a dark list; light mode still looks normal. Spot-check another dropdown (e.g. a filter select) in dark mode.
+
+Tutor grade copy (Part 111)
+ [ ] /register (chooser), /register/tutor (sign-up heading) and the landing page all say "Grades 7–12 can apply"; a Grade 7 tutor can register.
+
+Tutor profile info card (Part 112)
+ [ ] /learner/tutors/<id>: avatar band on top; a separate card below with the six facts on the left and Request a topic / Report buttons at its top right. Check on a narrow phone width that the buttons wrap below the facts.
+
+Learner overview numbers card (Part 113)
+ [ ] /learner: the enrolled-classes / sessions / open-requests line sits inside a card with the same padding as the cards below; the three links still work.
+
+Defense demo seed (Part 114)
+ [ ] Run `pnpm exec tsx prisma/seedDefenseDemo.ts --confirm` on a dev database. Log in as defense.learner@katuwang.test: the completed class shows pre 40% and post 80%; the scheduled class shows no test.
+ [ ] Log in as defense.tutor@katuwang.test: both classes listed, both topics show as verified.
+
+Chatbot answers (Part 115)
+ [ ] As a learner, ask: "how do i unenroll", "what is a pre-test", "where are my certificates", "how do i report a tutor", "what time is my next class". Each gets the matching answer and link, not an unrelated FAQ.
+ [ ] As a Grade 12 learner, "i need help in chemistry" shows Chemistry 3 classes (or offers a request if none are open).
+ [ ] As a tutor, ask "paano gumawa ng class" and "can i teach grade 12 if im grade 11".
+
+Auto Match fixes (Part 116)
+ [ ] Suspend a tutor in Admin: their classes disappear from Browse Classes, Auto Match and chatbot suggestions; a learner already enrolled still sees the class in My Classes; opening the class by link and pressing Enroll is refused. Reinstate: the classes come back.
+ [ ] Auto Match hides a class whose session overlaps one you're enrolled in.
+ [ ] An Auto Match search with no results: "Request a class" opens the request form with the subject and topics already filled in.
+
+Demo admin seed (Part 117)
+ [ ] `pnpm seed:demo-admins --confirm` on a dev database creates 10 admins; log in as demoadmin3@katuwang.test / Katuwang_007 and land in the admin portal.
+ [ ] Running it again reports "reset" for all 10 and creates no duplicates; `--remove --confirm` deletes them.
+
+Device rate limits + client-first validation (Part 118)
+ [ ] Open /login in a fresh browser: DevTools > Application > Cookies shows `kt-device` (HttpOnly). Logged out, /learner still redirects to sign-in.
+ [ ] Set RATE_LIMIT_REGISTER_DEVICE_MAX=2, restart, and register from two browser profiles on the same machine and network: each profile gets its own 2 before a 429.
+ [ ] With RATE_LIMIT_REGISTER_IP_MAX=3: after 3 registrations across profiles on one network, the next is refused even with cookies cleared.
+ [ ] Sign in and out of the same account 15 times: no "Too many sign-in attempts". Then enter a wrong password 11 times: the 11th is refused.
+ [ ] Register with "password123", a 51-character first name or a bad LRN: the error shows inline and the Network tab shows no /api/register request.
+ [ ] Same for reset password (common password), verify email (5-digit code), contact (19-character message) and profile recovery email (bad address): no request is sent.
+ [ ] A valid registration, reset, verification and contact message still go through.

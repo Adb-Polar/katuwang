@@ -1,21 +1,19 @@
 import { NextRequest } from "next/server";
+import { busyResponse } from "@/lib/requestQueue";
 import { RESET_COOKIE, RESET_COOKIE_PATH, privateJson } from "@/lib/recovery";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { resetPasswordSchema } from "@/lib/validations/passwordReset";
 import { hashResetToken } from "@/lib/passwordReset";
-import { rateLimit, rateLimitEnabled, clientIp, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { deviceBuckets, limitOr429 } from "@/lib/rateLimit";
 
 const INVALID = { error: "This password reset authorization is invalid or has expired. Request a new code." };
 
 // ─── POST: Complete a password reset ──────────────────────────────────────────
 export async function POST(req: NextRequest) {
   try {
-    if (rateLimitEnabled()) {
-      const limited = rateLimit(`reset:ip:${clientIp(req.headers)}`, 10, 15 * MINUTE_MS);
-      if (!limited.ok) return tooManyRequests(limited.retryAfter);
-    }
+    const limited = limitOr429(deviceBuckets(req.headers, "reset", { device: "RESET_PASSWORD_DEVICE", ip: "RESET_PASSWORD_IP" }));
+    if (limited) return limited;
 
     const body = await req.json().catch(() => null);
     // Explicit tokens keep previously issued reset links working. New OTP
@@ -39,7 +37,7 @@ export async function POST(req: NextRequest) {
       return privateJson(INVALID, 400);
     }
 
-    const hashedPassword = await bcrypt.hash(password, 12);
+    const hashedPassword = await hashPassword(password);
 
     const changed = await prisma.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM users WHERE id = ${record.userId} FOR UPDATE`;
@@ -65,7 +63,9 @@ export async function POST(req: NextRequest) {
     const response = privateJson({ message: "Your password has been reset. You can now sign in." });
     response.cookies.set(RESET_COOKIE, "", { path: RESET_COOKIE_PATH, maxAge: 0 });
     return response;
-  } catch {
+  } catch (error) {
+    const busy = busyResponse(error);
+    if (busy) return busy;
     console.error("Error handling reset-password");
     return privateJson({ error: "An unexpected error occurred. Please try again." }, 500);
   }

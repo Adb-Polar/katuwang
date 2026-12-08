@@ -96,20 +96,21 @@ export default function ClassDetailsView({
   const kicker = `${subjectDisplayLabel(subject)}${grade ? ` · Grade ${grade}` : ""}`;
   const verified = topics.filter((t) => verifiedTopics?.includes(t));
   const where = [building && `Bldg. ${building}`, room && `Room ${room}`].filter(Boolean).join(" · ");
+  // Rows saved before the http(s)-only rule may hold another scheme; never link those.
+  const webMeetingLink = meetingLink && /^https?:\/\//i.test(meetingLink.trim()) ? meetingLink : null;
   const seatsLeft = Math.max(0, maxStudents - enrolledCount);
   const sessionIsPast = nextSessionAt ? new Date(nextSessionAt) <= new Date() : false;
   const showSeats = audience === "learner" && status === "SCHEDULED";
   // The tutor's Manage menu sits beside the title; learners and admins keep their buttons after the facts.
   const headerActions = audience === "tutor" ? actions : undefined;
 
-  const main = (
-    <div className="min-w-0 space-y-6">
-      {sessions && (
-        <section className="card kt-card">
-          <div className="kt-card-body gap-1">{sessions}</div>
-        </section>
-      )}
-
+  const sessionsCard = sessions && (
+    <section className="card kt-card">
+      <div className="kt-card-body gap-1">{sessions}</div>
+    </section>
+  );
+  const details = (
+    <>
       {description && (
         <section className="card kt-card">
           <div className="kt-card-body gap-2">
@@ -126,6 +127,12 @@ export default function ClassDetailsView({
       )}
 
       {belowRoster}
+    </>
+  );
+  const main = (
+    <div className="min-w-0 space-y-6">
+      {sessionsCard}
+      {details}
     </div>
   );
 
@@ -159,11 +166,11 @@ export default function ClassDetailsView({
           </span>
           <span aria-hidden="true" className="text-(--kt-muted)">·</span>
           <span className="font-medium break-words">
-            {where || (meetingLink ? (
-              <a href={meetingLink} target="_blank" rel="noopener noreferrer" className="link link-primary">Online meeting link</a>
+            {where || (webMeetingLink ? (
+              <a href={webMeetingLink} target="_blank" rel="noopener noreferrer" className="link link-primary">Online meeting link</a>
             ) : <span className="text-(--kt-muted) font-normal">Place not set</span>)}
-            {where && meetingLink && (
-              <> · <a href={meetingLink} target="_blank" rel="noopener noreferrer" className="link link-primary">meeting link</a></>
+            {where && webMeetingLink && (
+              <> · <a href={webMeetingLink} target="_blank" rel="noopener noreferrer" className="link link-primary">meeting link</a></>
             )}
           </span>
           <span aria-hidden="true" className="text-(--kt-muted)">·</span>
@@ -217,7 +224,11 @@ export default function ClassDetailsView({
           <div className="min-w-0 space-y-6">{sidebarExtra}</div>
         </div>
       ) : (
-        <div className="max-w-3xl">{main}</div>
+        // Wide screens: sessions on the left, description / roster / extras beside them.
+        <div className="grid gap-6 items-start xl:grid-cols-2">
+          <div className="min-w-0 space-y-6">{sessionsCard}</div>
+          <div className="min-w-0 space-y-6">{details}</div>
+        </div>
       )}
     </div>
   );

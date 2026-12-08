@@ -55,6 +55,8 @@ model User {
   passwordResetTokens      PasswordResetToken[]
   resolvedQuestionRequests QuestionRequest[]     @relation("ResolvedQuestionRequests")
   reportsFiled             Report[]              @relation("ReportsFiled")
+  reportsAgainstLearner    Report[]              @relation("ReportsAgainstLearner")
+  handledContactMessages   ContactMessage[]      @relation("HandledContactMessages")
   reviewedReports          Report[]              @relation("ReviewedReports")
   sessionTestAttempts      SessionTestAttempt[]  @relation("LearnerSessionTestAttempts")
   topicRequests            TopicRequest[]        @relation("LearnerTopicRequests")
@@ -440,6 +442,7 @@ model AssessmentAttempt {
   passPercent    Int
   startedAt      DateTime                @default(now())
   submittedAt    DateTime?
+  timeLimitMinutes Int? // snapshot of the platform quiz limit when this attempt started
   certifications TopicCertification[] @relation("CertificationQualification")
   items          AssessmentAttemptItem[]
   tutorProfile   TutorProfile            @relation(fields: [tutorProfileId], references: [id], onDelete: Cascade)
@@ -543,6 +546,7 @@ model Report {
   targetType             ReportTargetType
   reportedTutorProfileId String?
   classId                String?
+  reportedLearnerId      String? // set when a tutor reports a learner (targetType LEARNER)
   details                String?           @db.Text
   status                 ReportStatus      @default(PENDING)
   resolutionNote         String?           @db.Text
@@ -552,6 +556,7 @@ model Report {
   violations             ReportViolation[]
   class                  TutorClass?       @relation(fields: [classId], references: [id], onDelete: Cascade)
   reportedTutorProfile   TutorProfile?     @relation("ReportsReceived", fields: [reportedTutorProfileId], references: [id], onDelete: Cascade)
+  reportedLearner        User?             @relation("ReportsAgainstLearner", fields: [reportedLearnerId], references: [id], onDelete: Cascade)
   reporter               User              @relation("ReportsFiled", fields: [reporterId], references: [id], onDelete: Cascade)
   reviewedBy             User?             @relation("ReviewedReports", fields: [reviewedById], references: [id])
 
@@ -560,6 +565,7 @@ model Report {
   @@index([classId], map: "reports_classId_fkey")
   @@index([reportedTutorProfileId], map: "reports_reportedTutorProfileId_fkey")
   @@index([reviewedById], map: "reports_reviewedById_fkey")
+  @@index([reportedLearnerId])
   @@map("reports")
 }
 
@@ -578,6 +584,7 @@ model SessionTest {
   sessionId       String                @unique
   title           String
   instructions    String?               @db.Text
+  timeLimitMinutes Int? // null = untimed; applies to both the pre-test and the post-test
   status          SessionTestStatus     @default(DRAFT)
   publishedAt     DateTime?
   pretestClosedAt DateTime?
@@ -618,6 +625,7 @@ model SessionTestAttempt {
   scorePercent   Int                      @default(0)
   startedAt      DateTime                 @default(now())
   submittedAt    DateTime?
+  timeLimitMinutes Int? // snapshot of the test's limit when this attempt started
   items          SessionTestAttemptItem[]
   learner        User                     @relation("LearnerSessionTestAttempts", fields: [learnerId], references: [id], onDelete: Cascade)
   sessionTest    SessionTest              @relation(fields: [sessionTestId], references: [id], onDelete: Cascade)
@@ -704,6 +712,7 @@ enum ClassAppealStatus {
 enum ReportTargetType {
   TUTOR
   CLASS
+  LEARNER
 }
 
 enum ReportStatus {
@@ -726,6 +735,10 @@ enum ReportViolationType {
   SCHEDULE_ABUSE
   INAPPROPRIATE_CONTENT
   OTHER
+  // Learner-conduct reasons (tutor reports). Appended last: no table rebuild in MySQL.
+  DISRUPTIVE_BEHAVIOR
+  REPEATED_ABSENCE
+  ACADEMIC_DISHONESTY
 }
 
 enum SessionStatus {
@@ -839,4 +852,35 @@ enum CertificateEmailStatus {
 enum QualificationApprovalMethod {
   QUALIFIED_REVIEW
   ADMIN_APPROVAL
+}
+
+enum ContactCategory {
+  ACCOUNT_ACCESS
+  SUSPENSION_OR_BAN
+  REGISTRATION
+  OTHER
+}
+
+enum ContactMessageStatus {
+  OPEN
+  HANDLED
+}
+
+/// A message to the administrators from the public contact form. The sender may be
+/// logged out, suspended or banned, so it is not tied to a user account.
+model ContactMessage {
+  id          String               @id @default(cuid())
+  name        String
+  email       String
+  category    ContactCategory
+  message     String               @db.Text
+  status      ContactMessageStatus @default(OPEN)
+  handledById String?
+  handledAt   DateTime?
+  createdAt   DateTime             @default(now())
+  handledBy   User?                @relation("HandledContactMessages", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([handledById])
+  @@map("contact_messages")
 }

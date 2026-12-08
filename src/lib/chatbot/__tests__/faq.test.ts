@@ -52,9 +52,6 @@ describe("FAQ_ENTRIES — retrieval round-trip", () => {
     expect(classify("can a class have multiple topics and multiple sessions", learner).faq?.id).not.toBe(
       "faq_multi_topic_class"
     );
-    expect(classify("is there a capacity limit on how many seats a class has", tutor).faq?.id).not.toBe(
-      "faq_class_capacity"
-    );
     expect(classify("is there a capacity limit on how many seats a class has", admin).faq?.id).not.toBe(
       "faq_class_capacity"
     );

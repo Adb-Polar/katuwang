@@ -1,7 +1,14 @@
-import { withAuth } from "next-auth/middleware";
-import { NextResponse } from "next/server";
+import { withAuth, type NextRequestWithAuth } from "next-auth/middleware";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { ensureDeviceCookie } from "@/lib/deviceId";
 
-export default withAuth(
+const PROTECTED_PREFIXES = ["/dashboard", "/admin", "/tutor", "/learner"];
+
+function isProtected(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+const authProxy = withAuth(
   function proxy(req) {
     const { token } = req.nextauth;
     const pathname = req.nextUrl.pathname;
@@ -16,7 +23,8 @@ export default withAuth(
     }
 
     // Role-based route guards
-    if (pathname.startsWith("/admin/admins") && token?.role !== "SUPER_ADMIN") {
+    const superAdminOnly = pathname.startsWith("/admin/admins") || pathname.startsWith("/admin/audit-log");
+    if (superAdminOnly && token?.role !== "SUPER_ADMIN") {
       return NextResponse.redirect(new URL("/unauthorized", req.url));
     }
 
@@ -45,7 +53,19 @@ export default withAuth(
   },
 );
 
-// Apply proxy (middleware) to these routes
+/**
+ * Portal pages go through the NextAuth guard; every page (public ones too)
+ * gets the anonymous `kt-device` cookie that keys per-device rate limits.
+ */
+export default async function proxy(req: NextRequest, event: NextFetchEvent) {
+  const result = isProtected(req.nextUrl.pathname)
+    ? await authProxy(req as NextRequestWithAuth, event)
+    : undefined;
+  const response = result instanceof NextResponse ? result : NextResponse.next();
+  return ensureDeviceCookie(req, response);
+}
+
+// Every page route; API calls, Next assets and static files are skipped.
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin/:path*", "/tutor/:path*", "/learner/:path*"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|txt|xml|webmanifest)$).*)"],
 };

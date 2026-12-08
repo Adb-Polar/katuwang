@@ -54,17 +54,31 @@ function closesSoon(r: { status: string; expiresAt: string }): string | null {
   return hours < 1 ? "within the hour" : `in ${Math.round(hours)} h`;
 }
 
-export default function TopicRequestManager({ defaultGrade }: { defaultGrade: string }) {
+export default function TopicRequestManager({
+  defaultGrade,
+  initialSubject = "",
+  initialTopics = [],
+}: {
+  defaultGrade: string;
+  /** From Auto Match's "Request a class" link: opens the form already filled in. */
+  initialSubject?: string;
+  initialTopics?: string[];
+}) {
   const { data: requests, loading, error, loadError, setError, refetch } = useFetchList<TopicRequest>(
     "/api/learner/topic-requests",
     "Could not load your requests."
   );
 
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(Boolean(initialSubject));
   const [tab, setTab] = useState<"Active" | "Expired" | "Past">("Active");
   const [renewId, setRenewId] = useState<string | null>(null);
   const [renewSlots, setRenewSlots] = useState<PreferredSlot[]>([]);
-  const [criteria, setCriteria] = useState<MatchCriteriaValue>({ ...EMPTY_CRITERIA, gradeLevel: defaultGrade });
+  const [criteria, setCriteria] = useState<MatchCriteriaValue>({
+    ...EMPTY_CRITERIA,
+    gradeLevel: defaultGrade,
+    subject: initialSubject,
+    topics: initialSubject ? initialTopics : [],
+  });
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState("");
@@ -237,7 +251,7 @@ export default function TopicRequestManager({ defaultGrade }: { defaultGrade: st
 
           {showForm && (
             <ValidatedForm onSubmit={submit} className="space-y-6">
-              <MatchCriteriaFields gradeLocked gradeRequired value={criteria} onChange={setCriteria} />
+              <MatchCriteriaFields gradeRequired value={criteria} onChange={setCriteria} />
               <FormField size="md" label="Note" hint="Optional — anything a tutor should know.">
                 <textarea
                   value={note}
@@ -273,7 +287,7 @@ export default function TopicRequestManager({ defaultGrade }: { defaultGrade: st
               <p className="text-sm text-(--kt-muted)">
                 {subjectDisplayLabel(editingRequest.subject)} · still open, so you can change it.
               </p>
-              <MatchCriteriaFields gradeLocked gradeRequired value={editCriteria} onChange={setEditCriteria} />
+              <MatchCriteriaFields gradeRequired value={editCriteria} onChange={setEditCriteria} />
               <FormField size="md" label="Note" hint="Optional — anything a tutor should know.">
                 <textarea
                   value={editNote}

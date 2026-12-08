@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { busyResponse } from "@/lib/requestQueue";
 import { registerSchema } from "@/lib/validations/auth";
-import { getSetting } from "@/lib/settings";
+import { normalizeContactInfo } from "@/lib/contactInfo";
+import { getAllowedEmailDomains, getSetting } from "@/lib/settings";
+import { emailDomainNotAllowedMessage, isEmailDomainAllowed } from "@/lib/validations/email";
 import { registerAccount } from "@/lib/registration";
 import { sendMail, renderVerificationEmail } from "@/lib/mail";
-import { rateLimit, rateLimitEnabled, clientIp, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { deviceBuckets, limitOr429 } from "@/lib/rateLimit";
 
 // ─── Registration Handler ─────────────────────────────────────────────────────
 
@@ -19,10 +21,8 @@ const TUTOR_SUCCESS_MESSAGE =
 
 export async function POST(req: NextRequest) {
   try {
-    if (rateLimitEnabled()) {
-      const limited = rateLimit(`register:ip:${clientIp(req.headers)}`, 5, 60 * MINUTE_MS);
-      if (!limited.ok) return tooManyRequests(limited.retryAfter);
-    }
+    const limited = limitOr429(deviceBuckets(req.headers, "register", { device: "REGISTER_DEVICE", ip: "REGISTER_IP" }));
+    if (limited) return limited;
 
     const registrationOpen = await getSetting("registrationOpen");
     if (!registrationOpen) {
@@ -45,6 +45,18 @@ export async function POST(req: NextRequest) {
 
     const data = result.data;
 
+    const allowedDomains = await getAllowedEmailDomains();
+    if (!isEmailDomainAllowed(data.email, allowedDomains)) {
+      const message = emailDomainNotAllowedMessage(allowedDomains);
+      return NextResponse.json({ error: message, fieldErrors: [{ path: ["email"], message }] }, { status: 400 });
+    }
+
+    // Same PH-mobile rule as profile edits, so the column holds one shape.
+    const contact = normalizeContactInfo(data.contactInfo ?? "");
+    if (!contact.ok) {
+      return NextResponse.json({ error: contact.error, fieldErrors: [{ path: ["contactInfo"], message: contact.error }] }, { status: 400 });
+    }
+
     const account = await registerAccount({
       type: data.type,
       firstName: data.firstName,
@@ -55,7 +67,7 @@ export async function POST(req: NextRequest) {
       section: data.section,
       studentIdNumber: data.studentIdNumber,
       adviserTeacherName: data.adviserTeacherName,
-      contactInfo: data.contactInfo || null,
+      contactInfo: contact.value || null,
       recoveryEmail: data.recoveryEmail || null,
       consentGiven: data.consentGiven,
       requireApproval,
@@ -73,6 +85,8 @@ export async function POST(req: NextRequest) {
       try {
         await sendMail({ to: data.email, ...renderVerificationEmail(account.verificationCode) });
       } catch (err) {
+        const busy = busyResponse(err);
+        if (busy) return busy;
         // Registration already succeeded — a mail failure shouldn't fail the
         // request. The account can request a new code via resend-verification.
         console.error("[register] failed to send verification email:", err);
@@ -98,6 +112,8 @@ export async function POST(req: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
+    const busy = busyResponse(error);
+    if (busy) return busy;
     console.error("Registration error:", error);
     return NextResponse.json(
       { error: "An unexpected error occurred. Please try again." },

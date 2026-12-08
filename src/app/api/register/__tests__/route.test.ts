@@ -47,7 +47,7 @@ function makeRequest(body: unknown) {
 
 const validLearner = {
   type: "LEARNER",
-  studentIdNumber: "001-234",
+  studentIdNumber: "123456789012",
   adviserTeacherName: "Maria Santos",
   firstName: "Juan",
   lastName: "Dela Cruz",
@@ -67,11 +67,11 @@ describe("POST /api/register", () => {
     userFindUnique.mockResolvedValue(null);
     userCreate.mockResolvedValue({ id: "U1", anonymousId: "STU-0001", role: type === "TUTOR" ? "STUDENT_TUTOR" : "STUDENT_LEARNER" });
     transactionMock.mockImplementation(async cb => cb({ user: { create: userCreate } }));
-    const res = await POST(makeRequest({ ...validLearner, type, studentIdNumber: " 001-234 ", adviserTeacherName: " Maria Santos " }));
+    const res = await POST(makeRequest({ ...validLearner, type, studentIdNumber: " 123456789012 ", adviserTeacherName: " Maria Santos " }));
     expect(res.status).toBe(201);
     expect((await res.json()).pendingApproval).toBe(requireApproval);
     const data = userCreate.mock.calls[0][0].data;
-    expect(data.studentIdNumber).toBe("001-234");
+    expect(data.studentIdNumber).toBe("123456789012");
     expect(data.adviserTeacherName).toBe("Maria Santos");
     expect(data.status).toBe(requireApproval ? "PENDING" : undefined);
   });
@@ -85,6 +85,39 @@ describe("POST /api/register", () => {
       }
     }
     expect(userCreate).not.toHaveBeenCalled();
+  });
+
+  describe("email domain allowlist", () => {
+    const allowOnly = (domains: string) =>
+      platformSettingFindUnique.mockImplementation(({ where }: { where: { key: string } }) =>
+        where.key === "allowedEmailDomains" ? { key: where.key, value: domains } : null);
+
+    it("rejects an address outside the approved domains before any database write", async () => {
+      allowOnly("school.edu.ph, deped.gov.ph");
+      const res = await POST(makeRequest({ ...validLearner, email: "juan@gmail.com" }));
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.error).toBe("Use an email address from an approved domain: @school.edu.ph, @deped.gov.ph.");
+      expect(json.fieldErrors).toEqual([{ path: ["email"], message: json.error }]);
+      expect(userFindUnique).not.toHaveBeenCalled();
+      expect(userCreate).not.toHaveBeenCalled();
+    });
+
+    it("accepts an address on an approved domain, ignoring case", async () => {
+      allowOnly("school.edu.ph");
+      userFindUnique.mockResolvedValue(null);
+      userCreate.mockResolvedValue({ id: "U1", anonymousId: "STU-0001", role: "STUDENT_LEARNER" });
+      transactionMock.mockImplementation(async (cb) => cb({ user: { create: userCreate } }));
+      const res = await POST(makeRequest({ ...validLearner, email: "Juan@School.EDU.ph" }));
+      expect(res.status).toBe(201);
+    });
+
+    it.each(["user@test.123", "asa@qwqe"])("rejects the malformed address %s", async (email) => {
+      const res = await POST(makeRequest({ ...validLearner, email }));
+      expect(res.status).toBe(400);
+      expect((await res.json()).fieldErrors).toEqual(expect.arrayContaining([expect.objectContaining({ path: ["email"] })]));
+      expect(userCreate).not.toHaveBeenCalled();
+    });
   });
 
   afterEach(() => vi.unstubAllEnvs());
@@ -128,6 +161,31 @@ describe("POST /api/register", () => {
     expect(response.status).toBe(201);
     expect(userCreate).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ recoveryEmail: "backup@example.com" }) }));
     expect(userCreate.mock.calls[0][0].data.recoveryEmailVerifiedAt).toBeUndefined();
+  });
+
+  it.each([
+    ["firstName", "   "], ["lastName", "\t"], ["section", "  "], ["section", "a".repeat(51)],
+    ["email", `${"a".repeat(186)}@x.com`], ["recoveryEmail", `${"b".repeat(186)}@x.com`],
+  ])("rejects %s=%j with a 400 field error before any database write", async (field, value) => {
+    const res = await POST(makeRequest({ ...validLearner, [field]: value }));
+    expect(res.status).toBe(400);
+    expect((await res.json()).fieldErrors).toEqual(expect.arrayContaining([expect.objectContaining({ path: [field] })]));
+    expect(userFindUnique).not.toHaveBeenCalled();
+  });
+
+  it("rejects a contact that is not a PH mobile number", async () => {
+    const res = await POST(makeRequest({ ...validLearner, contactInfo: "call my tita" }));
+    expect(res.status).toBe(400);
+    expect((await res.json()).fieldErrors).toEqual([expect.objectContaining({ path: ["contactInfo"] })]);
+    expect(userCreate).not.toHaveBeenCalled();
+  });
+
+  it("normalises a PH mobile contact to 09XXXXXXXXX", async () => {
+    userFindUnique.mockResolvedValue(null);
+    userCreate.mockResolvedValue({ anonymousId: "STU-0001", email: validLearner.email, role: "STUDENT_LEARNER" });
+    const res = await POST(makeRequest({ ...validLearner, contactInfo: "+63 917 123 4567" }));
+    expect(res.status).toBe(201);
+    expect(userCreate.mock.calls[0][0].data.contactInfo).toBe("09171234567");
   });
 
   it("registers a learner successfully", async () => {

@@ -65,12 +65,12 @@ describe("any-grade discovery", () => {
     expect(gradeEligibilityWhere("GRADE_12")).toEqual({});
     const browse = browseClassesWhere("u1", "GRADE_12");
     expect(browse.enrollments).toEqual({ none: { learnerId: "u1", withdrawnAt: null } });
-    expect(browse.tutorProfile).toBeUndefined();
+    expect(browse.tutorProfile).toEqual({ user: { status: "ACTIVE" } });
     expect(browse.gradeLevel).toBeUndefined();
     const where = browsableOrEnrolledWhere("u1", "GRADE_12");
     const scheduled = where.OR?.[0] as Prisma.TutorClassWhereInput;
     expect(scheduled.status).toBe("SCHEDULED");
-    expect(scheduled.tutorProfile).toBeUndefined();
+    expect(scheduled.tutorProfile).toEqual({ user: { status: "ACTIVE" } });
     expect(scheduled.gradeLevel).toBeUndefined();
     expect(where.OR?.[1]).toEqual({ enrollments: { some: { learnerId: "u1", withdrawnAt: null } } });
   });
@@ -96,9 +96,10 @@ describe("class enrollment cutoff", () => {
     expect(browseClassesWhere("l1")).toEqual({
       status: "SCHEDULED", published: true, sessions: cutoff,
       enrollments: { none: { learnerId: "l1", withdrawnAt: null } },
+      tutorProfile: { user: { status: "ACTIVE" } },
     });
     expect(browsableOrEnrolledWhere("l1")).toEqual({ OR: [
-      { status: "SCHEDULED", published: true, sessions: cutoff },
+      { status: "SCHEDULED", published: true, sessions: cutoff, tutorProfile: { user: { status: "ACTIVE" } } },
       { enrollments: { some: { learnerId: "l1", withdrawnAt: null } } },
     ] });
     expect(myClassesWhere("l1")).toEqual({ enrollments: { some: { learnerId: "l1", withdrawnAt: null } } });

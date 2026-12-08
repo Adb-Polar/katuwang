@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
+import { busyResponse } from "@/lib/requestQueue";
+import { verifyPassword } from "@/lib/password";
 import { getActiveServerSession } from "@/lib/serverSession";
 import { prisma } from "@/lib/prisma";
-import { rateLimit, rateLimitEnabled, clientIp, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { bucket, limitOr429 } from "@/lib/rateLimit";
 
 export async function DELETE(req: NextRequest) {
   try {
@@ -27,16 +27,14 @@ export async function DELETE(req: NextRequest) {
     if (!session || !["STUDENT_LEARNER", "STUDENT_TUTOR"].includes(session.user.role)) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
     }
-    if (rateLimitEnabled()) {
-      const limited = rateLimit(`account-delete:${session.user.id}:${clientIp(req.headers)}`, 5, 15 * MINUTE_MS);
-      if (!limited.ok) return tooManyRequests(limited.retryAfter);
-    }
+    const limited = limitOr429([bucket(`account-delete:${session.user.id}`, "ACCOUNT_DELETE")]);
+    if (limited) return limited;
     const body = await req.json();
     if (body?.confirm !== "DELETE" || typeof body.password !== "string" || !body.password) {
       return NextResponse.json({ error: "Enter your password and type DELETE to confirm." }, { status: 400 });
     }
     const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { id: true, password: true, tutorProfile: { select: { id: true } }, _count: { select: { learnerCompletionCertificates: true, tutorCompletionCertificates: true } } } });
-    if (!user || !(await bcrypt.compare(body.password, user.password))) {
+    if (!user || !(await verifyPassword(body.password, user.password))) {
       return NextResponse.json({ error: "Incorrect password." }, { status: 400 });
     }
 
@@ -71,6 +69,8 @@ export async function DELETE(req: NextRequest) {
     });
     return NextResponse.json({ message: "Account deleted." });
   } catch (error) {
+    const busy = busyResponse(error);
+    if (busy) return busy;
     console.error("Error deleting account:", error);
     return NextResponse.json({ error: "Could not delete the account. Please contact an administrator." }, { status: 500 });
   }

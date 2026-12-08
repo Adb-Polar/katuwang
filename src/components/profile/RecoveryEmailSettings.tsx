@@ -2,6 +2,10 @@
 import { useEffect, useState } from "react";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import FormField from "@/components/ui/FormField";
+import { schemaError } from "@/lib/formValidation";
+import { updateProfileSchema } from "@/lib/validations/profile";
+
+const recoveryEmailSchema = updateProfileSchema.pick({ recoveryEmail: true, currentPassword: true });
 
 export default function RecoveryEmailSettings() {
   const [email, setEmail] = useState("");
@@ -24,6 +28,8 @@ export default function RecoveryEmailSettings() {
     return () => { active = false; };
   }, []);
   const act = async (action: "save" | "send" | "verify") => {
+    const invalid = action === "save" ? schemaError(recoveryEmailSchema, { recoveryEmail: email, currentPassword: password }) : null;
+    if (invalid) { setError(invalid); setMessage(""); return; }
     setBusy(true); setError(""); setMessage("");
     try {
       const response = await fetch(`/api/user/recovery-email${action === "verify" ? "/verify" : ""}`, {

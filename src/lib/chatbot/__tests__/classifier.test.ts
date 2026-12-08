@@ -131,3 +131,62 @@ describe("classify — length-normalized confidence (v1.1)", () => {
     expect(classify("reset my password", learner).intent?.id).toBe("nav_password");
   });
 });
+
+describe("classify — review question set (no confident wrong answers)", () => {
+  // Questions from the chatbot review. `null` = must fall through to the logged fallback.
+  const cases: [string, ChatContext, string | null][] = [
+    ["how do i enroll in a class", learner, "nav_enroll"],
+    ["paano mag enroll", learner, "nav_enroll"],
+    ["how to enrol", learner, "nav_enroll"],
+    ["recommend a math class", learner, "recommend_class"],
+    ["i need help in chemistry", learner, "recommend_class"],
+    ["may class ba sa physics", learner, "recommend_class"],
+    ["how do i unenroll", learner, "nav_leave_class"],
+    ["where are my certificates", learner, "nav_certificates"],
+    ["what is a pre-test", learner, "nav_session_tests"],
+    ["how do i see my test results", learner, "nav_test_results"],
+    ["how do i report a tutor", learner, "nav_report"],
+    ["why cant i see the tutor name", learner, "faq_anonymity"],
+    ["how does auto match work", learner, "nav_matching"],
+    ["i forgot my password", learner, "nav_password"],
+    ["how do i change my profile picture", learner, "nav_profile"],
+    ["can i request a topic", learner, "nav_topic_request"],
+    ["is this free", learner, "faq_free"],
+    ["hello", learner, "smalltalk_greeting"],
+    ["thank you", learner, "smalltalk_thanks"],
+    ["what time is my next class", learner, "nav_next_session"],
+    ["how do i cancel my topic request", learner, "nav_topic_request"],
+    ["who made this app", learner, "smalltalk_about"],
+    ["how do i get certified", tutor, "nav_certify"],
+    ["paano gumawa ng class", tutor, "nav_create_class"],
+    ["how do i create a pre test for my session", tutor, "nav_session_test_builder"],
+    ["how do i accept a request", tutor, "nav_accept_request"],
+    ["how many students can join my class", tutor, "faq_class_capacity"],
+    ["can i teach grade 12 if im grade 11", tutor, "nav_grade_rule"],
+    ["how to appeal a suspended class", tutor, "nav_appeal_class"],
+    ["where do i see my students", tutor, "nav_students"],
+    ["how do i reschedule a session", tutor, "nav_tutor_sessions"],
+  ];
+
+  it.each(cases)("%s -> %s", (message, ctx, expectedId) => {
+    const { intent, faq } = classify(message, ctx);
+    expect(intent?.id ?? faq?.id ?? null).toBe(expectedId);
+  });
+
+  it("a single shared keyword does not trigger an FAQ", () => {
+    // "class" is used by many entries, so on its own it must not select faq_class_cancelled.
+    expect(classify("class", learner).faq?.id).not.toBe("faq_class_cancelled");
+  });
+});
+
+describe("keyword hygiene", () => {
+  it("no intent or FAQ uses a question word as a scoring keyword", async () => {
+    const { INTENTS } = await import("@/lib/chatbot/intents");
+    const { FAQ_ENTRIES } = await import("@/lib/chatbot/faq");
+    const { QUESTION_WORDS } = await import("@/lib/chatbot/normalize");
+    const offenders = [...INTENTS, ...FAQ_ENTRIES].flatMap((entry) =>
+      entry.keywords.filter((kw) => QUESTION_WORDS.has(kw)).map((kw) => `${entry.id}:${kw}`)
+    );
+    expect(offenders).toEqual([]);
+  });
+});

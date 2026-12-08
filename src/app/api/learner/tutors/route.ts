@@ -1,4 +1,5 @@
 import { catalogFailureResponse } from "@/lib/catalogError";
+import { withQueue } from "@/lib/requestQueue";
 import { NextRequest, NextResponse } from "next/server";
 import { BROWSE_PAGE_SIZE, MAX_BROWSE_PAGE_SIZE } from "@/lib/pagination";
 import { getActiveServerSession } from "@/lib/serverSession";
@@ -17,7 +18,7 @@ const MAX_PAGE_SIZE = MAX_BROWSE_PAGE_SIZE;
 // ─── GET: Browsable tutors (learner-facing, anonymized) ────────────────────
 // A tutor is worth browsing once they hold at least one CERTIFIED topic. Real
 // names are withheld unless the `showTutorRealNames` platform setting is on.
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   try {
     const session = await getActiveServerSession();
     if (!session || session.user.role !== "STUDENT_LEARNER") {
@@ -79,7 +80,10 @@ export async function GET(req: NextRequest) {
           id: true,
           anonymousId: true,
           image: true,
-          ...(showRealNames ? { firstName: true, lastName: true, section: true } : {}),
+          // Grade and section are shown to learners by decision; names only when switched on.
+          gradeLevel: true,
+          section: true,
+          ...(showRealNames ? { firstName: true, lastName: true } : {}),
           tutorProfile: {
             select: {
               topicCertifications: {
@@ -130,8 +134,10 @@ export async function GET(req: NextRequest) {
         id: u.id,
         anonymousId: u.anonymousId,
         image: u.image ?? null,
+        gradeLevel: u.gradeLevel,
+        section: u.section,
         ...(showRealNames && "firstName" in u
-          ? { name: `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim(), section: u.section }
+          ? { name: `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() }
           : {}),
         verifiedTopicCount: certs.length,
         verifiedTopics: certs,
@@ -150,3 +156,5 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "An unexpected error occurred." }, { status: 500 });
   }
 }
+
+export const GET = withQueue("read", handleGet);

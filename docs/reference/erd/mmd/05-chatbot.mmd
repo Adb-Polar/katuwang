@@ -1,0 +1,24 @@
+%% Module 5 — Chatbot Assistant
+%% Source: docs/reference/erd/05-chatbot.md (keep both in sync)
+erDiagram
+    ChatbotMiss {
+        string id PK
+        text message
+        Role role
+        string userId FK "nullable"
+        datetime createdAt
+    }
+    User {
+        string id PK
+        string anonymousId UK
+        Role role
+        GradeLevel gradeLevel
+        AccountStatus status
+    }
+    PlatformSetting {
+        string key PK
+        string value
+        datetime updatedAt
+    }
+
+    User |o--o{ ChatbotMiss : "userId"

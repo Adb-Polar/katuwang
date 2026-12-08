@@ -129,7 +129,7 @@ describe("inline form validation", () => {
   });
   it("focuses the add-session action, then the missing date in a newly added session", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ subjects: [{ slug: "MATH", name: "Mathematics", topics: ["Algebra"] }] }) })));
-    await act(async () => root.render(<ClassScheduleFields initial={{subject: "MATH", topics: ["Algebra"]}} onCancel={() => {}} onSubmit={vi.fn()} />));
+    await act(async () => root.render(<ClassScheduleFields initial={{gradeLevel: "GRADE_7", subject: "MATH", topics: ["Algebra"]}} onCancel={() => {}} onSubmit={vi.fn()} />));
     await submit();
     expect(document.activeElement?.textContent).toContain("Add Session");
     expect(document.activeElement?.closest("[data-form-field]")?.textContent).toContain("Please add at least one session.");
@@ -182,7 +182,8 @@ describe("inline form validation", () => {
     await act(async () => { reportServerFieldErrors(host.querySelector("form")!, {
       fieldErrors: [{path: [name], message: "Correct this session field."}],
     }); });
-    const target = host.querySelector(`[name="${name}"]`)!;
+    // A server "duration" error belongs to the end time, which is what sets the duration.
+    const target = host.querySelector(`[name="${name === "duration" ? "endTime" : name}"]`)!;
     expect(document.activeElement).toBe(target);
     expect(target.getAttribute("aria-invalid")).toBe("true");
     expect(target.closest("[data-form-field]")!.querySelector('[role="alert"]')!.textContent).toBe("Correct this session field.");
@@ -197,7 +198,8 @@ describe("inline form validation", () => {
     await submit();
     expect(save).not.toHaveBeenCalled();
     expect(host.querySelectorAll('[role="alert"]')).toHaveLength(2);
-    expect(host.querySelector('option[value="60"]')!.textContent).toBe("1hr");
+    // The end time waits for a start time, so it adds no third error.
+    expect(host.querySelector<HTMLInputElement>('input[name="endTime"]')!.disabled).toBe(true);
   });
 
   it("keeps session dialog validation isolated from the surrounding edit-class form", async () => {

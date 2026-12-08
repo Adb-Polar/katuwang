@@ -1,0 +1,26 @@
+%% Module 7 (shared) — Curriculum Catalog
+%% Source: docs/reference/erd/07-curriculum-catalog.md (keep both in sync)
+erDiagram
+    Subject {
+        string id PK
+        string slug UK
+        string name UK
+        int order
+        boolean active
+        json gradeLevels "nullable"
+        json curriculum "nullable"
+        datetime createdAt
+        datetime updatedAt
+    }
+    Topic {
+        string id PK
+        string subjectId FK
+        string name
+        int order
+        boolean active
+        json gradeLevels "nullable"
+        json curriculum "nullable"
+        datetime createdAt
+    }
+
+    Subject ||--o{ Topic : "subjectId"

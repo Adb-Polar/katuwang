@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { invalidateSubjectCache } from "@/lib/subjects";
-import { catalogFixture } from "@/test/catalogFixture";
+import { catalogFixture, verifiedCatalogFixture } from "@/test/catalogFixture";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const { findManyMock, settingMock } = vi.hoisted(() => ({
@@ -8,7 +8,7 @@ const { findManyMock, settingMock } = vi.hoisted(() => ({
   settingMock: vi.fn(),
 }));
 
-vi.mock("@/lib/prisma", () => ({ prisma: { subject: { findMany: vi.fn(async () => (await import("@/test/catalogFixture")).catalogFixture()) }, tutorClass: { findMany: findManyMock } } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { subject: { findMany: vi.fn(async () => (await import("@/test/catalogFixture")).catalogFixture()) }, tutorClass: { findMany: findManyMock }, classSession: { findMany: vi.fn(async () => []) } } }));
 vi.mock("@/lib/settings", () => ({ getSetting: settingMock }));
 
 import { extractCriteria, recommendClasses } from "@/lib/chatbot/recommend";
@@ -64,6 +64,39 @@ describe("extractCriteria", () => {
     const c = await extractCriteria("help me with algebraic expressions");
     expect(c.subject).toBe("MATH");
     expect(c.topics).toContain("Algebraic Expressions & Factoring");
+  });
+});
+
+describe("extractCriteria — current 47-subject catalog", () => {
+  beforeEach(() => {
+    invalidateSubjectCache();
+    vi.mocked(prisma.subject.findMany).mockResolvedValue(verifiedCatalogFixture() as never);
+  });
+
+  it("sends a Grade 12 learner asking about chemistry to Chemistry 3", async () => {
+    expect((await extractCriteria("i need help in chemistry", "GRADE_12")).subject).toBe("SSHS_CHEMISTRY_3");
+  });
+
+  it("sends a Grade 11 learner to Chemistry 1 and a Grade 9 learner to Science", async () => {
+    expect((await extractCriteria("i need help in chemistry", "GRADE_11")).subject).toBe("SSHS_CHEMISTRY_1");
+    expect((await extractCriteria("i need help in chemistry", "GRADE_9")).subject).toBe("SCIENCE");
+  });
+
+  it("picks up a named topic", async () => {
+    const c = await extractCriteria("help me with chemical equilibrium", "GRADE_12");
+    expect(c.subject).toBe("SSHS_CHEMISTRY_3");
+    expect(c.topics).toContain("Chemical Equilibrium");
+  });
+
+  it("matches whole words only", async () => {
+    // "ict" (a TLE alias) must not match inside "predict".
+    expect((await extractCriteria("can you predict my grade", "GRADE_8")).subject).toBeNull();
+  });
+
+  it("only keys aliases by slugs that exist in the catalog", async () => {
+    const { SUBJECT_ALIAS_SLUGS } = await import("@/lib/chatbot/recommend");
+    const slugs = new Set(verifiedCatalogFixture().map((s) => s.slug));
+    expect(SUBJECT_ALIAS_SLUGS.filter((slug) => !slugs.has(slug))).toEqual([]);
   });
 });
 

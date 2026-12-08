@@ -1,11 +1,12 @@
 import { z } from "zod";
-import { GradeLevel } from "@prisma/client";
+import { SECTION_NAME } from "@/lib/validations/textRules";
+import { GRADE_LEVEL_VALUES } from "@/lib/gradeLevels";
 
 export { normalizeContactInfo } from "@/lib/contactInfo";
 
 // ─── Self-service profile fields ─────────────────────────────────────────────
 // Shared by tutors and learners. `gradeLevel` is editable by the account owner
-// (see docs/reference/decisions.md — grade/section are self-service).
+// (see docs/decisions/README.md — grade/section are self-service).
 // `contactInfo` is only length-checked here; call `normalizeContactInfo` in the
 // route for format validation + normalisation.
 export const updateProfileSchema = z.object({
@@ -16,13 +17,14 @@ export const updateProfileSchema = z.object({
     .max(200, "Contact info cannot exceed 200 characters.")
     .optional()
     .or(z.literal("")),
-  section: z.string().trim().min(1, "Section is required.").max(50, "Section cannot exceed 50 characters.").optional(),
-  gradeLevel: z.nativeEnum(GradeLevel, { message: "Select a valid grade level." }).optional(),
+  section: z.string().trim().min(1, "Section is required.").max(50, "Section cannot exceed 50 characters.")
+    .regex(SECTION_NAME.regex, `Section: ${SECTION_NAME.message}`).optional(),
+  gradeLevel: z.enum(GRADE_LEVEL_VALUES, { message: "Select a valid grade level." }).optional(),
   recoveryEmail: z
     .string()
     .trim()
     .toLowerCase()
-    .pipe(z.string().email("Invalid recovery email address."))
+    .pipe(z.string().email("Invalid recovery email address.").max(191, "Recovery email cannot exceed 191 characters."))
     .optional()
     .or(z.literal("")),
 });

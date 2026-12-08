@@ -1,4 +1,5 @@
 import { catalogFailureResponse } from "@/lib/catalogError";
+import { withQueue } from "@/lib/requestQueue";
 import { NextRequest, NextResponse } from "next/server";
 import { getActiveServerSession } from "@/lib/serverSession";
 import { Prisma } from "@prisma/client";
@@ -8,14 +9,15 @@ import { getSubjects, resolveSubjectSlugs } from "@/lib/subjects";
 import { getSetting } from "@/lib/settings";
 import { tutorPoolWhere } from "@/lib/topicRequestVisibility";
 import { portalPath } from "@/lib/portalPaths";
-import { rateLimit, rateLimitEnabled, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { bucket, limitOr429 } from "@/lib/rateLimit";
 import { tutorSearchClauses } from "@/lib/tutorSearch";
+import { MAX_QUERY_LENGTH, PAGE_RESULTS_PER_GROUP, QUICK_RESULTS_PER_GROUP } from "@/lib/searchScopes";
+import { statusDisplayLabel, subjectDisplayLabel } from "@/lib/displayLabels";
 
-const PER_GROUP = 6;
 
-// Learners choose an entity; admins can also narrow the search to one field.
-const SEARCH_SCOPES = ["all", "tutor", "class", "tutorCode", "subject", "topic", "classCode"] as const;
+// Learners choose tutor or class; admins choose tutor, student or class. "all" and the
+// single-field scopes remain for the tutor portal and older links.
+const SEARCH_SCOPES = ["all", "tutor", "student", "class", "tutorCode", "subject", "topic", "classCode"] as const;
 type SearchScope = (typeof SEARCH_SCOPES)[number];
 
 /**
@@ -33,6 +35,7 @@ function classOrFor(
   ];
   switch (scope) {
     case "tutor":
+    case "student":
     case "tutorCode":
       return null;
     case "class":
@@ -67,27 +70,35 @@ export interface SearchGroup {
 // ─── GET: cross-cutting quick search for the top-bar box ───────────────────
 // Role-aware. Learners get browsable classes + verified tutors + topics; tutors
 // get their own classes + topics; admins get all classes + accounts + topics.
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   try {
     const session = await getActiveServerSession();
     if (!session) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
     }
 
-    if (rateLimitEnabled()) {
-      const limited = rateLimit(`search:user:${session.user.id}`, 40, MINUTE_MS);
-      if (!limited.ok) return tooManyRequests(limited.retryAfter);
-    }
+    const limited = limitOr429([bucket(`search:user:${session.user.id}`, "SEARCH")]);
+    if (limited) return limited;
 
     const params = new URL(req.url).searchParams;
     const q = (params.get("q") || "").trim();
     if (q.length < 2) return NextResponse.json({ groups: [] });
+    if (q.length > MAX_QUERY_LENGTH) {
+      return NextResponse.json({ error: `Search terms cannot exceed ${MAX_QUERY_LENGTH} characters.` }, { status: 400 });
+    }
+
+    // The top-bar dropdown takes the default; the results page asks for more.
+    const limitParam = Number.parseInt(params.get("limit") ?? "", 10);
+    const perGroup = Number.isNaN(limitParam)
+      ? QUICK_RESULTS_PER_GROUP
+      : Math.min(Math.max(limitParam, 1), PAGE_RESULTS_PER_GROUP);
 
     const scopeParam = params.get("scope") as SearchScope | null;
     const scope: SearchScope =
       scopeParam && SEARCH_SCOPES.includes(scopeParam) ? scopeParam : "all";
 
-    const subjectSlugs = scope === "tutor" || scope === "tutorCode" ? [] : await resolveSubjectSlugs(q);
+    const searchesPeople = scope === "tutor" || scope === "student" || scope === "tutorCode";
+    const subjectSlugs = searchesPeople ? [] : await resolveSubjectSlugs(q);
     const classOr = classOrFor(scope, q, subjectSlugs);
     const wantTopics = scope === "all" || scope === "topic";
     const wantTutors = scope === "all" || scope === "tutor" || scope === "tutorCode";
@@ -109,9 +120,9 @@ export async function GET(req: NextRequest) {
             href: portalPath(role, `/classes?q=${encodeURIComponent(t.name)}`),
           });
         }
-        if (topicMatches.length >= PER_GROUP) break;
+        if (topicMatches.length >= perGroup) break;
       }
-      if (topicMatches.length >= PER_GROUP) break;
+      if (topicMatches.length >= perGroup) break;
     }
 
     if (role === "STUDENT_LEARNER") {
@@ -136,7 +147,7 @@ export async function GET(req: NextRequest) {
                 subject: true,
                 topics: { select: { topic: true }, take: 3 },
               },
-              take: PER_GROUP,
+              take: perGroup,
               orderBy: { createdAt: "desc" },
             })
           : Promise.resolve([]),
@@ -149,7 +160,7 @@ export async function GET(req: NextRequest) {
                 OR: tutorOr,
               },
               select: { id: true, anonymousId: true, firstName: true, lastName: true },
-              take: PER_GROUP,
+              take: perGroup,
               orderBy: { anonymousId: "asc" },
             })
           : Promise.resolve([]),
@@ -161,7 +172,7 @@ export async function GET(req: NextRequest) {
           label: "Classes",
           items: classes.map((c) => ({
             id: c.id,
-            title: `${c.code} · ${c.subject}`,
+            title: `${c.code} · ${subjectDisplayLabel(c.subject)}`,
             subtitle: c.topics.map((t) => t.topic).join(", "),
             href: `/learner/classes/${c.id}`,
           })),
@@ -198,7 +209,7 @@ export async function GET(req: NextRequest) {
           ? prisma.tutorClass.findMany({
               where: { tutorProfile: { userId: session.user.id }, OR: classOr },
               select: { id: true, code: true, subject: true, status: true },
-              take: PER_GROUP,
+              take: perGroup,
               orderBy: { createdAt: "desc" },
             })
           : Promise.resolve([]),
@@ -226,7 +237,7 @@ export async function GET(req: NextRequest) {
                 topics: { select: { topic: true }, take: 3 },
                 directedTutorProfileId: true,
               },
-              take: PER_GROUP,
+              take: perGroup,
               orderBy: { createdAt: "asc" },
             })
           : Promise.resolve([]),
@@ -238,8 +249,8 @@ export async function GET(req: NextRequest) {
           label: "Your classes",
           items: classes.map((c) => ({
             id: c.id,
-            title: `${c.code} · ${c.subject}`,
-            subtitle: c.status,
+            title: `${c.code} · ${subjectDisplayLabel(c.subject)}`,
+            subtitle: statusDisplayLabel(c.status),
             href: `/tutor/classes/${c.id}`,
           })),
         });
@@ -250,27 +261,31 @@ export async function GET(req: NextRequest) {
           label: "Class requests",
           items: requests.map((r) => ({
             id: r.id,
-            title: `${r.subject} · ${r.topics.map((t) => t.topic).join(", ")}`,
+            title: `${subjectDisplayLabel(r.subject)} · ${r.topics.map((t) => t.topic).join(", ")}`,
             subtitle:
               r.directedTutorProfileId === tutorProfile?.id ? "Directed to you" : "Public request",
             href: `/tutor/requests/${r.id}/accept`,
           })),
         });
     } else {
-      // ADMIN
+      // ADMIN — "class" also matches topics; "tutor" / "student" search that role's accounts.
+      const adminClassOr = scope === "class" ? classOrFor("all", q, subjectSlugs) : classOr;
+      const accountRole =
+        scope === "tutor" ? "STUDENT_TUTOR" : scope === "student" ? "STUDENT_LEARNER" : null;
+      const wantAccounts = accountRole !== null || scope === "all" || scope === "tutorCode";
       const [classes, users] = await Promise.all([
-        classOr
+        adminClassOr
           ? prisma.tutorClass.findMany({
-              where: { OR: classOr },
+              where: { OR: adminClassOr },
               select: { id: true, code: true, subject: true, status: true },
-              take: PER_GROUP,
+              take: perGroup,
               orderBy: { createdAt: "desc" },
             })
           : Promise.resolve([]),
-        wantTutors
+        wantAccounts
           ? prisma.user.findMany({
               where: {
-                role: { notIn: ["ADMIN", "SUPER_ADMIN"] },
+                role: accountRole ?? { notIn: ["ADMIN", "SUPER_ADMIN"] },
                 OR:
                   scope === "tutorCode"
                     ? [{ anonymousId: { contains: q } }]
@@ -282,7 +297,7 @@ export async function GET(req: NextRequest) {
                       ],
               },
               select: { id: true, anonymousId: true, role: true, firstName: true, lastName: true },
-              take: PER_GROUP,
+              take: perGroup,
               orderBy: { anonymousId: "asc" },
             })
           : Promise.resolve([]),
@@ -293,15 +308,15 @@ export async function GET(req: NextRequest) {
           label: "Classes",
           items: classes.map((c) => ({
             id: c.id,
-            title: `${c.code} · ${c.subject}`,
-            subtitle: c.status,
+            title: `${c.code} · ${subjectDisplayLabel(c.subject)}`,
+            subtitle: statusDisplayLabel(c.status),
             href: `/admin/classes?q=${encodeURIComponent(c.code)}`,
           })),
         });
       if (users.length)
         groups.push({
           kind: "tutor",
-          label: "Accounts",
+          label: scope === "tutor" ? "Tutors" : scope === "student" ? "Students" : "Accounts",
           items: users.map((u) => ({
             id: u.id,
             title: u.anonymousId,
@@ -321,3 +336,5 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "An unexpected error occurred." }, { status: 500 });
   }
 }
+
+export const GET = withQueue("read", handleGet);

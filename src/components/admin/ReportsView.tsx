@@ -1,216 +1,57 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { Download } from "lucide-react";
-import { BarChartCard, DataTable, useThemeColors } from "@/components/charts";
-import FeedbackBanner from "@/components/ui/FeedbackBanner";
-import { toCsv, downloadCsv } from "@/lib/csv";
-import LoadingRow from "@/components/ui/LoadingRow";
-import { parseLocalDateAndTime } from "@/lib/datetime";
+import { useState } from "react";
+import { useSession } from "next-auth/react";
+import { useThemeColors } from "@/components/charts";
+import ReportDownloadButtons from "@/components/reports/ReportDownloadButtons";
+import BreakdownChartCard from "@/components/admin/analytics/BreakdownChartCard";
+import EnrollmentAnalytics from "@/components/admin/analytics/EnrollmentAnalytics";
 import { statusDisplayLabel, subjectDisplayLabel } from "@/lib/displayLabels";
 
-interface Breakdown {
-  count: number;
-  [key: string]: string | number;
-}
+const REPORT_SCOPES = [
+  ["overview", "Platform overview"],
+  ["users", "Users registered"],
+  ["classes", "Classes created"],
+  ["enrollments", "Enrollments"],
+  ["session-tests", "Session tests (pre/post)"],
+  ["certifications", "Topic certifications"],
+  ["audit-log", "Audit log"],
+] as const;
 
-interface ReportsData {
-  usersByRole: Breakdown[];
-  usersByGradeLevel: Breakdown[];
-  usersByStatus: Breakdown[];
-  classesBySubject: Breakdown[];
-  classesByStatus: Breakdown[];
-  certificationsByStatus: Breakdown[];
-  enrollments: { total: number; current: number; withdrawn: number; last30Days: number; byDay: { date: string; count: number }[] };
-}
-
+/** Admin dashboard analytics: each chart loads and filters itself; the report export sits between them. */
 export default function ReportsView() {
   const c = useThemeColors();
-  const [reports, setReports] = useState<ReportsData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [retryKey, setRetryKey] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      setLoading(true);
-      setError("");
-      try {
-        const res = await fetch("/api/admin/reports");
-        if (!res.ok) throw new Error("Could not retrieve reports.");
-        const json = await res.json();
-        if (!cancelled) setReports(json);
-      } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Could not retrieve reports.");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [retryKey]);
-
-  if (loading) {
-    return (
-      <LoadingRow />
-    );
-  }
-
-  const exportCsv = () => {
-    if (!reports) return;
-    const sections: [string, Breakdown[], string][] = [
-      ["users_by_role", reports.usersByRole, "role"],
-      ["users_by_grade_level", reports.usersByGradeLevel, "gradeLevel"],
-      ["users_by_status", reports.usersByStatus, "status"],
-      ["classes_by_subject", reports.classesBySubject, "subject"],
-      ["classes_by_status", reports.classesByStatus, "status"],
-      ["certifications_by_status", reports.certificationsByStatus, "status"],
-    ];
-    const rows: Record<string, string | number>[] = [];
-    for (const [section, data, labelKey] of sections) {
-      for (const row of data) {
-        rows.push({ section, label: String(row[labelKey] ?? ""), count: row.count });
-      }
-    }
-    rows.push({ section: "enrollments_total", label: "historical", count: reports.enrollments.total });
-    rows.push({ section: "enrollments_total", label: "current", count: reports.enrollments.current });
-    rows.push({ section: "enrollments_total", label: "withdrawn", count: reports.enrollments.withdrawn });
-    rows.push({
-      section: "enrollments_total",
-      label: "last_30_days",
-      count: reports.enrollments.last30Days,
-    });
-    for (const d of reports.enrollments.byDay) {
-      rows.push({ section: "enrollments_by_day", label: d.date, count: d.count });
-    }
-    const today = parseLocalDateAndTime(new Date()).date;
-    downloadCsv(`katuwang-report-${today}.csv`, toCsv(rows, ["section", "label", "count"]));
-  };
+  const { data: session } = useSession();
+  // The audit log is super-admin only, and so is its export.
+  const reportScopes = REPORT_SCOPES.filter(([value]) => value !== "audit-log" || session?.user?.role === "SUPER_ADMIN");
+  const [scope, setScope] = useState<string>("overview");
 
   return (
     <div className="space-y-6">
-      <FeedbackBanner variant="error" message={error || null} />
+      <EnrollmentAnalytics />
 
-      {error && (
-        <button type="button" className="btn btn-outline" onClick={() => setRetryKey((key) => key + 1)}>
-          Retry reports
-        </button>
-      )}
+      <section aria-labelledby="export-reports" className="card kt-card">
+        <div className="card-body gap-3 p-5">
+          <h2 id="export-reports" className="font-serif text-xl font-medium leading-tight">Generate a report</h2>
+          <p className="text-sm text-(--kt-muted)">PDF for printing or submission, CSV for spreadsheets. Exports include real names and emails, so handle them under RA 10173.</p>
+          <label className="flex flex-col gap-1 text-xs text-(--kt-muted) sm:max-w-xs">
+            Report
+            <select className="select select-bordered select-sm" value={scope} onChange={(e) => setScope(e.target.value)}>
+              {reportScopes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <ReportDownloadButtons endpoint="/api/admin/report" params={{ scope }} label="Date range" />
+        </div>
+      </section>
 
-      {reports && (
-        <>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <dl className="flex flex-wrap gap-x-8 gap-y-3">
-              {[
-                ["Enrollment records, all time", reports.enrollments.total],
-                ["Current enrollments", reports.enrollments.current],
-                ["Withdrawn", reports.enrollments.withdrawn],
-                ["New in the last 30 days", reports.enrollments.last30Days],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-sm text-(--kt-muted)">{label}</dt>
-                  <dd className="font-serif text-2xl font-medium tabular-nums">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <button
-              type="button"
-              onClick={exportCsv}
-              className="btn btn-outline gap-2"
-            >
-              <Download className="h-4 w-4" />
-              Export CSV
-            </button>
-          </div>
-
-          <div className="card kt-card">
-            <div className="card-body gap-2 p-5">
-              <h2 className="font-serif text-xl font-medium leading-tight">
-                Enrollments in the last 30 days
-              </h2>
-              <div className="h-56 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart
-                    data={reports.enrollments.byDay.map((d) => ({
-                      date: d.date.slice(5),
-                      count: d.count,
-                    }))}
-                    margin={{ top: 4, right: 8, bottom: 4, left: -16 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke={c.grid} vertical={false} />
-                    <XAxis dataKey="date" tick={{ fontSize: 12, fill: c.text }} interval={4} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: c.text }} />
-                    <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, borderColor: c.grid }} />
-                    <Area
-                      type="monotone"
-                      dataKey="count"
-                      stroke={c.primary}
-                      strokeWidth={2}
-                      fill={c.primary}
-                      fillOpacity={0.12}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-              <DataTable
-                rows={reports.enrollments.byDay.map((d) => ({ date: d.date, count: d.count }))}
-                labelKey="date"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <BarChartCard title="Users by role" rows={reports.usersByRole} labelKey="role" color={c.primary} labelFormatter={statusDisplayLabel} />
-            <BarChartCard
-              title="Users by grade level"
-              rows={reports.usersByGradeLevel}
-              labelKey="gradeLevel"
-              color={c.primary}
-              labelFormatter={statusDisplayLabel}
-            />
-            <BarChartCard
-              title="Users by status"
-              rows={reports.usersByStatus}
-              labelKey="status"
-              color={c.secondary}
-              labelFormatter={statusDisplayLabel}
-            />
-            <BarChartCard
-              title="Classes by subject"
-              rows={reports.classesBySubject}
-              labelKey="subject"
-              color={c.primary}
-              labelFormatter={subjectDisplayLabel}
-            />
-            <BarChartCard
-              title="Classes by status"
-              rows={reports.classesByStatus}
-              labelKey="status"
-              color={c.secondary}
-              labelFormatter={statusDisplayLabel}
-            />
-            <BarChartCard
-              title="Certifications by status"
-              rows={reports.certificationsByStatus}
-              labelKey="status"
-              color={c.secondary}
-              labelFormatter={statusDisplayLabel}
-            />
-          </div>
-        </>
-      )}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <BreakdownChartCard chart="usersByRole" title="Users by role" labelKey="role" color={c.primary} labelFormatter={statusDisplayLabel} />
+        <BreakdownChartCard chart="usersByGradeLevel" title="Users by grade level" labelKey="gradeLevel" color={c.primary} labelFormatter={statusDisplayLabel} />
+        <BreakdownChartCard chart="usersByStatus" title="Users by status" labelKey="status" color={c.secondary} labelFormatter={statusDisplayLabel} />
+        <BreakdownChartCard chart="classesBySubject" title="Classes by subject" labelKey="subject" color={c.primary} labelFormatter={subjectDisplayLabel} />
+        <BreakdownChartCard chart="classesByStatus" title="Classes by status" labelKey="status" color={c.secondary} labelFormatter={statusDisplayLabel} />
+        <BreakdownChartCard chart="certificationsByStatus" title="Certifications by status" labelKey="status" color={c.secondary} labelFormatter={statusDisplayLabel} />
+      </div>
     </div>
   );
 }

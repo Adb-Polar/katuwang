@@ -1,0 +1,53 @@
+%%{init: {"themeVariables": {"fontSize": "11px"}, "flowchart": {"htmlLabels": true, "nodeSpacing": 18, "rankSpacing": 70}}}%%
+%% Katuwang — Use Case Diagram, simplified for the thesis paper
+%% Derived from a source-code audit: portal pages (src/app/{learner,tutor,admin}) and API route handlers (src/app/api)
+%% Notation: plain labels = actors · ovals = use cases · box = system boundary · lines = associations
+%% Student actors sit left of the boundary and the Administrator right: associations are written
+%% actor --- use case on the left and use case --- actor on the right so Mermaid lays them out that way.
+flowchart LR
+
+  LRN["👤<br/><b>STUDENT LEARNER</b>"]:::actor
+  TUT["👤<br/><b>STUDENT TUTOR</b>"]:::actor
+
+  subgraph SYS["KATUWANG PEER TUTORING SYSTEM"]
+    direction TB
+    L1(["Enroll in classes"])
+    L2(["Request a topic class"])
+    L3(["Take pre/post tests"])
+    L4(["View progress and certificates"])
+
+    C1(["Log in"])
+
+    T1(["Take qualification quiz"])
+    T2(["Manage classes and sessions"])
+    T3(["Build pre/post tests"])
+    T4(["Accept topic requests"])
+
+    A1(["Approve registrations and certifications"])
+    A2(["Moderate users and classes"])
+    A3(["Manage subjects and question bank"])
+    A4(["View analytics and reports"])
+  end
+
+  ADM["👤<br/><b>ADMINISTRATOR</b>"]:::actor
+
+  LRN --- L1
+  LRN --- L2
+  LRN --- L3
+  LRN --- L4
+  LRN --- C1
+
+  TUT --- C1
+  TUT --- T1
+  TUT --- T2
+  TUT --- T3
+  TUT --- T4
+
+  C1 --- ADM
+  A1 --- ADM
+  A2 --- ADM
+  A3 --- ADM
+  A4 --- ADM
+
+  classDef actor fill:none,stroke:none,font-weight:bold
+  style SYS fill:none,stroke:#333,stroke-width:1.5px

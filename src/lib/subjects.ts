@@ -7,7 +7,7 @@ import { normalizeTopic } from "@/lib/normalizeTopic";
 // ─── Admin-editable subject / topic taxonomy ─────────────────────────────────
 // Database-authoritative catalog. Cached in-process
 // with a short TTL; the admin write routes call `invalidateSubjectCache()`.
-// See docs/plans/subject-topic-management.md.
+// See docs/decisions/0005-subjects-topics-compile-time-enum-admin-editable-tables.md.
 
 const CACHE_TTL_MS = 60_000;
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { reportFieldError, reportServerFieldErrors } from "@/lib/formValidation";
+import { reportFieldError, reportServerFieldErrors, validateForm } from "@/lib/formValidation";
+import { registerSchema } from "@/lib/validations/auth";
 
 import ValidatedForm from "@/components/ui/ValidatedForm";
 
@@ -11,7 +12,9 @@ import { Eye, EyeOff } from "lucide-react";
 import AuthHeading from "./AuthHeading";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import FormField from "@/components/ui/FormField";
+import { LRN, LRN_LENGTH, PERSON_NAME, SECTION_NAME } from "@/lib/validations/textRules";
 import { GRADE_LEVELS } from "@/lib/gradeLevels";
+import { EMAIL_INPUT_MESSAGE, EMAIL_INPUT_PATTERN } from "@/lib/validations/email";
 
 type RegisterType = "LEARNER" | "TUTOR";
 
@@ -31,7 +34,7 @@ const ROLE_COPY: Record<RegisterType, { heading: React.ReactNode; subheading: st
         Sign up as a <span className="text-(--lp-tutor)">tutor</span>
       </>
     ),
-    subheading: "Grades 9–12 can apply. You’ll pass a topic test before teaching it.",
+    subheading: "Grades 7–12 can apply. You’ll pass a topic test before teaching it.",
     buttonLabel: "Create Tutor Account",
   },
 };
@@ -75,8 +78,11 @@ export default function RegisterForm({ type }: { type: RegisterType }) {
       return;
     }
 
-    if (form.password.length < 8) {
-      reportFieldError(e.currentTarget, "Password", "Password must be at least 8 characters.");
+    const payload = { type, ...form, studentIdNumber: form.studentIdNumber.trim(), adviserTeacherName: form.adviserTeacherName.trim() };
+    // Same schema as the API: a bad input never reaches the rate-limited route.
+    const checked = validateForm(validationForm, registerSchema, payload);
+    if (!checked.ok) {
+      if (!checked.reported) setError(checked.message);
       return;
     }
 
@@ -86,7 +92,7 @@ export default function RegisterForm({ type }: { type: RegisterType }) {
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, ...form, studentIdNumber: form.studentIdNumber.trim(), adviserTeacherName: form.adviserTeacherName.trim() }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -132,6 +138,10 @@ export default function RegisterForm({ type }: { type: RegisterType }) {
             <input
               type="text"
               name="firstName"
+              maxLength={50}
+              autoCapitalize="words"
+              pattern={PERSON_NAME.pattern}
+              title={PERSON_NAME.message}
               value={form.firstName}
               onChange={handleChange}
               required
@@ -144,6 +154,10 @@ export default function RegisterForm({ type }: { type: RegisterType }) {
             <input
               type="text"
               name="lastName"
+              maxLength={50}
+              autoCapitalize="words"
+              pattern={PERSON_NAME.pattern}
+              title={PERSON_NAME.message}
               value={form.lastName}
               onChange={handleChange}
               required
@@ -153,15 +167,18 @@ export default function RegisterForm({ type }: { type: RegisterType }) {
           </FormField>
         </div>
 
-        <FormField size="md" label="Student ID Number" required>
+        <FormField size="md" label="LRN (Learner Reference Number)" required>
           <input
             type="text"
             name="studentIdNumber"
+            inputMode="numeric"
+            pattern={LRN.pattern}
+            title={LRN.message}
             value={form.studentIdNumber}
             onChange={handleChange}
             required
-            maxLength={191}
-            placeholder="Enter your Student ID Number"
+            maxLength={LRN_LENGTH}
+            placeholder="12-digit LRN"
             className="input input-bordered w-full"
           />
         </FormField>
@@ -170,6 +187,9 @@ export default function RegisterForm({ type }: { type: RegisterType }) {
           <input
             type="text"
             name="adviserTeacherName"
+            autoCapitalize="words"
+            pattern={PERSON_NAME.pattern}
+            title={PERSON_NAME.message}
             value={form.adviserTeacherName}
             onChange={handleChange}
             required
@@ -202,9 +222,12 @@ export default function RegisterForm({ type }: { type: RegisterType }) {
             <input
               type="text"
               name="section"
+              pattern={SECTION_NAME.pattern}
+              title={SECTION_NAME.message}
               value={form.section}
               onChange={handleChange}
               required
+              maxLength={50}
               placeholder="e.g., Rizal"
               className="input input-bordered w-full"
             />
@@ -220,6 +243,8 @@ export default function RegisterForm({ type }: { type: RegisterType }) {
             value={form.email}
             onChange={handleChange}
             required
+            pattern={EMAIL_INPUT_PATTERN}
+            title={EMAIL_INPUT_MESSAGE}
             placeholder="you@example.com"
             className="input input-bordered w-full"
           />
@@ -229,13 +254,16 @@ export default function RegisterForm({ type }: { type: RegisterType }) {
           <input type="email" name="recoveryEmail" value={form.recoveryEmail} onChange={handleChange} placeholder="backup@example.com" className="input input-bordered w-full" />
         </FormField>
 
-        <FormField size="md" label="Contact Info" hint="Optional — phone or guardian contact">
+        <FormField size="md" label="Contact Info" hint="Optional — Philippine mobile number">
           <input
-            type="text"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            maxLength={20}
             name="contactInfo"
             value={form.contactInfo}
             onChange={handleChange}
-            placeholder="Phone or guardian contact"
+            placeholder="0917 123 4567"
             className="input input-bordered w-full"
           />
         </FormField>

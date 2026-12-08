@@ -9,6 +9,7 @@ import { matchCriteriaSchema } from "@/lib/validations/match";
 
 import { subjectExists, topicExists } from "@/lib/subjects";
 import { rankMatches, ClassForMatching } from "@/lib/matching";
+import { firstSessionClash, learnerEnrolledSessions } from "@/lib/classSessions";
 
 const MAX_RESULTS = 20;
 
@@ -50,26 +51,28 @@ export async function POST(req: NextRequest) {
 
     const learnerGrade =
       session.user.gradeLevel ??
-      (await prisma.user?.findUnique?.({
+      (await prisma.user.findUnique({
         where: { id: session.user.id },
         select: { gradeLevel: true },
       }))?.gradeLevel ??
       null;
 
-    const [rows, showRealNames] = await Promise.all([
+    const [rows, showRealNames, enrolledSessions] = await Promise.all([
       prisma.tutorClass.findMany({
         where: { ...browsableOrEnrolledWhere(session.user.id, learnerGrade), subject: subject },
         include: learnerClassInclude(session.user.id),
         orderBy: { createdAt: "desc" },
       }),
       getSetting("showTutorRealNames"),
+      learnerEnrolledSessions(session.user.id),
     ]);
 
     const dtos = rows.map((r) => toLearnerClassDTO(r, showRealNames));
 
     const forMatching: (ClassForMatching & { dto: ReturnType<typeof toLearnerClassDTO> })[] = dtos
-      // Don't recommend a class the learner is already enrolled in.
-      .filter((c) => c.enrollments.length === 0)
+      // Don't recommend a class the learner is already in, or one enrollment would
+      // reject because it overlaps a class they're already in.
+      .filter((c) => c.enrollments.length === 0 && !firstSessionClash(c.sessions, enrolledSessions))
       .map((c) => ({
         id: c.id,
         subject: c.subject,

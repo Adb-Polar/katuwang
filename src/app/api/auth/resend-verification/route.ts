@@ -3,8 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { resendVerificationSchema } from "@/lib/validations/emailVerification";
 import { generateVerificationCode, hashVerificationCode, verificationCodeExpiry } from "@/lib/emailVerification";
 import { sendMail, renderVerificationEmail } from "@/lib/mail";
-import { rateLimit, rateLimitEnabled, clientIp, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { bucket, deviceBuckets, limitOr429 } from "@/lib/rateLimit";
 
 // Neutral response — never reveals whether an account matched or is already verified.
 const NEUTRAL = {
@@ -26,14 +25,11 @@ export async function POST(req: NextRequest) {
 
     // Throttle so this route can't be used to email-bomb an address or spray
     // verification-token rows. Both checks answer with the same neutral 429.
-    if (rateLimitEnabled()) {
-      const ip = clientIp(req.headers);
-      const byIp = rateLimit(`resend-verify:ip:${ip}`, 5, 15 * MINUTE_MS);
-      const byEmail = rateLimit(`resend-verify:email:${email}`, 3, 15 * MINUTE_MS);
-      if (!byIp.ok || !byEmail.ok) {
-        return tooManyRequests(Math.max(byIp.retryAfter, byEmail.retryAfter));
-      }
-    }
+    const limited = limitOr429([
+      ...deviceBuckets(req.headers, "resend-verify", { device: "RESEND_VERIFY_DEVICE", ip: "RESEND_VERIFY_IP" }),
+      bucket(`resend-verify:email:${email}`, "RESEND_VERIFY_EMAIL"),
+    ]);
+    if (limited) return limited;
 
     const user = await prisma.user.findUnique({
       where: { email },

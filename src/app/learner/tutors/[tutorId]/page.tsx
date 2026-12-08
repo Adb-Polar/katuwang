@@ -10,11 +10,12 @@ import AnonymousIdText from "@/components/ui/AnonymousIdText";
 import { subjectDisplayLabel } from "@/lib/displayLabels";
 import WeeklyTimetable from "@/components/schedule/WeeklyTimetable";
 import RequestTopicButton from "@/components/learner/RequestTopicButton";
-import ReportButton from "@/components/learner/ReportButton";
+import ReportButton from "@/components/reports/ReportButton";
 import UserAvatar from "@/components/profile/UserAvatar";
 import TutorProfileClassTabs, {
   type TutorProfileClass,
 } from "@/components/learner/TutorProfileClassTabs";
+import { tutorPublicFacts } from "@/lib/tutorPublicFacts";
 
 export const metadata = {
   title: "Tutor Profile | Katuwang",
@@ -42,10 +43,12 @@ export default async function LearnerTutorProfilePage({
     select: {
       anonymousId: true,
       image: true,
-      firstName: true,
-      lastName: true,
+      // Names leave the database only when an administrator has switched them on.
+      firstName: showRealNames,
+      lastName: showRealNames,
       section: true,
       gradeLevel: true,
+      createdAt: true,
       tutorProfile: {
         select: {
           topicCertifications: {
@@ -135,7 +138,15 @@ export default async function LearnerTutorProfilePage({
     );
 
   const realName = showRealNames ? `${tutor.firstName} ${tutor.lastName}` : null;
-  const sectionLine = realName && tutor.section ? `Section ${tutor.section}` : null;
+  const sectionLine = tutor.section ? `Section ${tutor.section}` : null;
+  const facts = tutorPublicFacts({
+    gradeLevel: tutor.gradeLevel,
+    section: tutor.section,
+    certifiedSubjects: certifiedTopics.map((c) => c.subject),
+    publishedClassCount: allClasses.length,
+    completedSessionCount: allClasses.flatMap((c) => c.sessions).filter((s) => s.status === "COMPLETED").length,
+    tutorSince: tutor.createdAt,
+  });
   const canRequestTopic = isStudentEligibleForTutor(me?.gradeLevel, tutor.gradeLevel);
 
   return (
@@ -181,8 +192,19 @@ export default async function LearnerTutorProfilePage({
             </p>
           </div>
         </div>
+      </section>
+
+      <section aria-label="Tutor details" className="kt-card px-5 py-5 sm:px-7 flex flex-col md:flex-row md:items-start gap-5 justify-between">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm min-w-0" data-block="tutor-facts">
+          {facts.map((f) => (
+            <div key={f.label} className="contents">
+              <dt className="text-(--kt-muted)">{f.label}</dt>
+              <dd className="font-medium">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
         {(canRequestTopic || canReport) && (
-          <div className="flex items-center gap-2 flex-wrap shrink-0">
+          <div className="flex items-center gap-2 flex-wrap justify-end shrink-0">
             {canRequestTopic && (
               <RequestTopicButton
                 tutorId={tutorId}

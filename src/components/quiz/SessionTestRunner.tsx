@@ -5,8 +5,9 @@ import Link from "next/link";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import BackLink from "@/components/ui/BackLink";
 import PageHeader from "@/components/ui/PageHeader";
-import { QuizQuestionList, QuizResult, QuizSubmitBar, type QuizListItem, type QuizListOption } from "@/components/quiz/QuizQuestionList";
+import { QuizLayout, QuizQuestionList, QuizResult, QuizSubmitBar, type QuizListItem, type QuizListOption } from "@/components/quiz/QuizQuestionList";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import QuizCountdown from "@/components/quiz/QuizCountdown";
 
 export type SessionTestRunnerOption = QuizListOption;
 export type SessionTestRunnerItem = QuizListItem;
@@ -19,6 +20,8 @@ export interface SessionTestRunnerAttempt {
   totalQuestions: number;
   correctCount?: number;
   scorePercent?: number;
+  deadlineAt?: string | null;
+  submittedLate?: boolean;
   answersRevealed?: boolean;
   items: SessionTestRunnerItem[];
 }
@@ -118,6 +121,8 @@ export default function SessionTestRunner({
     : null;
 
   const doSubmit = async () => {
+    // The countdown and the button can both fire; only one submit goes out.
+    if (submitting) return;
     setConfirmOpen(false);
     setSubmitting(true);
     setError("");
@@ -143,7 +148,7 @@ export default function SessionTestRunner({
   const kindLabel = KIND_LABEL[attempt.kind] ?? attempt.kind;
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-6">
       <div className="space-y-3">
         <BackLink href={`/learner/classes/${classId}`}>Back to class</BackLink>
         <PageHeader
@@ -178,27 +183,32 @@ export default function SessionTestRunner({
       )}
 
       <FeedbackBanner variant="error" message={error || null} />
-
-      <QuizQuestionList
-        items={attempt.items}
-        answers={answers}
-        onAnswer={(questionId, optionId) => setAnswers((prev) => ({ ...prev, [questionId]: optionId }))}
-        submitted={submitted}
-      />
-
-      {submitted ? (
-        <div className="flex justify-end">
-          <Link href={`/learner/classes/${classId}`} className="btn btn-outline">Back to class</Link>
-        </div>
-      ) : (
-        <QuizSubmitBar
-          answered={answeredCount}
-          total={attempt.items.length}
-          submitting={submitting}
-          label="Submit test"
-          onSubmit={() => (allAnswered ? doSubmit() : setConfirmOpen(true))}
-        />
+      {submitted && attempt.submittedLate && (
+        <FeedbackBanner variant="warning" message="This attempt was submitted after its time limit. It was still graded." />
       )}
+      <QuizLayout
+        timer={!submitted && attempt.deadlineAt && <QuizCountdown deadlineAt={attempt.deadlineAt} onExpire={doSubmit} />}
+        action={submitted ? (
+            <div className="flex justify-end">
+              <Link href={`/learner/classes/${classId}`} className="btn btn-outline">Back to class</Link>
+            </div>
+          ) : (
+            <QuizSubmitBar
+              answered={answeredCount}
+              total={attempt.items.length}
+              submitting={submitting}
+              label="Submit test"
+              onSubmit={() => (allAnswered ? doSubmit() : setConfirmOpen(true))}
+            />
+        )}
+      >
+        <QuizQuestionList
+          items={attempt.items}
+          answers={answers}
+          onAnswer={(questionId, optionId) => setAnswers((prev) => ({ ...prev, [questionId]: optionId }))}
+          submitted={submitted}
+        />
+      </QuizLayout>
 
       <ConfirmDialog
         open={confirmOpen}

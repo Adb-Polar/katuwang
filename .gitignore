@@ -48,7 +48,6 @@ next-env.d.ts
 
 # Local scratch & agent skills (not part of the app)
 /scratchpad/
-/docs/reviews/scratchpad/
 /docs/katuwang/
 .obsidian/
 # per-machine dev-server config written by Claude preview sessions

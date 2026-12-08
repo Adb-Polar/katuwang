@@ -8,7 +8,9 @@ import { reinstateExpiredClasses } from "@/lib/moderation";
 import { hasClassStarted } from "@/lib/classQueries";
 import { isStudentEligibleForClass } from "@/lib/gradeLevels";
 import { notify } from "@/lib/notifications";
-import { hasLearnerSessionOverlap } from "@/lib/classSessions";
+import { findLearnerSessionConflict } from "@/lib/classSessions";
+import { subjectDisplayLabel } from "@/lib/displayLabels";
+import { formatDateTime } from "@/lib/datetime";
 
 // ─── POST: Enroll in a Class ──────────────────────────────────────────────────
 export async function POST(
@@ -35,7 +37,7 @@ export async function POST(
         include: {
           sessions: true,
           _count: { select: { enrollments: { where: { withdrawnAt: null } } } },
-          tutorProfile: { select: { userId: true, user: { select: { gradeLevel: true } } } },
+          tutorProfile: { select: { userId: true, user: { select: { gradeLevel: true, status: true } } } },
         },
       });
 
@@ -53,6 +55,11 @@ export async function POST(
 
       const learnerGrade = learner?.gradeLevel ?? session.user.gradeLevel ?? null;
       const tutorGrade = existingClass.tutorProfile?.user?.gradeLevel ?? null;
+
+      const tutorStatus = existingClass.tutorProfile?.user?.status;
+      if (tutorStatus && tutorStatus !== "ACTIVE") {
+        return NextResponse.json({ error: "This class is not available for enrollment." }, { status: 403 });
+      }
 
       if (!isStudentEligibleForClass(learnerGrade, tutorGrade, existingClass.gradeLevel)) {
         return NextResponse.json({ error: "This class is not available for enrollment." }, { status: 403 });
@@ -98,9 +105,12 @@ export async function POST(
           { status: 409 }
         );
       }
-      if (await hasLearnerSessionOverlap(session.user.id, classId, existingClass.sessions, tx)) {
+      const conflict = await findLearnerSessionConflict(session.user.id, classId, existingClass.sessions, tx);
+      if (conflict) {
         return NextResponse.json(
-          { error: "Schedule conflict: a session in this class overlaps a session in a class you are already enrolled in." },
+          {
+            error: `Schedule conflict: a session in this class overlaps your ${subjectDisplayLabel(conflict.subject)} class (${conflict.classCode}) on ${formatDateTime(conflict.scheduledAt)}.`,
+          },
           { status: 409 }
         );
       }

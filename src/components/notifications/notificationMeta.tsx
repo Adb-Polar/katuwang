@@ -37,6 +37,12 @@ export function notificationKind(type: string): NotificationKind {
   return "Update";
 }
 
+/** Visible cue on a notification that opens a page, so it is clear the row is clickable. */
+export function notificationLinkLabel(type: string): string {
+  if (type === "CLASS_RECOMMENDED_BY_ADMIN") return "View class";
+  return "Open";
+}
+
 export const TYPE_ICON: Record<string, ReactNode> = {
   TOPIC_REQUEST_DIRECTED: REQUEST,
   TOPIC_REQUEST_ACCEPTED: REQUEST,
@@ -57,6 +63,7 @@ export const TYPE_ICON: Record<string, ReactNode> = {
   CLASS_APPEAL_REJECTED: MODERATION,
   REPORT_NEW: MODERATION,
   REPORT_REVIEWED: MODERATION,
+  CONTACT_MESSAGE_NEW: MODERATION,
   REGISTRATION_APPROVED: ACCOUNT,
   REGISTRATION_REJECTED: ACCOUNT,
   CERTIFICATION_CERTIFIED: ACCOUNT,

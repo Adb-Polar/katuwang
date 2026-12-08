@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { busyResponse } from "@/lib/requestQueue";
 import { getActiveServerSession } from "@/lib/serverSession";
 import { prisma } from "@/lib/prisma";
 import { updateProfileSchema } from "@/lib/validations/profile";
 import { recoveryEmailUpdateData, RecoveryEmailError } from "@/lib/recoveryEmail";
 import { generateVerificationCode, hashVerificationCode, verificationCodeExpiry } from "@/lib/emailVerification";
 import { sendMail } from "@/lib/mail";
-import { rateLimit, rateLimitEnabled, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { bucket, limitOr429 } from "@/lib/rateLimit";
 
 const select = { recoveryEmail: true, recoveryEmailVerifiedAt: true } as const;
 export async function GET() {
@@ -24,6 +24,8 @@ export async function PATCH(req: NextRequest) {
     const data = await recoveryEmailUpdateData(session.user.id, parsed.data.recoveryEmail, parsed.data.currentPassword);
     return NextResponse.json(await prisma.user.update({ where: { id: session.user.id }, data, select }));
   } catch (error) {
+    const busy = busyResponse(error);
+    if (busy) return busy;
     if (error instanceof RecoveryEmailError) return NextResponse.json({ error: error.message }, { status: 400 });
     console.error("Error updating recovery email:", error);
     return NextResponse.json({ error: "Could not update your recovery email. Please try again." }, { status: 500 });
@@ -34,10 +36,8 @@ export async function POST() {
   try {
     const session = await getActiveServerSession();
     if (!session) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
-    if (rateLimitEnabled()) {
-      const limit = rateLimit(`recovery-send:${session.user.id}`, 3, 15 * MINUTE_MS);
-      if (!limit.ok) return tooManyRequests(limit.retryAfter);
-    }
+    const limited = limitOr429([bucket(`recovery-send:${session.user.id}`, "RECOVERY_EMAIL_SEND")]);
+    if (limited) return limited;
     const user = await prisma.user.findUniqueOrThrow({ where: { id: session.user.id }, select });
     if (!user.recoveryEmail) return NextResponse.json({ error: "Save a recovery email first." }, { status: 400 });
     if (user.recoveryEmailVerifiedAt) return NextResponse.json({ message: "Your recovery email is already verified." });
@@ -53,6 +53,8 @@ export async function POST() {
     }
     return NextResponse.json({ message: "Verification code sent to your recovery email. It expires in 10 minutes." });
   } catch (error) {
+    const busy = busyResponse(error);
+    if (busy) return busy;
     console.error("Error sending recovery verification:", error);
     return NextResponse.json({ error: "Could not send the verification code. Please try again." }, { status: 500 });
   }

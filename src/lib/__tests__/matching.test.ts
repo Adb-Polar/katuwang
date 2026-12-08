@@ -101,6 +101,41 @@ describe("scoreClass — scoring", () => {
     expect(fit.score).toBeGreaterThan(noFit.score);
   });
 
+  it("lets topic relevance outrank schedule fit, however many sessions fit", () => {
+    // Four Thursday 15:00 sessions, all inside the slot, but only one requested topic covered.
+    const manyFitting = mkClass({
+      id: "fits",
+      topics: ["Algebraic Expressions"],
+      sessions: [3, 10, 17, 24].map((d) => ({ scheduledAt: daysFromNow(d), duration: 60, status: "SCHEDULED" })),
+    });
+    // Both requested topics covered, on a day outside the slot.
+    const betterTopics = mkClass({
+      id: "topics",
+      topics: ["Algebraic Expressions", "Linear Equations"],
+      sessions: [{ scheduledAt: daysFromNow(4), duration: 60, status: "SCHEDULED" }],
+    });
+    const criteria = {
+      subject: "MATH" as const,
+      topics: ["Algebraic Expressions", "Linear Equations"],
+      preferredSlots: [{ day: "THURSDAY", startTime: "14:00", endTime: "16:00" }],
+    };
+    const ranked = rankMatches(criteria, [manyFitting, betterTopics], NOW);
+    expect(ranked.map((m) => m.class.id)).toEqual(["topics", "fits"]);
+    expect(ranked[1].reasons.scheduleFitCount).toBe(4);
+  });
+
+  it("scores schedule fit by share, so more fitting sessions don't add more points", () => {
+    const criteria = { ...baseCriteria, preferredSlots: [{ day: "THURSDAY", startTime: "14:00", endTime: "16:00" }] };
+    const one = scoreClass(criteria, mkClass(), NOW)!;
+    const four = scoreClass(
+      criteria,
+      mkClass({ sessions: [3, 10, 17, 24].map((d) => ({ scheduledAt: daysFromNow(d), duration: 60, status: "SCHEDULED" })) }),
+      NOW
+    )!;
+    // Both fully fit; only the soonness tiebreak (same first session) could differ.
+    expect(four.score).toBeCloseTo(one.score, 5);
+  });
+
   it("ranks grade fit exact > adjacent > any > mismatch", () => {
     const withGrade = (g: ClassForMatching["gradeLevel"]) =>
       scoreClass({ ...baseCriteria, gradeLevel: "GRADE_9" }, mkClass({ gradeLevel: g }), NOW)!;

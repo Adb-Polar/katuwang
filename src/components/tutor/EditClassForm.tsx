@@ -18,12 +18,14 @@ import PageHeader from "@/components/ui/PageHeader";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import FormField from "@/components/ui/FormField";
 import CharCount from "@/components/ui/CharCount";
+import { LOCATION_TEXT } from "@/lib/validations/textRules";
 import SessionsList, { SessionSummary } from "@/components/classes/SessionsList";
 import SessionActions from "@/components/tutor/SessionActions";
 import AddSessionModal from "@/components/tutor/AddSessionModal";
 import { getClassStatusBadge, ClassLifecycleStatus } from "@/components/classes/classStatus";
 import ClassModerationPanel from "@/components/classes/ClassModerationPanel";
 import { subjectDisplayLabel } from "@/lib/displayLabels";
+import { useToast } from "@/components/ui/Toast";
 
 export default function EditClassForm({
   classId,
@@ -73,6 +75,7 @@ export default function EditClassForm({
   suspendedUntil?: string | null;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const backHref = `/tutor/classes/${classId}`;
   const [topics, setTopics] = useState<string[]>(currentTopics);
   const [form, setForm] = useState({
@@ -134,6 +137,7 @@ export default function EditClassForm({
       const data = await res.json();
       if (!res.ok && reportServerFieldErrors(validationForm, data)) return;
       if (!res.ok) throw new Error(data.error || "Failed to update class.");
+      toast("Class details saved.", "success", { awaitNavigation: true });
       router.push(backHref);
       router.refresh();
     } catch (err) {
@@ -150,7 +154,7 @@ export default function EditClassForm({
     : <span className={`font-medium ${tone === "success" ? "text-success" : "text-base-content"}`}>{label}</span>;
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-6">
       <CatalogLoadState loading={catalogLoading} error={catalogLoadError} retry={retryCatalog} />
 
       <div className="space-y-3">
@@ -193,7 +197,7 @@ export default function EditClassForm({
 
       <ValidatedForm id="edit-class-form" onSubmit={handleSubmit} className="space-y-6">
         <fieldset disabled={locked} className="contents">
-          <div className="space-y-6">
+          <div className="grid gap-6 items-start xl:grid-cols-2">
           <section aria-labelledby="edit-details" className="card kt-card">
             <div className="kt-card-body gap-5">
               <h2 id="edit-details" className={sectionTitle}>Details</h2>
@@ -261,6 +265,9 @@ export default function EditClassForm({
                     type="text"
                     aria-label="Building"
                     value={form.building}
+                    maxLength={100}
+                    pattern={LOCATION_TEXT.pattern}
+                    title={LOCATION_TEXT.message}
                     onChange={(e) => setForm((prev) => ({ ...prev, building: e.target.value }))}
                     placeholder="Building"
                     className="input input-bordered w-full min-w-0"
@@ -269,6 +276,9 @@ export default function EditClassForm({
                     type="text"
                     aria-label="Room"
                     value={form.room}
+                    maxLength={50}
+                    pattern={LOCATION_TEXT.pattern}
+                    title={LOCATION_TEXT.message}
                     onChange={(e) => setForm((prev) => ({ ...prev, room: e.target.value }))}
                     placeholder="Room"
                     className="input input-bordered w-28 shrink-0"
@@ -280,6 +290,9 @@ export default function EditClassForm({
                 <input
                   type="url"
                   aria-label="Meeting link"
+                  maxLength={191}
+                  pattern="https?://.+"
+                  title="Use a link that starts with https:// or http://"
                   value={form.meetingLink}
                   onChange={(e) => setForm((prev) => ({ ...prev, meetingLink: e.target.value }))}
                   placeholder="https://meet.google.com/..."

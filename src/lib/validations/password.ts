@@ -31,7 +31,7 @@ const COMMON_PASSWORDS = new Set([
 export const passwordField = z
   .string()
   .min(8, "Password must be at least 8 characters.")
-  .refine((value) => Buffer.byteLength(value, "utf8") <= BCRYPT_MAX_BYTES, {
+  .refine((value) => new TextEncoder().encode(value).length <= BCRYPT_MAX_BYTES, {
     message: "Password must be 72 bytes or fewer.",
   })
   .refine((value) => !COMMON_PASSWORDS.has(value.toLowerCase()), {

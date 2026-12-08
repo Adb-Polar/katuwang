@@ -75,6 +75,14 @@ export function groupByFit<T extends { score: number }>(ranked: T[]): T[][] {
   return rest.length ? [best, rest] : [best];
 }
 
+/** The Request Tutor tab, pre-filled with what the learner just searched for. */
+export function requestHref(criteria: Pick<MatchCriteriaValue, "subject" | "topics">): string {
+  const params = new URLSearchParams({ tab: "requests" });
+  if (criteria.subject) params.set("subject", criteria.subject);
+  for (const topic of criteria.topics) params.append("topic", topic);
+  return `/learner/tutors?${params.toString()}`;
+}
+
 export default function MatchFinder({ defaultGrade }: { defaultGrade: string }) {
   const [criteria, setCriteria] = useState<MatchCriteriaValue>({
     ...EMPTY_CRITERIA,
@@ -145,7 +153,7 @@ export default function MatchFinder({ defaultGrade }: { defaultGrade: string }) 
           <div className="card kt-card">
             <div className="kt-card-body gap-3">
               <p>No open class covers this right now. Ask for one and tutors who teach it will see your request.</p>
-              <Link href="/learner/tutors?tab=requests" className="btn btn-primary self-start">
+              <Link href={requestHref(criteria)} className="btn btn-primary self-start">
                 Request a class
               </Link>
             </div>

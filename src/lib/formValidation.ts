@@ -1,3 +1,5 @@
+import type { ZodType } from "zod";
+
 /** Native constraints plus whitespace checks, also used when password visibility is toggled. */
 export function fieldValidationMessage(field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) {
   if (field.disabled || !field.willValidate) return "";
@@ -5,6 +7,7 @@ export function fieldValidationMessage(field: HTMLInputElement | HTMLSelectEleme
   if ("minLength" in field && field.minLength > 0 && field.value && field.value.length < field.minLength) return `Use at least ${field.minLength} characters.`;
   if ("maxLength" in field && field.maxLength > 0 && field.value.length > field.maxLength) return `Use no more than ${field.maxLength} characters.`;
   if (field.dataset.after && field.value && field.value <= field.dataset.after) return "End time must be after the start time.";
+  if (field.validity.patternMismatch && field.title) return field.title;
   return field.validity.valid ? "" : field.validationMessage;
 }
 
@@ -20,12 +23,13 @@ const FIELD_LABELS: Record<string, string[]> = {
   password: ["Password", "New Password"], confirmPassword: ["Confirm Password"], newPassword: ["New password"], currentPassword: ["Current password"],
   gradeLevel: ["Grade level", "Target Grade"], section: ["Section"], contactInfo: ["Contact info"],
   subject: ["Subject Area", "Subject"], topics: ["Topic(s)", "Topics"], topic: ["Topic"],
-  duration: ["Duration"], sessions: ["Sessions"], scheduledAt: ["Date & Time", "Date"], maxStudents: ["Max Capacity", "Capacity", "Class size"],
+  duration: ["End time", "Duration"], sessions: ["Sessions"], scheduledAt: ["Date & Time", "Date"], maxStudents: ["Max Capacity", "Capacity", "Class size"],
   meetingLink: ["Meeting Link"], building: ["Location"], room: ["Location"],
   preferredSlots: ["Preferred times"], violations: ["Violations"], details: ["Describe the issue"],
   prompt: ["Question prompt", "Question"], options: ["Options", "Answer choices"], reason: ["Reason", "Why should this moderation"],
   durationDays: ["Duration"], resolutionNote: ["Note for the tutor"], status: ["Status"],
-  title: ["Title"], instructions: ["Instructions"], description: ["Description"], note: ["Note"],
+  name: ["Your name"], category: ["What is it about"], message: ["Message"],
+  title: ["Title"], instructions: ["Instructions"], timeLimitMinutes: ["Time limit"], description: ["Description"], note: ["Note"],
 };
 
 /** Returns false for non-field errors, which should remain in the general banner. */
@@ -69,4 +73,27 @@ export class FormValidationError extends Error {
     super(data.error || fallback);
     this.fieldErrors = data.fieldErrors;
   }
+}
+
+export type FormCheck<T> = { ok: true; data: T } | { ok: false; message: string; reported: boolean };
+
+/**
+ * Runs the same Zod schema the API uses before anything is sent, so a wrong
+ * input is caught in the browser instead of costing a rate-limited request.
+ * Field issues are shown inline (same path as server `fieldErrors`); when an
+ * issue has no matching field, `reported` is false and the caller shows
+ * `message` in its banner. The server still re-validates every request.
+ */
+export function validateForm<T>(form: EventTarget, schema: ZodType<T>, data: unknown): FormCheck<T> {
+  const result = schema.safeParse(data);
+  if (result.success) return { ok: true, data: result.data };
+  const fieldErrors = result.error.issues.map(({ path, message }) => ({ path, message }));
+  const reported = reportServerFieldErrors(form, { fieldErrors });
+  return { ok: false, message: fieldErrors[0]?.message ?? "Please check your inputs.", reported };
+}
+
+/** First schema issue for forms that show errors in a banner only; `null` when the input is valid. */
+export function schemaError(schema: ZodType, data: unknown): string | null {
+  const result = schema.safeParse(data);
+  return result.success ? null : result.error.issues[0]?.message ?? "Please check your inputs.";
 }

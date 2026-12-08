@@ -5,8 +5,9 @@ import Link from "next/link";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import BackLink from "@/components/ui/BackLink";
 import PageHeader from "@/components/ui/PageHeader";
-import { QuizQuestionList, QuizResult, QuizSubmitBar, type QuizListItem } from "@/components/quiz/QuizQuestionList";
+import { QuizLayout, QuizQuestionList, QuizResult, QuizSubmitBar, type QuizListItem } from "@/components/quiz/QuizQuestionList";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import QuizCountdown from "@/components/quiz/QuizCountdown";
 import { subjectDisplayLabel } from "@/lib/displayLabels";
 
 export type QuizItem = QuizListItem;
@@ -21,6 +22,8 @@ export interface QuizAttempt {
   passPercent: number;
   correctCount?: number;
   scorePercent?: number;
+  deadlineAt?: string | null;
+  submittedLate?: boolean;
   submittedAt: string | null;
   items: QuizItem[];
 }
@@ -41,6 +44,8 @@ export default function AssessmentQuizRunner({ attempt: initial }: { attempt: Qu
   const allAnswered = answeredCount === attempt.items.length;
 
   const doSubmit = async () => {
+    // The countdown and the button can both fire; only one submit goes out.
+    if (submitting) return;
     setConfirmOpen(false);
     setSubmitting(true);
     setError("");
@@ -67,7 +72,7 @@ export default function AssessmentQuizRunner({ attempt: initial }: { attempt: Qu
   const practiceOnly = attempt.certificationEligible === false;
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-6">
       <div className="space-y-3">
         <BackLink href="/tutor/assessments">Back to assessments</BackLink>
         <PageHeader
@@ -99,28 +104,33 @@ export default function AssessmentQuizRunner({ attempt: initial }: { attempt: Qu
       )}
 
       <FeedbackBanner variant="error" message={error || null} />
-
-      <QuizQuestionList
-        items={attempt.items}
-        answers={answers}
-        onAnswer={(questionId, optionId) => setAnswers((prev) => ({ ...prev, [questionId]: optionId }))}
-        submitted={submitted}
-        topic={attempt.topic}
-      />
-
-      {submitted ? (
-        <div className="flex justify-end">
-          <Link href="/tutor/assessments" className="btn btn-outline">Back to assessments</Link>
-        </div>
-      ) : (
-        <QuizSubmitBar
-          answered={answeredCount}
-          total={attempt.items.length}
-          submitting={submitting}
-          label="Submit assessment"
-          onSubmit={() => (allAnswered ? doSubmit() : setConfirmOpen(true))}
-        />
+      {submitted && attempt.submittedLate && (
+        <FeedbackBanner variant="warning" message="This attempt was submitted after its time limit. It was still graded." />
       )}
+      <QuizLayout
+        timer={!submitted && attempt.deadlineAt && <QuizCountdown deadlineAt={attempt.deadlineAt} onExpire={doSubmit} />}
+        action={submitted ? (
+            <div className="flex justify-end">
+              <Link href="/tutor/assessments" className="btn btn-outline">Back to assessments</Link>
+            </div>
+          ) : (
+            <QuizSubmitBar
+              answered={answeredCount}
+              total={attempt.items.length}
+              submitting={submitting}
+              label="Submit assessment"
+              onSubmit={() => (allAnswered ? doSubmit() : setConfirmOpen(true))}
+            />
+        )}
+      >
+        <QuizQuestionList
+          items={attempt.items}
+          answers={answers}
+          onAnswer={(questionId, optionId) => setAnswers((prev) => ({ ...prev, [questionId]: optionId }))}
+          submitted={submitted}
+          topic={attempt.topic}
+        />
+      </QuizLayout>
 
       <ConfirmDialog
         open={confirmOpen}

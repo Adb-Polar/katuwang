@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { rateLimit, rateLimitEnabled, clientIp, tooManyRequests } from "@/lib/rateLimit";
-import { MINUTE_MS } from "@/lib/datetime";
+import { bucket, checkLimits, deviceBuckets, rateLimitEnabled, tooManyRequests } from "@/lib/rateLimit";
 
 export const RECOVERY_COOKIE = "kt-recovery";
 export const RESET_COOKIE = "kt-password-reset";
@@ -11,14 +10,12 @@ export function privateJson(body: unknown, status = 200) {
 }
 export function recoveryLimit(req: NextRequest, scope: string, key?: string, cooldown = false, cooldownScope = "") {
   if (!rateLimitEnabled()) return null;
-  const ip = rateLimit(`${scope}:ip:${clientIp(req.headers)}`, 10, 15 * MINUTE_MS);
-  const account = key ? rateLimit(`${scope}:key:${key}`, 3, 15 * MINUTE_MS) : null;
-  if (!ip.ok || (account && !account.ok)) return tooManyRequests(Math.max(ip.retryAfter, account?.retryAfter ?? 0));
-  if (key && cooldown) {
-    const resend = rateLimit(`${scope}:resend:${key}:${cooldownScope}`, 1, MINUTE_MS);
-    if (!resend.ok) return tooManyRequests(resend.retryAfter);
-  }
-  return null;
+  const buckets = deviceBuckets(req.headers, scope, { device: "RECOVERY_DEVICE", ip: "RECOVERY_IP" });
+  if (key) buckets.push(bucket(`${scope}:key:${key}`, "RECOVERY_ACCOUNT"));
+  if (key && cooldown) buckets.push(bucket(`${scope}:resend:${key}:${cooldownScope}`, "RECOVERY_RESEND"));
+  // One check, so a request stopped by the resend wait doesn't count against the device, IP or account.
+  const limited = checkLimits(buckets);
+  return limited.ok ? null : tooManyRequests(limited.retryAfter);
 }
 export function maskEmail(email: string) {
   const [local, domain] = email.split("@");

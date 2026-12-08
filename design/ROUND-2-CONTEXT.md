@@ -130,7 +130,7 @@ two colour families carry over unchanged; the shell is new.
 6. ~~No pictographic SVG icons — letter-tiles / text glyphs only.~~
    **SUPERSEDED 2026-09-10** — the build uses `lucide-react` for row/action/nav
    icons; the Fragment Mono letter-tile survives only as the nav-group glyph.
-   See `docs/reference/decisions.md` → "Lucide icon set supersedes the no-SVG
+   See `docs/decisions/README.md` → "Lucide icon set supersedes the no-SVG
    invariant".
 
 ## Allowed variation

@@ -124,6 +124,7 @@ describe("GET /api/classes", () => {
       published: true,
       sessions: { some: { status: "SCHEDULED", scheduledAt: { gt: expect.any(Date) } }, none: { scheduledAt: { lte: expect.any(Date) } } },
       enrollments: { none: { learnerId: "u1", withdrawnAt: null } },
+      tutorProfile: { user: { status: "ACTIVE" } },
     });
     expect(call.skip).toBeUndefined();
     expect(call.take).toBeUndefined();
@@ -173,7 +174,8 @@ describe("GET /api/classes", () => {
     expect(json.classes).toHaveLength(7);
     expect(json.classes.map((c: { gradeLevel: string | null }) => c.gradeLevel)).toEqual(expect.arrayContaining(grades));
     expect(findManyMock.mock.calls[0][0].where).not.toHaveProperty("gradeLevel");
-    expect(findManyMock.mock.calls[0][0].where).not.toHaveProperty("tutorProfile");
+    // Only the tutor account-status filter, never a tutor-grade restriction.
+    expect(findManyMock.mock.calls[0][0].where.tutorProfile).toEqual({ user: { status: "ACTIVE" } });
     expect(findManyMock.mock.calls[0][0].where).not.toHaveProperty("OR");
   });
 

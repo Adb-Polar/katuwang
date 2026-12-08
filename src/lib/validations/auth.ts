@@ -1,45 +1,41 @@
 import { z } from "zod";
-import { GradeLevel } from "@prisma/client";
+import { GRADE_LEVEL_VALUES } from "@/lib/gradeLevels";
 import { passwordField } from "@/lib/validations/password";
+import { personNameField } from "@/lib/validations/personNameField";
+import { LRN, SECTION_NAME } from "@/lib/validations/textRules";
 
 /**
  * Shared registration fields validation schema.
  */
 export const commonRegisterSchema = z.object({
-  firstName: z
-    .string()
-    .min(1, "First name is required.")
-    .max(50, "First name cannot exceed 50 characters.")
-    .trim(),
-  lastName: z
-    .string()
-    .min(1, "Last name is required.")
-    .max(50, "Last name cannot exceed 50 characters.")
-    .trim(),
+  firstName: personNameField("First name", 50),
+  lastName: personNameField("Last name", 50),
   email: z
     .string()
     .trim()
     .toLowerCase()
-    .pipe(z.string().email("Invalid email address.")),
+    .pipe(z.string().email("Invalid email address.").max(191, "Email cannot exceed 191 characters.")),
   password: passwordField,
   recoveryEmail: z
     .string()
     .trim()
     .toLowerCase()
-    .pipe(z.string().email("Invalid recovery email address."))
+    .pipe(z.string().email("Invalid recovery email address.").max(191, "Recovery email cannot exceed 191 characters."))
     .optional()
     .or(z.literal("")),
-  gradeLevel: z.nativeEnum(GradeLevel, {
+  gradeLevel: z.enum(GRADE_LEVEL_VALUES, {
     message: "Invalid grade level.",
   }),
+  // Stored in the `studentIdNumber` column; the value is the learner's LRN.
   studentIdNumber: z.string().trim()
-    .min(1, "Student ID Number is required.")
-    .max(191, "Student ID Number cannot exceed 191 characters."),
-  adviserTeacherName: z.string().trim()
-    .min(1, "Adviser Teacher's Name is required.")
-    .max(191, "Adviser Teacher's Name cannot exceed 191 characters."),
-  section: z.string().min(1, "Section is required.").trim(),
-  contactInfo: z.string().trim().optional().or(z.literal("")),
+    .min(1, "LRN is required.")
+    .regex(LRN.regex, `LRN: ${LRN.message}`),
+  adviserTeacherName: personNameField("Adviser Teacher's Name", 191),
+  section: z.string().trim().min(1, "Section is required.").max(50, "Section cannot exceed 50 characters.")
+    .regex(SECTION_NAME.regex, `Section: ${SECTION_NAME.message}`),
+  // Length-checked here; the register route normalises it with `normalizeContactInfo`
+  // (PH mobile only), the same rule as profile edits.
+  contactInfo: z.string().trim().max(200, "Contact info cannot exceed 200 characters.").optional().or(z.literal("")),
   consentGiven: z.literal(true, {
     message: "Parent/guardian consent is required.",
   }),

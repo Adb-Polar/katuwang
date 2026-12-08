@@ -5,6 +5,7 @@ import { useFetchList } from "@/hooks/useFetchList";
 import LoadErrorState from "@/components/ui/LoadErrorState";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import LoadingRow from "@/components/ui/LoadingRow";
+import AllowedEmailDomainsField from "@/components/admin/AllowedEmailDomainsField";
 
 interface Setting {
   key: string;
@@ -57,7 +58,7 @@ const SETTING_META: Record<string, { label: string; description: string; group: 
   chatbotEnabled: {
     label: "Chatbot assistant",
     description:
-      "When enabled, the in-app help assistant (navigation help, FAQs, and class recommendations) appears in every portal. When off, the widget is hidden and its API rejects requests.",
+      "When enabled, the in-app help assistant (navigation help, FAQs, and class recommendations) appears in the learner and tutor portals (never in the admin portal). When off, the widget is hidden and its API rejects requests.",
     group: "General",
   },
   sessionTestsEnabled: {
@@ -72,6 +73,7 @@ interface AssessmentConfig {
   questionCount: number;
   passPercent: number;
   minBankSize: number;
+  timeLimitMinutes: number;
 }
 
 const ASSESSMENT_FIELDS: {
@@ -102,6 +104,13 @@ const ASSESSMENT_FIELDS: {
     min: 1,
     max: 200,
   },
+  {
+    key: "timeLimitMinutes",
+    label: "Time limit (minutes)",
+    description: "Minutes a tutor has to finish an attempt; the quiz submits itself when time runs out. 0 means no limit.",
+    min: 0,
+    max: 180,
+  },
 ];
 
 export default function PlatformSettingsForm() {
@@ -122,6 +131,7 @@ export default function PlatformSettingsForm() {
     questionCount: "",
     passPercent: "",
     minBankSize: "",
+    timeLimitMinutes: "",
   });
   const [savingField, setSavingField] = useState<keyof AssessmentConfig | null>(null);
 
@@ -136,6 +146,7 @@ export default function PlatformSettingsForm() {
           questionCount: String(c.questionCount),
           passPercent: String(c.passPercent),
           minBankSize: String(c.minBankSize),
+          timeLimitMinutes: String(c.timeLimitMinutes),
         });
       })
       .catch(() => {
@@ -195,6 +206,7 @@ export default function PlatformSettingsForm() {
         questionCount: String(data.questionCount),
         passPercent: String(data.passPercent),
         minBankSize: String(data.minBankSize),
+        timeLimitMinutes: String(data.timeLimitMinutes),
       });
       setSuccess(`${meta.label} saved.`);
       setTimeout(() => setSuccess(""), 4000);
@@ -251,8 +263,9 @@ export default function PlatformSettingsForm() {
   };
 
   const generalToggles = settings.filter(
-    (s) => s.key !== "profilePictureRequirement" && (SETTING_META[s.key]?.group ?? "General") === "General"
+    (s) => typeof s.value === "boolean" && (SETTING_META[s.key]?.group ?? "General") === "General"
   );
+  const allowedEmailDomains = String(settings.find((s) => s.key === "allowedEmailDomains")?.value ?? "");
   const assessmentToggles = settings.filter((s) => SETTING_META[s.key]?.group === "Assessment");
   const profilePicSetting = settings.find((s) => s.key === "profilePictureRequirement");
   const profilePicValue = String(profilePicSetting?.value ?? "OPTIONAL");
@@ -292,6 +305,16 @@ export default function PlatformSettingsForm() {
                   <option value="ALL_USERS">Tutors + learner enrollment</option>
                 </select>
               </div>
+              <AllowedEmailDomainsField
+                key={allowedEmailDomains}
+                value={allowedEmailDomains}
+                onError={setError}
+                onSaved={(message) => {
+                  setSuccess(message);
+                  refetch();
+                  setTimeout(() => setSuccess(""), 4000);
+                }}
+              />
             </div>
           )}
         </div>
@@ -307,7 +330,7 @@ export default function PlatformSettingsForm() {
           {!loading && <div className="divide-y divide-base-200">{assessmentToggles.map(renderToggle)}</div>}
 
           {configError && <LoadErrorState message={configError} onRetry={() => { setConfigError(""); setConfigRetry((retry) => retry + 1); }} />}
-          {!configError && <div className="border-t border-base-200 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {!configError && <div className="border-t border-base-200 pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {ASSESSMENT_FIELDS.map((f) => (
               <label key={f.key} className="flex flex-col gap-1">
                 <span className="font-medium text-base-content">{f.label}</span>

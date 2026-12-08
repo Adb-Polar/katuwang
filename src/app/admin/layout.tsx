@@ -1,8 +1,7 @@
 import { getActiveServerSession } from "@/lib/serverSession";
 import { redirect } from "next/navigation";
-import { LayoutDashboard, Users, UserCheck, CalendarClock, BadgeCheck, FileQuestion, Inbox, History, Settings, BarChart3, ClipboardList, ClipboardCheck, Bell, Gavel, Flag, Tags, HelpCircle, MessageCircleQuestion, ListChecks, ShieldAlert } from "lucide-react";
+import { LayoutDashboard, Users, UserCheck, CalendarClock, BadgeCheck, FileQuestion, Inbox, History, Settings, ClipboardList, ClipboardCheck, Bell, Gavel, Flag, Tags, HelpCircle, MessageCircleQuestion, ListChecks, ShieldAlert, Mail } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { getSetting } from "@/lib/settings";
 import { isAdminRole, isSuperAdminRole } from "@/lib/permissions";
 import PortalLayout, { NavItem } from "@/components/layout/PortalLayout";
 
@@ -15,14 +14,13 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   { label: "Class requests", href: "/admin/topic-requests", icon: <Inbox className="w-4 h-4" />, group: "Main menu" },
   { label: "Class appeals", href: "/admin/class-appeals", icon: <Gavel className="w-4 h-4" />, group: "Review" },
   { label: "Abuse reports", href: "/admin/abuse-reports", icon: <Flag className="w-4 h-4" />, group: "Review" },
+  { label: "Contact messages", href: "/admin/contact-messages", icon: <Mail className="w-4 h-4" />, group: "Review" },
   { label: "Notifications", href: "/admin/notifications", icon: <Bell className="w-4 h-4" />, group: "Review" },
-  { label: "Audit log", href: "/admin/audit-log", icon: <History className="w-4 h-4" />, group: "Review" },
   { label: "Chatbot", href: "/admin/chatbot", icon: <MessageCircleQuestion className="w-4 h-4" />, group: "Review" },
-  { label: "Analytics", href: "/admin/reports", icon: <BarChart3 className="w-4 h-4" />, group: "Review" },
   { label: "Question bank", href: "/admin/assessment/question-bank", icon: <FileQuestion className="w-4 h-4" />, group: "Assessment" },
   { label: "Requests", href: "/admin/assessment/requests", icon: <ClipboardList className="w-4 h-4" />, group: "Assessment" },
   { label: "Results", href: "/admin/assessment/results", icon: <ClipboardCheck className="w-4 h-4" />, group: "Assessment" },
-  { label: "Certifications", href: "/admin/assessment/certifications", icon: <BadgeCheck className="w-4 h-4" />, group: "Assessment" },
+  { label: "Tutor certifications", href: "/admin/assessment/certifications", icon: <BadgeCheck className="w-4 h-4" />, group: "Assessment" },
   { label: "Session tests", href: "/admin/session-tests", icon: <ListChecks className="w-4 h-4" />, group: "Assessment" },
   { label: "Subjects & topics", href: "/admin/subjects", icon: <Tags className="w-4 h-4" />, group: "General" },
   { label: "Settings", href: "/admin/settings", icon: <Settings className="w-4 h-4" />, group: "General" },
@@ -46,14 +44,20 @@ export default async function AdminLayout({
 
   const isSuperAdmin = isSuperAdminRole(session.user.role);
 
-  const [unreadCount, chatbotEnabled] = await Promise.all([
+  const [unreadCount, openContactCount] = await Promise.all([
     prisma.notification.count({ where: { userId: session.user.id, readAt: null } }),
-    getSetting("chatbotEnabled"),
+    prisma.contactMessage.count({ where: { status: "OPEN" } }),
   ]);
 
   const baseNavItems: NavItem[] = isSuperAdmin
     ? [
         ...ADMIN_NAV_ITEMS,
+        {
+          label: "Audit log",
+          href: "/admin/audit-log",
+          icon: <History className="w-4 h-4" />,
+          group: "Administration",
+        },
         {
           label: "Admins",
           href: "/admin/admins",
@@ -64,7 +68,11 @@ export default async function AdminLayout({
     : ADMIN_NAV_ITEMS;
 
   const navItems: NavItem[] = baseNavItems.map((item) =>
-    item.href === "/admin/notifications" ? { ...item, badge: unreadCount } : item
+    item.href === "/admin/notifications"
+      ? { ...item, badge: unreadCount }
+      : item.href === "/admin/contact-messages"
+        ? { ...item, badge: openContactCount }
+        : item
   );
 
   return (
@@ -76,8 +84,8 @@ export default async function AdminLayout({
       unreadCount={unreadCount}
       notificationsHref="/admin/notifications"
       helpHref="/admin/help"
+      profileHref="/admin/settings"
       defaultExpandedGroups={["Main menu", "Review"]}
-      chatbotEnabled={chatbotEnabled}
     >
       {children}
     </PortalLayout>

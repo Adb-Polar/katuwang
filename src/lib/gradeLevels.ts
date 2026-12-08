@@ -9,14 +9,17 @@ export const GRADE_LEVELS = [
   { value: "GRADE_12", label: "Grade 12" },
 ] as const;
 
-export const ALL_GRADE_LEVELS: GradeLevel[] = [
+/** Grade enum values as a tuple, for client-safe `z.enum(...)` schemas (no `@prisma/client` runtime import). */
+export const GRADE_LEVEL_VALUES = [
   "GRADE_7",
   "GRADE_8",
   "GRADE_9",
   "GRADE_10",
   "GRADE_11",
   "GRADE_12",
-];
+] as const satisfies readonly GradeLevel[];
+
+export const ALL_GRADE_LEVELS: GradeLevel[] = [...GRADE_LEVEL_VALUES];
 
 export const GRADE_ORDER: Record<GradeLevel, number> = {
   GRADE_7: 7,
