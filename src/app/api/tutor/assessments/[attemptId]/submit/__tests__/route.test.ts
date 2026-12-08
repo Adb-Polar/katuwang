@@ -218,4 +218,61 @@ describe("POST /api/tutor/assessments/[attemptId]/submit", () => {
     expect(res.status).toBe(200);
     expect(certUpsert).not.toHaveBeenCalled();
   });
+
+  describe("time limit", () => {
+    const MIN = 60_000;
+    // A 15-minute attempt started `minutesAgo` ago; q1 was saved right, q2 never saved.
+    const timedAttempt = (minutesAgo: number) => {
+      const a = fakeAttempt({ passPercent: 50 });
+      return {
+        ...a,
+        timeLimitMinutes: 15,
+        startedAt: new Date(Date.now() - minutesAgo * MIN),
+        items: [{ ...a.items[0], selectedOptionId: "q1a" }, a.items[1]],
+      };
+    };
+
+    it("past the deadline, grades only the saved answers and ignores the request body", async () => {
+      getServerSessionMock.mockResolvedValue(tutor);
+      attemptFindUnique.mockResolvedValue(timedAttempt(20));
+      const res = await POST(
+        post({ answers: [{ questionId: "q1", optionId: "q1a" }, { questionId: "q2", optionId: "q2a" }] }),
+        params()
+      );
+      expect(res.status).toBe(200);
+      expect(attemptClaim).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ correctCount: 1, scorePercent: 50 }) })
+      );
+      expect(itemUpdate).toHaveBeenCalledWith({ where: { id: "it2" }, data: { selectedOptionId: null, isCorrect: false } });
+    });
+
+    it("within the time limit, grades the submitted answers", async () => {
+      getServerSessionMock.mockResolvedValue(tutor);
+      attemptFindUnique.mockResolvedValue(timedAttempt(5));
+      const res = await POST(
+        post({ answers: [{ questionId: "q1", optionId: "q1a" }, { questionId: "q2", optionId: "q2a" }] }),
+        params()
+      );
+      expect(res.status).toBe(200);
+      expect(attemptClaim).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ correctCount: 2, scorePercent: 100 }) })
+      );
+    });
+
+    it("an auto-submit with no answers when time runs out still grades the saved ones", async () => {
+      getServerSessionMock.mockResolvedValue(tutor);
+      attemptFindUnique.mockResolvedValue(timedAttempt(15));
+      const res = await POST(post({ answers: [] }), params());
+      expect(res.status).toBe(200);
+      expect(attemptClaim).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ correctCount: 1 }) })
+      );
+    });
+
+    it("400 for an empty submit before time is up", async () => {
+      getServerSessionMock.mockResolvedValue(tutor);
+      attemptFindUnique.mockResolvedValue(timedAttempt(5));
+      expect((await POST(post({ answers: [] }), params())).status).toBe(400);
+    });
+  });
 });

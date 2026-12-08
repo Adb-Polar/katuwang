@@ -14,7 +14,7 @@ The thesis is a snapshot of the original proposal, not a live spec.
 | [0004](0004-chatbot-assistant-built-deterministic-no-llm.md) | Chatbot Assistant — built deterministic (no LLM) | 2026-09-04 |
 | [0005](0005-subjects-topics-compile-time-enum-admin-editable-tables.md) | Subjects & topics: compile-time enum → admin-editable tables | 2026-09-04 |
 | [0006](0006-topic-request-is-called-class-request-in-the-ui.md) | "Topic request" is called "Class request" in the UI | 2026-09-06 |
-| [0007](0007-grade-level-is-self-service-on-the-profile-page.md) | Grade level is self-service on the profile page | 2026-09-06 |
+| [0007](0007-grade-level-is-self-service-on-the-profile-page.md) | Grade level is self-service on the profile page (superseded by 0029) | 2026-09-06 |
 | [0008](0008-lucide-icon-set-supersedes-the-no-svg-invariant.md) | Lucide icon set supersedes the no-SVG invariant | 2026-09-10 |
 | [0009](0009-live-palette-supersedes-docs-reference-theme-md.md) | Live palette supersedes `docs/reference/theme.md` | 2026-09-10 |
 | [0010](0010-learner-reports-for-tutors-classes.md) | Learner reports for tutors & classes | 2026-09-10 |
@@ -36,6 +36,7 @@ The thesis is a snapshot of the original proposal, not a live spec.
 | [0026](0026-no-chat-widget-in-the-admin-portal.md) | No chat widget in the admin portal | 2026-11-28 |
 | [0027](0027-suspended-or-banned-tutors-classes-are-hidden-from-learners.md) | Suspended or banned tutors' classes are hidden from learners | 2026-11-30 |
 | [0028](0028-docs-layout-diataxis-adrs-changelog.md) | Docs layout: Diátaxis folders, ADRs, short changelog | 2026-12-08 |
+| [0029](0029-grade-level-changes-need-admin-approval.md) | Grade-level changes need admin approval (supersedes 0007) | 2026-12-08 |
 
 ## Adding a decision
 

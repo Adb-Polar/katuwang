@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import BackLink from "@/components/ui/BackLink";
 import PageHeader from "@/components/ui/PageHeader";
+import GradeChangeCard from "@/components/profile/GradeChangeCard";
 import ProfileEditForm from "@/components/profile/ProfileEditForm";
 import ChangePasswordForm from "@/components/profile/ChangePasswordForm";
 import ProfilePictureUpload from "@/components/profile/ProfilePictureUpload";
@@ -61,8 +62,11 @@ export default function ProfileEditView({
           endpoint={endpoint}
           initialContactInfo={contactInfo}
           initialSection={section}
-          initialGradeLevel={gradeLevel}
         />
+      </EditSection>
+
+      <EditSection id="edit-grade" title="Grade level" note="An administrator checks grade changes before they apply.">
+        <GradeChangeCard currentGrade={gradeLevel} />
       </EditSection>
         </div>
 

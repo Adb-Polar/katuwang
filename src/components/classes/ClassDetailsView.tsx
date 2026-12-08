@@ -44,6 +44,7 @@ export default function ClassDetailsView({
   description,
   tutor,
   sessions,
+  belowSessions,
   roster,
   belowRoster,
   sidebarExtra,
@@ -80,6 +81,8 @@ export default function ClassDetailsView({
   tutor?: ReactNode;
   /** The Sessions section's content: a heading row plus a <SessionsList variant="calendar" />. */
   sessions?: ReactNode;
+  /** Content under Sessions in the same column (e.g. the per-session tests); each child brings its own card. */
+  belowSessions?: ReactNode;
   /** Full-width content below Sessions (e.g. the enrolled-learners roster). */
   roster?: ReactNode;
   /** Full-width content below the roster; each child brings its own card. */
@@ -132,6 +135,7 @@ export default function ClassDetailsView({
   const main = (
     <div className="min-w-0 space-y-6">
       {sessionsCard}
+      {belowSessions}
       {details}
     </div>
   );
@@ -226,7 +230,10 @@ export default function ClassDetailsView({
       ) : (
         // Wide screens: sessions on the left, description / roster / extras beside them.
         <div className="grid gap-6 items-start xl:grid-cols-2">
-          <div className="min-w-0 space-y-6">{sessionsCard}</div>
+          <div className="min-w-0 space-y-6">
+            {sessionsCard}
+            {belowSessions}
+          </div>
           <div className="min-w-0 space-y-6">{details}</div>
         </div>
       )}

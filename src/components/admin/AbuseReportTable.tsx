@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useNotificationFocus } from "@/hooks/useNotificationFocus";
+import NotificationFocusBanner from "@/components/ui/NotificationFocusBanner";
 import { ADMIN_PAGE_SIZE } from "@/lib/pagination";
 import Link from "next/link";
 
@@ -55,6 +57,7 @@ export default function AbuseReportTable() {
   const [resolveTarget, setResolveTarget] = useState<Report | null>(null);
   const [dismissTarget, setDismissTarget] = useState<Report | null>(null);
   const [saving, setSaving] = useState(false);
+  const { focusId, clearFocus } = useNotificationFocus();
   const dateField = tab === "pending" ? "createdAt" : "reviewedAt";
   const { sort, dir, toggle } = useTableSort(dateField, tab === "pending" ? "asc" : "desc");
 
@@ -73,7 +76,7 @@ export default function AbuseReportTable() {
   } = usePaginatedList<Report>(
     "/api/admin/abuse-reports",
     "reports",
-    { status: TAB_STATUS[tab], sort, dir, ...(targetFilter ? { targetType: targetFilter } : {}) },
+    { status: TAB_STATUS[tab], sort, dir, ...(targetFilter ? { targetType: targetFilter } : {}), ...(focusId ? { id: focusId } : {}) },
     PAGE_SIZE,
     "Could not retrieve abuse reports.",
     "reports",
@@ -156,6 +159,7 @@ export default function AbuseReportTable() {
             </select>
           </div>
 
+          {focusId && !loading && !loadError && <NotificationFocusBanner found={reports.length > 0} onShowAll={clearFocus} />}
           {loading ? (
             <LoadingRow />
           ) : loadError ? (

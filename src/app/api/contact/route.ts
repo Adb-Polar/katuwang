@@ -22,7 +22,7 @@ async function handlePost(req: NextRequest) {
     const { name, email, category, message } = result.data;
 
     await prisma.$transaction(async (tx) => {
-      await tx.contactMessage.create({ data: { name, email, category, message } });
+      const created = await tx.contactMessage.create({ data: { name, email, category, message }, select: { id: true } });
 
       const admins = await tx.user.findMany({
         where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, status: "ACTIVE" },
@@ -34,7 +34,7 @@ async function handlePost(req: NextRequest) {
         admins.map((a) => a.id),
         "CONTACT_MESSAGE_NEW",
         `New contact message: ${contactCategoryLabel(category)}.`,
-        "/admin/contact-messages"
+        `/admin/contact-messages?id=${created.id}`
       );
     });
 

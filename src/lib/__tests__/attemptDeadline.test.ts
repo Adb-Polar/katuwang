@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attemptDeadline, formatCountdown, wasSubmittedLate } from "@/lib/attemptDeadline";
+import { attemptDeadline, formatCountdown, isPastDeadline, isTimeUp, wasSubmittedLate } from "@/lib/attemptDeadline";
 
 const startedAt = new Date("2026-12-01T01:00:00.000Z");
 const after = (ms: number) => new Date(startedAt.getTime() + ms);
@@ -50,5 +50,23 @@ describe("formatCountdown", () => {
     [3_725_000, "1:02:05"],
   ])("formats %i ms as %s", (ms, text) => {
     expect(formatCountdown(ms)).toBe(text);
+  });
+});
+
+describe("isTimeUp / isPastDeadline", () => {
+  const timed = { startedAt, timeLimitMinutes: 10 };
+  const tenMinutes = 10 * 60_000;
+
+  it("time is up exactly at the deadline; past the deadline only after the grace period", () => {
+    expect(isTimeUp(timed, after(tenMinutes - 1))).toBe(false);
+    expect(isTimeUp(timed, after(tenMinutes))).toBe(true);
+    expect(isPastDeadline(timed, after(tenMinutes + 30_000))).toBe(false);
+    expect(isPastDeadline(timed, after(tenMinutes + 30_001))).toBe(true);
+  });
+
+  it("an untimed attempt never runs out", () => {
+    const untimed = { startedAt, timeLimitMinutes: null };
+    expect(isTimeUp(untimed, after(1e9))).toBe(false);
+    expect(isPastDeadline(untimed, after(1e9))).toBe(false);
   });
 });

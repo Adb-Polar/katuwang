@@ -19,7 +19,7 @@ import LoadingRow from "@/components/ui/LoadingRow";
 
 type MineTab = "upcoming" | "completed" | "cancelled";
 const MINE_TABS: { key: MineTab; label: string }[] = [
-  { key: "upcoming", label: "Upcoming" },
+  { key: "upcoming", label: "Open classes" },
   { key: "completed", label: "Completed" },
   { key: "cancelled", label: "Cancelled" },
 ];
@@ -172,7 +172,7 @@ export default function ClassBrowser({ scope }: { scope: "browse" | "mine" }) {
               hasFilters
                 ? "No classes match your filters."
                 : isBrowse
-                ? "No upcoming classes available right now."
+                ? "No open classes available right now."
                 : mineTab === "completed"
                 ? "No completed classes yet."
                 : mineTab === "cancelled"

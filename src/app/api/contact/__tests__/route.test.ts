@@ -51,7 +51,7 @@ describe("POST /api/contact", () => {
       message: valid.message,
     });
     expect(m.notifyMany).toHaveBeenCalledWith(
-      expect.anything(), ["admin1", "super1"], "CONTACT_MESSAGE_NEW", expect.any(String), "/admin/contact-messages"
+      expect.anything(), ["admin1", "super1"], "CONTACT_MESSAGE_NEW", expect.any(String), "/admin/contact-messages?id=cm1"
     );
   });
 

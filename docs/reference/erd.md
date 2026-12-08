@@ -202,6 +202,15 @@ OTHER OTHER
 HANDLED HANDLED
         }
     
+
+
+        GradeChangeStatus {
+            PENDING PENDING
+APPROVED APPROVED
+REJECTED REJECTED
+CANCELLED CANCELLED
+        }
+    
   "users" {
     String id "🗝️"
     String anonymousId 
@@ -685,6 +694,20 @@ HANDLED HANDLED
     DateTime createdAt 
     }
   
+
+  "grade_level_change_requests" {
+    String id "🗝️"
+    String userId 
+    GradeLevel fromGrade 
+    GradeLevel toGrade 
+    String reason "❓"
+    GradeChangeStatus status 
+    String reviewedById "❓"
+    String reviewNote "❓"
+    DateTime createdAt 
+    DateTime reviewedAt "❓"
+    }
+  
     "users" |o--|| "Role" : "enum:role"
     "users" |o--|| "GradeLevel" : "enum:gradeLevel"
     "users" |o--|| "AccountStatus" : "enum:status"
@@ -768,4 +791,9 @@ HANDLED HANDLED
     "contact_messages" |o--|| "ContactCategory" : "enum:category"
     "contact_messages" |o--|| "ContactMessageStatus" : "enum:status"
     "contact_messages" }o--|o "users" : "handledBy"
+    "grade_level_change_requests" |o--|| "GradeLevel" : "enum:fromGrade"
+    "grade_level_change_requests" |o--|| "GradeLevel" : "enum:toGrade"
+    "grade_level_change_requests" |o--|| "GradeChangeStatus" : "enum:status"
+    "grade_level_change_requests" }o--|| "users" : "user"
+    "grade_level_change_requests" }o--|o "users" : "reviewedBy"
 ```

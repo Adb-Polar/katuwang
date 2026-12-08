@@ -65,7 +65,7 @@ describe("POST /api/tutor/reports", () => {
       violations: { create: [{ type: "DISRUPTIVE_BEHAVIOR" }, { type: "REPEATED_ABSENCE" }] },
     });
     expect(m.notifyMany).toHaveBeenCalledWith(
-      expect.anything(), ["admin1", "super1"], "REPORT_NEW", "A tutor reported learner STU-0007.", "/admin/abuse-reports"
+      expect.anything(), ["admin1", "super1"], "REPORT_NEW", "A tutor reported learner STU-0007.", "/admin/abuse-reports?id=r1"
     );
   });
 

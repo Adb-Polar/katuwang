@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useNotificationFocus } from "@/hooks/useNotificationFocus";
+import NotificationFocusBanner from "@/components/ui/NotificationFocusBanner";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import { violationLabel } from "@/lib/reportViolations";
 import { formatDate } from "@/lib/datetime";
@@ -62,6 +64,10 @@ export default function MyReportsList({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryKey, setRetryKey] = useState(0);
+  const { focusId, clearFocus } = useNotificationFocus();
+  // A notification link shows just the report it is about; an unknown id shows them all.
+  const focused = focusId ? reports.filter((r) => r.id === focusId) : [];
+  const shown = focused.length > 0 ? focused : reports;
 
   useEffect(() => {
     let cancelled = false;
@@ -89,6 +95,7 @@ export default function MyReportsList({
   return (
     <div className="space-y-4">
       <FeedbackBanner variant="error" message={error || null} />
+      {focused.length > 0 && <NotificationFocusBanner found onShowAll={clearFocus} />}
       {error && <button type="button" className="btn btn-outline" onClick={() => { setError(""); setLoading(true); setRetryKey((key) => key + 1); }}>Try again</button>}
 
       {!error && reports.length === 0 ? (
@@ -100,7 +107,7 @@ export default function MyReportsList({
       ) : !error ? (
         <section className="card kt-card" aria-label="My reports">
           <ul>
-            {reports.map((r) => (
+            {shown.map((r) => (
               <li key={r.id} className="px-5 py-5 border-b border-(--kt-border) last:border-b-0 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                   <div className="min-w-0">

@@ -248,7 +248,7 @@ export async function PATCH(
               r.learnerId,
               "TOPIC_REQUEST_REOPENED",
               `Your ${r.subject} class was cancelled. Your request is open again.`,
-              "/learner/tutors?tab=requests"
+              `/learner/requests/${r.id}`
             );
           }
         }
@@ -271,7 +271,7 @@ export async function PATCH(
           newStatus === "COMPLETED"
             ? `Your ${result.subject} class (${result.code}) has been completed.`
             : `Your ${result.subject} class (${result.code}) was cancelled by the tutor.`,
-          "/learner/my-classes"
+          `/learner/classes/${classId}`
         );
       }
 
@@ -334,7 +334,7 @@ export async function DELETE(
           r.learnerId,
           "TOPIC_REQUEST_REOPENED",
           `Your ${r.subject} class was cancelled. Your request is open again.`,
-          "/learner/tutors?tab=requests"
+          `/learner/requests/${r.id}`
         );
       }
 

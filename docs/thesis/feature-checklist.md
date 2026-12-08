@@ -36,7 +36,7 @@ Legend: ✅ implemented · ⚠️ partial · ❌ not implemented
 | Email verification (optional gate) | ✅ | landed 2026-09-14 (changes-2026.md Part 72): `User.emailVerifiedAt`, `VerificationToken` model, `requireEmailVerification` platform setting (defaults **off** — enabling it retroactively blocks unverified existing accounts, see `decisions.md`); checked before `PENDING`/`DECLINED` in `authorize()` |
 | Change password (self-service) | ✅ | landed 2026-09-14 (changes-2026.md Part 74): `POST /api/{learner,tutor,admin}/profile/password`, `ChangePasswordForm` on the profile-edit page (learner/tutor) and `/admin/settings` (admin) |
 | Role-Based Access Control | ✅ | `src/proxy.ts` middleware + per-route `getServerSession` checks |
-| Profile management | ✅ | `/learner/profile`, `/tutor/profile`, `ProfileEditForm`/`ProfileView` |
+| Profile management | ✅ | `/learner/profile`, `/tutor/profile`, `ProfileEditForm`/`ProfileView`. Since 2026-12-08 a grade-level change is a request an admin approves (`GradeChangeCard`, `/admin/grade-changes`, ADR 0029); section stays self-service. |
 | Admin approval of new registrations (optional gate) | ✅ | `AccountStatus.PENDING`, `/admin/registrations`, `requireRegistrationApproval` platform setting |
 | Account moderation (suspend/ban) | ✅ | `AccountStatus` (`SUSPENDED`/`BANNED`), `statusExpiresAt`, `/admin/users` |
 | Contact an administrator (public form + admin inbox) | ✅ | Added 2026-11-26 (changes-2026.md Part 101): `/contact`, `POST /api/contact`, `/admin/contact-messages`. Beyond the thesis spec; see decisions.md. |

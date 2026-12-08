@@ -116,7 +116,7 @@ describe("PATCH /api/admin/topic-requests/[id]", () => {
       }),
     });
     expect(notificationCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ userId: "L1" }) })
+      expect.objectContaining({ data: expect.objectContaining({ userId: "L1", link: "/learner/requests/r1" }) })
     );
   });
 

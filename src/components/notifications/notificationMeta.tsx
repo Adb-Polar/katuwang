@@ -33,7 +33,7 @@ export function notificationKind(type: string): NotificationKind {
   if (type.startsWith("CLASS_")) return "Class";
   if (type.startsWith("SESSION_") || type.startsWith("QUESTION_REQUEST")) return "Test";
   if (type.startsWith("TOPIC_REQUEST")) return "Request";
-  if (type.startsWith("REGISTRATION_") || type.startsWith("CERTIFICATION_") || type.startsWith("PROFILE_PICTURE")) return "Account";
+  if (type.startsWith("REGISTRATION_") || type.startsWith("CERTIFICATION_") || type.startsWith("PROFILE_PICTURE") || type.startsWith("GRADE_CHANGE_")) return "Account";
   return "Update";
 }
 
@@ -72,6 +72,9 @@ export const TYPE_ICON: Record<string, ReactNode> = {
   PROFILE_PICTURE_REMOVED: ACCOUNT,
   PROFILE_PICTURE_LOCKED: ACCOUNT,
   PROFILE_PICTURE_UNLOCKED: ACCOUNT,
+  GRADE_CHANGE_REQUEST_NEW: ACCOUNT,
+  GRADE_CHANGE_APPROVED: ACCOUNT,
+  GRADE_CHANGE_REJECTED: ACCOUNT,
 };
 
 export function relativeTime(iso: string): string {

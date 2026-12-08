@@ -20,7 +20,7 @@ The two lists are separate sidebar pages, both backed by `GET /api/classes` (pag
 
 - **Browse Classes** (`/learner/classes`, `scope=browse`) — every `SCHEDULED` + **published** class with at least one upcoming `SCHEDULED` session that the learner is **not** already enrolled in. A tutor can unpublish a class to hide it here without cancelling it. Expired suspensions are auto-reinstated (`reinstateExpiredClasses`) before results are returned.
   - With no search/subject/grade filter applied, the default order is lightly personalized: classes score higher for matching the learner's grade, overlapping a subject/topic the learner has engaged with (past enrollments or open class requests), starting sooner (within a 14-day horizon), and still having open seats. Applying any filter, or switching to My Classes, falls back to newest-first.
-- **My Classes** (`/learner/my-classes`, `scope=mine`) — every class the learner is enrolled in, split into **Upcoming / Completed / Cancelled** status tabs (`?status=upcoming|completed|cancelled`, default `upcoming`; "Cancelled" also covers `BANNED` classes). Each tab shows its own count.
+- **My Classes** (`/learner/my-classes`, `scope=mine`) — every class the learner is enrolled in, split into **Open classes / Completed / Cancelled** status tabs (`?status=upcoming|completed|cancelled`, default `upcoming`; "Cancelled" also covers `BANNED` classes). Each tab shows its own count.
 - The response also returns `counts: { browse, mine, mineTabs: { upcoming, completed, cancelled } }` so each page can show its totals.
 - Each listing shows: subject, topics, description, all of its sessions, capacity/enrollment count, meeting link, and the tutor's anonymized identity (`anonymousId` only, unless an admin has enabled `showTutorRealNames` — see Find Tutors below). The class card surfaces the next upcoming session's date/time plus a total session count.
 - **Verified topics** — topics the teaching tutor holds a `CERTIFIED` `TopicCertification` for are flagged separately, letting learners identify vetted tutors for a given topic.
@@ -134,7 +134,7 @@ UI copy calls this feature "class request" (changed 2026-09-06); the underlying 
 
 - A **Notifications** sidebar item (bell icon) shows an unread-count badge, and the topbar bell shows a red dot when you have unread notifications — clicking it opens a dropdown of the 8 most recent. Both are sourced from `Notification` rows addressed to you and refresh on navigation.
 - The page (and the dropdown) list notifications newest first (icon by type, message, relative time, unread dot). Clicking a row marks **just that one** read and follows its link if it has one; a "Mark all read" button clears the rest.
-- Notification types you'll see: `TOPIC_REQUEST_ACCEPTED` (a tutor built a class for your request), `TOPIC_REQUEST_REOPENED` (a linked class was cancelled, or an admin closed/re-opened your request), `TOPIC_REQUEST_FULFILLED` (a linked class completed), `REGISTRATION_APPROVED` (your account was approved), `CLASS_CANCELLED` / `CLASS_COMPLETED` (a class you were enrolled in — sent to browse-enrolled learners; request-linked learners get the `TOPIC_REQUEST_*` one instead), `SESSION_PRETEST_OPEN` (your tutor published a session's pre-test), `SESSION_POSTTEST_OPEN` (your tutor marked that session complete, opening its post-test), `REPORT_REVIEWED` (an admin resolved or dismissed a report you filed), `CLASS_RECOMMENDED_BY_ADMIN` (an admin recommended a specific class to you, naming its grade, tutor ID, topics and next session, with a "View class" link straight to it — informational only, you still enroll yourself; not the same as the chatbot's own class recommendation above).
+- Each notification opens the thing it is about: a class request at `/learner/requests/[id]`, a class at `/learner/classes/[classId]`, a newly opened pre- or post-test at `…/sessions/[sessionId]/test/pre|post`, and a reviewed report on the Reports page with that report shown first. Notification types you'll see: `TOPIC_REQUEST_ACCEPTED` (a tutor built a class for your request), `TOPIC_REQUEST_REOPENED` (a linked class was cancelled, or an admin closed/re-opened your request), `TOPIC_REQUEST_FULFILLED` (a linked class completed), `REGISTRATION_APPROVED` (your account was approved), `GRADE_CHANGE_APPROVED` / `GRADE_CHANGE_REJECTED` (an admin decided your grade-change request), `CLASS_CANCELLED` / `CLASS_COMPLETED` (a class you were enrolled in — sent to browse-enrolled learners; request-linked learners get the `TOPIC_REQUEST_*` one instead), `SESSION_PRETEST_OPEN` (your tutor published a session's pre-test), `SESSION_POSTTEST_OPEN` (your tutor marked that session complete, opening its post-test), `REPORT_REVIEWED` (an admin resolved or dismissed a report you filed), `CLASS_RECOMMENDED_BY_ADMIN` (an admin recommended a specific class to you, naming its grade, tutor ID, topics and next session, with a "View class" link straight to it — informational only, you still enroll yourself; not the same as the chatbot's own class recommendation above).
   (`GET /api/notifications`, `POST /api/notifications/read`)
 
 ## Chatbot assistant (floating widget)
@@ -147,15 +147,16 @@ UI copy calls this feature "class request" (changed 2026-09-06); the underlying 
 ## Profile (`/learner/profile`)
 
 - **View own account info** — real name, email, anonymous ID (`STU-XXXX`), and role. Always read-only.
-- **Edit `contactInfo`, `section`, and `gradeLevel`** — the self-service editable fields on the `/learner/profile/edit` form.
+- **Edit `contactInfo` and `section`** — the self-service editable fields on the `/learner/profile/edit` form. A `gradeLevel` sent here is ignored.
   (`PATCH /api/learner/profile`) `contactInfo` is format-checked: a phone-like value must be a
   PH mobile number and is normalised to `09XXXXXXXXX`; anything else is kept as a free-form handle.
 - **Change password** — a separate card on `/learner/profile/edit`, requiring the current password.
   (`POST /api/learner/profile/password`, `401` on a wrong current password.) Added 2026-09-14.
 - Name and email are **not** self-editable: email changes need a dedicated security flow (not yet
   built); name changes are avoided on an anonymity-sensitive platform where the session's cached
-  `fullName` only refreshes on next login. Grade level became self-service on 2026-09-06 (see
-  `docs/decisions/README.md`).
+  `fullName` only refreshes on next login.
+- **Ask for a grade change** — the grade is no longer a free edit. The "Grade level" card on the profile edit page sends a request with an optional reason; an admin approves it before `User.gradeLevel` changes ([ADR 0029](../../decisions/0029-grade-level-changes-need-admin-approval.md)). One pending request at a time; it can be cancelled while pending. The decision arrives as a `GRADE_CHANGE_APPROVED` / `GRADE_CHANGE_REJECTED` notification.
+  (`GET`/`POST`/`DELETE /api/user/grade-change`; `POST` body `{ "toGrade": "GradeLevel", "reason"?: "≤500 chars" }`; `400` same grade or bad input, `409` one already pending, `404` nothing to cancel)
 
 - **Profile picture.** Upload a PNG, JPEG or WebP image of up to 2 MB on the profile edit page (UploadThing, `src/app/api/uploadthing/core.ts`).
   - The server re-encodes the image, strips its metadata and deletes the old one.

@@ -112,7 +112,7 @@ export async function POST(req: NextRequest) {
 
       // Let every admin know there's a new question-bank request to act on.
       const admins = await tx.user.findMany({
-        where: { role: "ADMIN", status: "ACTIVE" },
+        where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, status: "ACTIVE" },
         select: { id: true },
       });
       await notifyMany(
@@ -120,7 +120,7 @@ export async function POST(req: NextRequest) {
         admins.map((a) => a.id),
         "QUESTION_REQUEST_NEW",
         `${tutorProfile.user.anonymousId} requested assessment questions for "${topic}" (${subject}).`,
-        "/admin/assessment/requests"
+        `/admin/assessment/requests?id=${created.id}`
       );
 
       return created;

@@ -5,26 +5,19 @@ import { prisma } from "./prisma";
  * TUT-0001, TUT-0002 ... for tutors
  * STU-0001, STU-0002 ... for learners
  *
- * Uses a DB transaction/update to prevent race conditions.
+ * One atomic counter increment per call, so concurrent sign-ups get distinct IDs.
  */
 export async function generateAnonymousId(
   role: "TUTOR" | "LEARNER" | "ADMIN"
 ): Promise<string> {
   const prefix = role === "TUTOR" ? "TUT" : role === "ADMIN" ? "ADM" : "STU";
 
-  let updated;
-  if (role === "ADMIN") {
-    updated = await prisma.idCounter.upsert({
-      where: { role },
-      create: { role, count: 1 },
-      update: { count: { increment: 1 } },
-    });
-  } else {
-    updated = await prisma.idCounter.update({
-      where: { role },
-      data: { count: { increment: 1 } },
-    });
-  }
+  // Upsert so a fresh database (no counter row yet) still works.
+  const updated = await prisma.idCounter.upsert({
+    where: { role },
+    create: { role, count: 1 },
+    update: { count: { increment: 1 } },
+  });
 
   let count = updated.count;
   if (role === "ADMIN") {

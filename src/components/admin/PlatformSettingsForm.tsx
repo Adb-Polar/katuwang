@@ -107,8 +107,8 @@ const ASSESSMENT_FIELDS: {
   {
     key: "timeLimitMinutes",
     label: "Time limit (minutes)",
-    description: "Minutes a tutor has to finish an attempt; the quiz submits itself when time runs out. 0 means no limit.",
-    min: 0,
+    description: "Minutes a tutor has to finish an attempt (1–180, default 15). The quiz submits itself when time runs out; answers saved after the deadline don't count.",
+    min: 1,
     max: 180,
   },
 ];

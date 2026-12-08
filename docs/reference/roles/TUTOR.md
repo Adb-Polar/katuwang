@@ -145,7 +145,7 @@ Two tabs: **Topics You Teach** and **Assessment History**.
 
 - A **Notifications** sidebar item (bell icon) shows an unread-count badge, and the topbar bell shows a red dot when you have unread notifications — clicking it opens a dropdown of the 8 most recent. Both refresh on navigation.
 - The page (and the dropdown) list notifications newest first (icon by type, message, relative time, unread dot). Clicking a row marks **just that one** read and follows its link if it has one; a "Mark all read" button clears the rest.
-- Notification types you'll see: `TOPIC_REQUEST_DIRECTED` (a learner directed a request specifically at you), `CERTIFICATION_CERTIFIED` / `CERTIFICATION_REJECTED` (an admin reviewed your topic certification — links to `/tutor/assessments`), `QUESTION_REQUEST_RESOLVED` / `QUESTION_REQUEST_DISMISSED` (an admin acted on your "please add questions" request), `CLASS_ENROLLMENT_NEW` / `CLASS_ENROLLMENT_DROPPED` (a learner, shown by `STU-xxxx`, joined or left one of your classes).
+- Notification types you'll see: `TOPIC_REQUEST_DIRECTED` (a learner directed a request specifically at you — opens that request at `/tutor/requests/[id]`), `GRADE_CHANGE_APPROVED` / `GRADE_CHANGE_REJECTED` (an admin decided your grade-change request), `CERTIFICATION_CERTIFIED` / `CERTIFICATION_REJECTED` (an admin reviewed your topic certification — links to `/tutor/assessments`), `QUESTION_REQUEST_RESOLVED` / `QUESTION_REQUEST_DISMISSED` (an admin acted on your "please add questions" request), `CLASS_ENROLLMENT_NEW` / `CLASS_ENROLLMENT_DROPPED` (a learner, shown by `STU-xxxx`, joined or left one of your classes).
   (`GET /api/notifications`, `POST /api/notifications/read`)
 
 ## Chatbot assistant (floating widget)
@@ -180,15 +180,16 @@ Two tabs: **Topics You Teach** and **Assessment History**.
 ## Profile (`/tutor/profile`)
 
 - **View own account info** — real name, email, anonymous ID (`TUT-XXXX`), and role. Always read-only.
-- **Edit `contactInfo`, `section`, and `gradeLevel`** — the self-service editable fields.
+- **Edit `contactInfo` and `section`** — the self-service editable fields. A `gradeLevel` sent here is ignored.
   (`PATCH /api/tutor/profile`) `contactInfo` is format-checked: a phone-like value must be a
   PH mobile number and is normalised to `09XXXXXXXXX`; anything else is kept as a free-form handle.
 - **Change password** — a separate card on `/tutor/profile/edit`, requiring the current password.
   (`POST /api/tutor/profile/password`, `401` on a wrong current password.) Added 2026-09-14.
 - Name and email are **not** self-editable: email changes need a dedicated, security-sensitive flow
   (not yet built); name changes are avoided since the session's cached `fullName` only refreshes on
-  next login and this is an anonymity-sensitive platform. Grade level became self-service on
-  2026-09-06 (see `docs/decisions/README.md`).
+  next login and this is an anonymity-sensitive platform.
+- **Ask for a grade change** — the grade is no longer a free edit. The "Grade level" card on the profile edit page sends a request with an optional reason; an admin approves it before `User.gradeLevel` changes ([ADR 0029](../../decisions/0029-grade-level-changes-need-admin-approval.md)). One pending request at a time; it can be cancelled while pending. The decision arrives as a `GRADE_CHANGE_APPROVED` / `GRADE_CHANGE_REJECTED` notification.
+  (`GET`/`POST`/`DELETE /api/user/grade-change`; `POST` body `{ "toGrade": "GradeLevel", "reason"?: "≤500 chars" }`; `400` same grade or bad input, `409` one already pending, `404` nothing to cancel)
 
 - **Profile picture.** Upload a PNG, JPEG or WebP image of up to 2 MB on the profile edit page (UploadThing, `src/app/api/uploadthing/core.ts`).
   - The server re-encodes the image, strips its metadata and deletes the old one.
@@ -244,7 +245,8 @@ Register a new tutor account. No auth required. `403 { error: "Registration is c
 ### Time limits (2026-11-26)
 
 - A session test's details take an optional **time limit** of 1–180 minutes (`timeLimitMinutes` on `POST`/`PATCH …/test`; `null` clears it). It applies to the pre-test and the post-test alike. Each learner's attempt keeps the limit it started with.
-- The tutor certification quiz uses the admin's platform limit, if one is set. The quiz shows a countdown and submits itself when time runs out; attempts return `timeLimitMinutes`, `deadlineAt` and `submittedLate`.
+- The tutor certification quiz is **always timed**: it uses the admin's platform limit (1–180 minutes, default 15). The quiz shows a countdown and submits itself when time runs out; attempts return `timeLimitMinutes`, `deadlineAt` and `submittedLate`.
+- Each answer is saved as the tutor picks it (`PATCH /api/tutor/assessments/[attemptId]` with `{ questionId, optionId }`; `409` once the time limit plus a 30-second grace has passed). A submit that arrives after that grades only the saved answers and ignores the request body; unanswered questions count as wrong.
 
 ### `GET /api/tutor/schedule`
 
@@ -494,7 +496,7 @@ Update the tutor's own self-service profile fields.
 
 **Body** (partial)
 ```json
-{ "contactInfo": "string (≤200 chars, optional)", "section": "string (1–50 chars, optional)", "gradeLevel": "GradeLevel enum (optional)" }
+{ "contactInfo": "string (≤200 chars, optional)", "section": "string (1–50 chars, optional)" }
 ```
 - Updates by the session's own user id — no ownership-check surface, so no `403`/`404`/`409`.
 

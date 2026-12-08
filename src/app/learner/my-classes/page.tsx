@@ -11,7 +11,7 @@ export default function LearnerMyClassesPage() {
       <PageHeader
         eyebrow="Learner Portal"
         title="My classes"
-        subtitle="Classes you're enrolled in — upcoming, completed, and cancelled."
+        subtitle="Classes you're enrolled in — open, completed, and cancelled."
       />
       <ClassBrowser scope="mine" />
     </div>

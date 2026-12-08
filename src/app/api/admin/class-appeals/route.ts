@@ -41,7 +41,9 @@ export async function GET(req: NextRequest) {
       status === "PENDING" ? "asc" : "desc"
     );
 
-    const where: Prisma.ClassAppealWhereInput = { status };
+    // A notification link narrows the list to the one appeal it is about.
+    const focusId = searchParams.get("id")?.slice(0, 64) || null;
+    const where: Prisma.ClassAppealWhereInput = { status, ...(focusId ? { id: focusId } : {}) };
 
     const [rows, total] = await Promise.all([
       prisma.classAppeal.findMany({

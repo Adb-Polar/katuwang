@@ -74,7 +74,7 @@ Depending on the admin's settings, one or both of these may apply:
 | You see | What it means | What to do |
 |---|---|---|
 | **Check your email / Verify email** | Email verification is on. | Enter the **6-digit code** emailed to you (valid 10 minutes). Use **Resend** for a fresh code. |
-| **Pending approval** | An admin must approve new accounts. | Wait — you're notified once approved. |
+| **Pending approval** | An admin must approve new accounts. | Wait — you get an email once an admin approves or declines your account. |
 | **Account declined** | An admin declined your registration. | The screen shows the reason. Use **Contact an administrator** if you think it's a mistake. |
 
 Email verification is checked first, then approval.
@@ -139,8 +139,12 @@ All portals share one layout.
 
 - **View** — real name, email, anonymous ID, grade level, section, contact info
   (tutors also see their certified topics).
-- **Edit** — change **grade level**, **section**, **contact info** (a PH mobile
-  number, saved as `09XXXXXXXXX`), and your **profile picture**. Images are
+- **Edit** — change **section**, **contact info** (a PH mobile
+  number, saved as `09XXXXXXXXX`), and your **profile picture**.
+- **Grade level** — you can't change it yourself. In the **Grade level** box,
+  pick the new grade, add a reason if you like, and click **Ask for a grade
+  change**. An admin checks it; you're notified when it is approved or not. You
+  can cancel a request while it waits. Images are
   resized and their location data removed. An admin may require a picture, or
   lock yours.
 - **Recovery email** — add a backup address for password resets. You must verify
@@ -179,7 +183,7 @@ class, code, date and time.
 
 ### 5.2 My Classes and leaving a class
 
-**My Classes** has **Upcoming**, **Completed** and **Cancelled** tabs. To leave,
+**My Classes** has **Open classes**, **Completed** and **Cancelled** tabs. To leave,
 open the class and click **Unenroll** (only while it's still scheduled). You
 leave the whole class. If a tutor unpublishes a class you're in, it shows "not
 published yet" but you stay enrolled.
@@ -287,7 +291,10 @@ counts, quick actions, and a **Reports** card for your tutoring summary.
    you teach — or use **Any other topic** for one you don't teach yet (pass it and
    you're verified when you start teaching it).
 2. Answer the quiz: single-answer multiple choice from the admin's question bank.
-   The number of questions, pass mark and any **time limit** are set by the admin.
+   The number of questions, pass mark and the **time limit** (15 minutes unless
+   the admin changed it) are set by the admin. A countdown shows; each answer is
+   saved as you pick it. When time runs out the quiz submits itself, and only
+   answers saved before the limit count.
 3. Grading is instant. If you pass you're either certified at once or marked
    **Pending** for an admin to confirm. If you don't pass you can retake. A
    certification you already hold is never taken away by a later attempt.
@@ -423,7 +430,7 @@ the audit log.
   (reason, optional number of days), **Ban**, or **Reactivate**. You can also
   lock a user's profile picture.
 - **Registrations** (when approval is on) — **Approve**, or **Decline** with a
-  reason the applicant will see.
+  reason the applicant will see. Either way the applicant gets an email.
 
 ### 7.3 Classes and certificates
 
@@ -446,6 +453,11 @@ the audit log.
   or ban — do that from Users or Classes.
 - **Contact messages** — messages from the public contact form (count on the
   sidebar). Reply using the email link, then **Mark as handled**; **Reopen** if needed.
+- **Grade changes** — learners' and tutors' requests to change grade level
+  (count on the sidebar). Check against school records, then **Approve** (the
+  grade changes) or **Reject** with an optional note.
+- A notification about a report, appeal, contact message, question request or
+  grade change opens that one item; click **Show all** to see the whole list.
 - **Chatbot** — questions the assistant couldn't answer, grouped with counts.
 
 ### 7.5 Assessment

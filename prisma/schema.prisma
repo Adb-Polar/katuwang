@@ -63,6 +63,8 @@ model User {
   tutorProfile             TutorProfile?
   verificationTokens       VerificationToken[]
   recoveryEmailTokens      RecoveryEmailToken[]
+  gradeChangeRequests      GradeLevelChangeRequest[] @relation("GradeChangeRequester")
+  reviewedGradeChanges     GradeLevelChangeRequest[] @relation("GradeChangeReviewer")
 
   @@map("users")
 }
@@ -883,4 +885,33 @@ model ContactMessage {
   @@index([status, createdAt])
   @@index([handledById])
   @@map("contact_messages")
+}
+
+enum GradeChangeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+/// A learner's or tutor's request to change their grade level; an admin approves
+/// it before User.gradeLevel changes. fromGrade is the grade at request time.
+model GradeLevelChangeRequest {
+  id           String            @id @default(cuid())
+  userId       String
+  fromGrade    GradeLevel
+  toGrade      GradeLevel
+  reason       String?           @db.VarChar(500)
+  status       GradeChangeStatus @default(PENDING)
+  reviewedById String?
+  reviewNote   String?           @db.VarChar(500)
+  createdAt    DateTime          @default(now())
+  reviewedAt   DateTime?
+  user         User              @relation("GradeChangeRequester", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy   User?             @relation("GradeChangeReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId, status])
+  @@index([reviewedById])
+  @@map("grade_level_change_requests")
 }

@@ -32,6 +32,8 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   CERTIFICATION_REJECTED: "Certification Rejected",
   USER_APPROVED: "Registration Approved",
   USER_DECLINED: "Registration Declined",
+  GRADE_CHANGE_APPROVED: "Grade Change Approved",
+  GRADE_CHANGE_REJECTED: "Grade Change Rejected",
 };
 
 export function auditActionDisplayLabel(action: string): string {

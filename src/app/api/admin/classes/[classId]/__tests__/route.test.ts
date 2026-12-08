@@ -161,7 +161,7 @@ describe("PATCH /api/admin/classes/[classId]", () => {
       data: { status: "OPEN", fulfilledClass: { disconnect: true } },
     });
     expect(notificationCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ userId: "L1", type: "TOPIC_REQUEST_REOPENED" }) })
+      expect.objectContaining({ data: expect.objectContaining({ userId: "L1", type: "TOPIC_REQUEST_REOPENED", link: "/learner/requests/r1" }) })
     );
   });
 
@@ -176,7 +176,7 @@ describe("PATCH /api/admin/classes/[classId]", () => {
     expect(res.status).toBe(200);
     expect(notificationCreateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: [expect.objectContaining({ userId: "L2", type: "CLASS_CANCELLED" })],
+        data: [expect.objectContaining({ userId: "L2", type: "CLASS_CANCELLED", link: "/learner/classes/c1" })],
       })
     );
   });

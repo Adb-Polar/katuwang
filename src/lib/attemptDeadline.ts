@@ -26,6 +26,18 @@ export function wasSubmittedLate(attempt: TimedAttempt): boolean {
   return Boolean(deadline && attempt.submittedAt && attempt.submittedAt.getTime() > deadline.getTime() + SUBMIT_GRACE_MS);
 }
 
+/** Whether a timed attempt's clock has reached zero at `now` (no grace). */
+export function isTimeUp(attempt: TimedAttempt, now: Date = new Date()): boolean {
+  const deadline = attemptDeadline(attempt);
+  return Boolean(deadline && now.getTime() >= deadline.getTime());
+}
+
+/** Whether a timed attempt's time, plus the grace period, has run out at `now`. */
+export function isPastDeadline(attempt: TimedAttempt, now: Date = new Date()): boolean {
+  const deadline = attemptDeadline(attempt);
+  return Boolean(deadline && now.getTime() > deadline.getTime() + SUBMIT_GRACE_MS);
+}
+
 /** "4:05" for a countdown; never negative. */
 export function formatCountdown(remainingMs: number): string {
   const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));

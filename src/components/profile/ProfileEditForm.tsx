@@ -8,7 +8,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import FormField from "@/components/ui/FormField";
-import { GRADE_LEVELS } from "@/lib/gradeLevels";
 import { normalizeContactInfo } from "@/lib/contactInfo";
 import { SECTION_NAME } from "@/lib/validations/textRules";
 
@@ -16,18 +15,15 @@ export default function ProfileEditForm({
   endpoint,
   initialContactInfo,
   initialSection,
-  initialGradeLevel,
 }: {
-  /** PATCH endpoint that accepts `{ contactInfo?, section?, gradeLevel? }` — e.g. "/api/learner/profile". */
+  /** PATCH endpoint that accepts `{ contactInfo?, section? }` — e.g. "/api/learner/profile". Grade changes go through `GradeChangeCard`. */
   endpoint: string;
   initialContactInfo: string;
   initialSection: string;
-  initialGradeLevel: string;
 }) {
   const router = useRouter();
   const [contactInfo, setContactInfo] = useState(initialContactInfo);
   const [section, setSection] = useState(initialSection);
-  const [gradeLevel, setGradeLevel] = useState(initialGradeLevel);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [contactError, setContactError] = useState("");
@@ -65,14 +61,13 @@ export default function ProfileEditForm({
       const res = await fetch(endpoint, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contactInfo, section, gradeLevel }),
+        body: JSON.stringify({ contactInfo, section }),
       });
       const data = await res.json();
       if (!res.ok && reportServerFieldErrors(validationForm, data)) return;
       if (!res.ok) throw new Error(data.error || "Failed to update profile.");
       setContactInfo(data.contactInfo ?? "");
       setSection(data.section ?? "");
-      if (data.gradeLevel) setGradeLevel(data.gradeLevel);
       setSuccess("Profile updated.");
       router.refresh();
     } catch (err) {
@@ -87,25 +82,6 @@ export default function ProfileEditForm({
       <FeedbackBanner variant="error" message={error || null} />
       <FeedbackBanner variant="success" message={success || null} />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-      <FormField size="md" label="Grade level" required>
-        <select
-          value={gradeLevel}
-          onChange={(e) => setGradeLevel(e.target.value)}
-          className="select select-bordered w-full"
-          required
-        >
-          <option value="" disabled>
-            Select grade
-          </option>
-          {GRADE_LEVELS.map((g) => (
-            <option key={g.value} value={g.value}>
-              {g.label}
-            </option>
-          ))}
-        </select>
-      </FormField>
-
       <FormField size="md" label="Section" required>
         <input
           type="text"
@@ -118,7 +94,6 @@ export default function ProfileEditForm({
           required
         />
       </FormField>
-      </div>
 
       <FormField
         size="md"

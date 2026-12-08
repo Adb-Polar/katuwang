@@ -14,6 +14,12 @@ Short, user-facing record of what changed, newest first. The style follows [Keep
 - Removed 22 security-tooling skills from `.claude/skills/` that were unrelated to Katuwang.
 - Docs checked against the code: role references (super admin, profile pictures, recovery email, account deletion, certificates), auth explanation, CLAUDE.md conventions, chatbot, deployment and stale paths corrected.
 - `.env.example` points to the new setup guide; four code comments now point to decision records instead of deleted plans.
+- Sign-up: when admin approval is on, the applicant now gets an email when their account is approved or declined (with the reason).
+- Class page (tutor and learner): session tests and progress moved under the sessions and roster, removing the large empty gaps.
+- Notifications now open the exact item (request, class, test, report, appeal, contact message); admin lists show just that item with a "Show all" button. Super admins now get admin notifications too.
+- Learner "Upcoming" class tab renamed "Open classes".
+- Tutor topic-certification quizzes are always timed (15 minutes by default); answers save as they are picked, and a late submit grades only answers saved in time.
+- Grade level changes now need admin approval: students send a request from their profile; admins review it under Review → Grade changes ([ADR 0029](docs/decisions/0029-grade-level-changes-need-admin-approval.md)). New table `grade_level_change_requests`.
 
 ## December 2026
 

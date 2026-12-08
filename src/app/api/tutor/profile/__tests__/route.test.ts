@@ -63,6 +63,14 @@ describe("PATCH /api/tutor/profile", () => {
     );
   });
 
+  it("ignores a gradeLevel in the body: grade changes need admin approval", async () => {
+    getServerSessionMock.mockResolvedValue({ user: { id: "u1", role: "STUDENT_TUTOR" } });
+    userUpdate.mockResolvedValue({ contactInfo: null, section: "Bonifacio" });
+    const res = await PATCH(makeRequest({ section: "Bonifacio", gradeLevel: "GRADE_12" }));
+    expect(res.status).toBe(200);
+    expect(userUpdate.mock.calls[0][0].data).toEqual({ section: "Bonifacio" });
+  });
+
   it("updates section only", async () => {
     getServerSessionMock.mockResolvedValue({ user: { id: "u1", role: "STUDENT_TUTOR" } });
     userUpdate.mockResolvedValue({ contactInfo: null, section: "Bonifacio" });

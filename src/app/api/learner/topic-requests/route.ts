@@ -208,7 +208,7 @@ export async function POST(req: NextRequest) {
             directedTutorProfile.userId,
             "TOPIC_REQUEST_DIRECTED",
             `${session.user.anonymousId} directed a topic request to you (${subject}).`,
-            "/tutor/requests"
+            `/tutor/requests/${request.id}`
           );
         }
       }

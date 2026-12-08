@@ -383,7 +383,7 @@ describe("PATCH /api/tutor/classes/[classId]", () => {
       data: { status: "OPEN", fulfilledClass: { disconnect: true } },
     });
     expect(notificationCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ userId: "L1", type: "TOPIC_REQUEST_REOPENED" }) })
+      expect.objectContaining({ data: expect.objectContaining({ userId: "L1", type: "TOPIC_REQUEST_REOPENED", link: "/learner/requests/r1" }) })
     );
   });
 
@@ -405,7 +405,7 @@ describe("PATCH /api/tutor/classes/[classId]", () => {
     expect(notificationCreateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         data: [
-          expect.objectContaining({ userId: "L2", type: "CLASS_COMPLETED" }),
+          expect.objectContaining({ userId: "L2", type: "CLASS_COMPLETED", link: "/learner/classes/c1" }),
           expect.objectContaining({ userId: "L3", type: "CLASS_COMPLETED" }),
         ],
       })
@@ -500,7 +500,7 @@ describe("DELETE /api/tutor/classes/[classId]", () => {
       data: { status: "OPEN", fulfilledClass: { disconnect: true } },
     });
     expect(notificationCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ userId: "L1", type: "TOPIC_REQUEST_REOPENED" }) })
+      expect.objectContaining({ data: expect.objectContaining({ userId: "L1", type: "TOPIC_REQUEST_REOPENED", link: "/learner/requests/r1" }) })
     );
     expect(classDelete).toHaveBeenCalledWith({ where: { id: "c1" } });
   });

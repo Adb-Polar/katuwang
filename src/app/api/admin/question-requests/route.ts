@@ -30,8 +30,11 @@ export async function GET(req: NextRequest) {
       Math.max(1, Number(searchParams.get("pageSize")) || DEFAULT_PAGE_SIZE)
     );
 
+    // A notification link narrows the list to the one request it is about.
+    const focusId = searchParams.get("id")?.slice(0, 64) || null;
     const where: Prisma.QuestionRequestWhereInput = {
       status,
+      ...(focusId ? { id: focusId } : {}),
       ...(subject ? { subject } : {}),
       ...(q
         ? {
