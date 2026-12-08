@@ -28,7 +28,7 @@ The layout follows [Diátaxis](https://diataxis.fr/): each kind of doc has one h
 | A decision, especially one that departs from the thesis | `docs/decisions/NNNN-title.md` (ADR, template in its README) |
 | Work you are about to do | `docs/plans/` (delete it when it ships) |
 | Help for end users | `docs/manual/USER-MANUAL.md` |
-| Thesis material and course deliverables | `docs/thesis/` |
+| Thesis material | `docs/thesis/` (binaries such as slides and PDFs go in the Drive folder linked from `docs/thesis/submissions.md`, not in git) |
 
 Rules:
 

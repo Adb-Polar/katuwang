@@ -10,6 +10,8 @@ Short, user-facing record of what changed, newest first. The style follows [Keep
 
 - Docs restructured: fewer files, one home per topic, numbered decision records, this changelog ([ADR 0028](docs/decisions/0028-docs-layout-diataxis-adrs-changelog.md)).
 - New `pnpm docs:api` (generated route list) and `pnpm docs:check` (broken-link check).
+- Course submissions (slides, PDFs, Word file) moved to Google Drive, linked from `docs/thesis/submissions.md`.
+- Removed 22 security-tooling skills from `.claude/skills/` that were unrelated to Katuwang.
 - `.env.example` points to the new setup guide; four code comments now point to decision records instead of deleted plans.
 
 ## December 2026

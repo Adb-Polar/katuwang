@@ -4,8 +4,7 @@
 
 **What changed from the plan as executed:**
 - **Kept on purpose:**
-  - `docs/thesis/submissions/` (formerly `to-submit/`), because moving it to Drive needs the owner.
-  - `.claude/skills/01–22`, because removing them needs the owner.
+  - Follow-up (same day, owner approved): `docs/thesis/submissions/` moved to Google Drive (link in `docs/thesis/submissions.md`), and the unrelated `.claude/skills/01–22` security skills were removed.
   - `reference/erd/mmd/`, which was made deliberately the day before.
   - `design/round-2`, because `design/STYLEGUIDE.html`, which `globals.css` cites, uses it.
   - `reference/erd.md`, which stays where the Prisma generator writes it.

@@ -205,7 +205,7 @@ opening that image directly.
 
 What's available instead: the project already produced an independent,
 code-accurate Data Flow Diagram for the IT124 Module-01 System Design
-Refinement submission (`docs/thesis/submissions/m01-presentation/assets/DFD.md`),
+Refinement submission (`m01-presentation/assets/DFD.md` in the Drive folder linked from `docs/thesis/submissions.md`),
 with an explicit data-store → Prisma-model map. Current schema: **32
 models, 17 enums**. That DFD is a good candidate to substitute into the
 thesis's system-design chapter in place of the unreadable original — **with
@@ -439,7 +439,7 @@ may ask about it.
     to a "future work" section — they don't exist in the current build.
 13. Replace the unreadable embedded ERD/DFD/Use-Case/Architecture images
     with the project's own already-built, code-accurate DFD
-    (`docs/thesis/submissions/m01-presentation/assets/DFD.md`) — after fixing that
+    (`m01-presentation/assets/DFD.md` in the Drive folder linked from `docs/thesis/submissions.md`) — after fixing that
     DFD's own certification-gate wording (issue #1) so it doesn't just
     relocate the same inconsistency.
 

@@ -12,7 +12,7 @@ docs/
 ├── plans/         active plans only
 ├── testing/       QA checklists
 ├── backlog/       TODO.txt and TOTEST.txt (open items only)
-├── thesis/        thesis, literature map, thesis-vs-build checklist, course deliverables
+├── thesis/        thesis, literature map, thesis-vs-build checklist, link to course deliverables
 └── history/       frozen changes log (Parts 1–130)
 ```
 
@@ -61,5 +61,5 @@ docs/
 | [plans/](plans/) | Active plans: docs restructure, curriculum Phase 2, input-sanitization Low items |
 | [testing/](testing/) | ISO/IEC 25010 QA checklist, field-by-field input validation checklist |
 | [backlog/](backlog/) | `TODO.txt`, `TOTEST.txt` |
-| [thesis/](thesis/) | `thesis.md` (~450 KB; grep it rather than reading it whole), literature map, thesis-vs-code audit, feature checklist, `submissions/` |
+| [thesis/](thesis/) | `thesis.md` (~450 KB; grep it rather than reading it whole), literature map, thesis-vs-code audit, feature checklist, [course submissions](thesis/submissions.md) (in Google Drive) |
 | [history/changes-2026.md](history/changes-2026.md) | The old `Changes.md`, frozen. New entries go in [CHANGELOG.md](../CHANGELOG.md) |

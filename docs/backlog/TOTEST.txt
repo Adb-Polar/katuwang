@@ -663,7 +663,7 @@ Class appeal moved to class detail page (Part 33)
     a "go back to the class page" link instead of the appeal form.
 
 M01 group presentation deck (Part 49)
- [] Open docs/thesis/submissions/m01-presentation/Katuwang_M01_System-Design-Refinement.pptx
+ [] Open m01-presentation/Katuwang_M01_System-Design-Refinement.pptx in the Drive folder (docs/thesis/submissions.md)
     in PowerPoint / Google Slides -> all 16 slides render, no overflow text,
     speaker notes present on slides 1-16.
  [] Architecture (slide 4), Context DFD (slide 10) and Level 1 DFD (slide 11)
