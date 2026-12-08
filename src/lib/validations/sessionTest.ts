@@ -16,7 +16,7 @@ const timeLimitMinutes = z
   .optional();
 
 // One test per ClassSession, served twice (PRE then POST) — so `kind` is NOT a
-// field here; it lives on the attempt. See docs/plans/assessments.md.
+// field here; it lives on the attempt. See docs/decisions/0012-session-pre-post-tests-one-question-set-served-twice-not-two.md.
 
 export const createSessionTestSchema = z.object({
   title: z

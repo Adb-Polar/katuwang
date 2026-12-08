@@ -42,7 +42,7 @@ export type NotificationType =
   | "SESSION_PRETEST_TAKEN"
   // admin recommends a specific class to a learner (learner-facing). NOT the
   // same as the chatbot's learner-initiated "recommend classes" feature in
-  // src/lib/chatbot/recommend.ts — see docs/reference/decisions.md.
+  // src/lib/chatbot/recommend.ts — see docs/decisions/README.md.
   | "CLASS_RECOMMENDED_BY_ADMIN"
   // profile picture moderation (user-facing)
   | "PROFILE_PICTURE_WARNING"

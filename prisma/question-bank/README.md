@@ -2,7 +2,7 @@
 
 This directory preserves the older 2,700-question bank from the certificate feature branch for source history and regression tests. Its frozen reference catalog is `src/lib/approvedSubjectCatalog.json`. It is not the active 292-topic catalog.
 
-The current bank is `prisma/data/questions/question-bank.json`: 5,840 questions, 20 for each canonical topic. See [QUESTION_BANK.md](../../QUESTION_BANK.md) for validation, review status, and safe import commands.
+The current bank is `prisma/data/questions/question-bank.json`: 5,840 questions, 20 for each canonical topic. See [QUESTION_BANK.md](../../docs/reference/curriculum/QUESTION_BANK.md) for validation, review status, and safe import commands.
 
 ```sh
 pnpm questions:validate

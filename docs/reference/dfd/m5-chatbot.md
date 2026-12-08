@@ -1,6 +1,6 @@
 # DFD — Module 5: Answer Chatbot Questions
 
-Process 5.0 is the in-portal assistant. It is deterministic: no LLM and no outside NLP service. A message is tokenised, checked against a fixed intent catalogue (`src/lib/chatbot/intents.ts`) and FAQ list (`src/lib/chatbot/faq.ts`), and answered with a predefined reply. The one data-driven reply is the learner class recommendation, which ranks live classes. Messages that match nothing are logged so admins can grow the FAQ. Routes: `POST /api/chatbot` (any signed-in role; the widget is mounted only in the learner and tutor portals, so admins have no chat widget) and `GET /api/admin/chatbot-misses` (admin review of logged misses). Background: [`../chatbot.md`](../chatbot.md).
+Process 5.0 is the in-portal assistant. It is deterministic: no LLM and no outside NLP service. A message is tokenised, checked against a fixed intent catalogue (`src/lib/chatbot/intents.ts`) and FAQ list (`src/lib/chatbot/faq.ts`), and answered with a predefined reply. The one data-driven reply is the learner class recommendation, which ranks live classes. Messages that match nothing are logged so admins can grow the FAQ. Routes: `POST /api/chatbot` (any signed-in role; the widget is mounted only in the learner and tutor portals, so admins have no chat widget) and `GET /api/admin/chatbot-misses` (admin review of logged misses). Background: [`../chatbot.md`](../../explanation/chatbot.md).
 
 ## Level 2 — 5.0 Answer Chatbot Questions
 

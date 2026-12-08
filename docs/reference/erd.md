@@ -7,7 +7,7 @@ ADMIN ADMIN
 STUDENT_TUTOR STUDENT_TUTOR
 STUDENT_LEARNER STUDENT_LEARNER
         }
-
+    
 
 
         AccountStatus {
@@ -17,7 +17,7 @@ BANNED BANNED
 PENDING PENDING
 DECLINED DECLINED
         }
-
+    
 
 
         GradeLevel {
@@ -28,7 +28,7 @@ GRADE_10 GRADE_10
 GRADE_11 GRADE_11
 GRADE_12 GRADE_12
         }
-
+    
 
 
         QualificationReviewStatus {
@@ -36,14 +36,14 @@ GRADE_12 GRADE_12
 DEMO DEMO
 APPROVED APPROVED
         }
-
+    
 
 
         CertificationApprovalMethod {
             ASSESSMENT ASSESSMENT
 MANUAL MANUAL
         }
-
+    
 
 
         TopicCertificationStatus {
@@ -51,7 +51,7 @@ MANUAL MANUAL
 CERTIFIED CERTIFIED
 REJECTED REJECTED
         }
-
+    
 
 
         ClassStatus {
@@ -61,7 +61,7 @@ CANCELLED CANCELLED
 SUSPENDED SUSPENDED
 BANNED BANNED
         }
-
+    
 
 
         ClassAppealStatus {
@@ -69,7 +69,7 @@ BANNED BANNED
 APPROVED APPROVED
 REJECTED REJECTED
         }
-
+    
 
 
         ReportTargetType {
@@ -77,7 +77,7 @@ REJECTED REJECTED
 CLASS CLASS
 LEARNER LEARNER
         }
-
+    
 
 
         ReportStatus {
@@ -85,7 +85,7 @@ LEARNER LEARNER
 RESOLVED RESOLVED
 DISMISSED DISMISSED
         }
-
+    
 
 
         ReportViolationType {
@@ -106,7 +106,7 @@ DISRUPTIVE_BEHAVIOR DISRUPTIVE_BEHAVIOR
 REPEATED_ABSENCE REPEATED_ABSENCE
 ACADEMIC_DISHONESTY ACADEMIC_DISHONESTY
         }
-
+    
 
 
         SessionStatus {
@@ -114,7 +114,7 @@ ACADEMIC_DISHONESTY ACADEMIC_DISHONESTY
 COMPLETED COMPLETED
 CANCELLED CANCELLED
         }
-
+    
 
 
         TopicRequestStatus {
@@ -124,7 +124,7 @@ ENROLLED ENROLLED
 FULFILLED FULFILLED
 CANCELLED CANCELLED
         }
-
+    
 
 
         AssessmentAttemptStatus {
@@ -132,7 +132,7 @@ CANCELLED CANCELLED
 PASSED PASSED
 FAILED FAILED
         }
-
+    
 
 
         QuestionRequestStatus {
@@ -140,14 +140,14 @@ FAILED FAILED
 RESOLVED RESOLVED
 DISMISSED DISMISSED
         }
-
+    
 
 
         QuestionOrigin {
             BANK BANK
 TUTOR TUTOR
         }
-
+    
 
 
         SessionTestStatus {
@@ -155,21 +155,21 @@ TUTOR TUTOR
 PUBLISHED PUBLISHED
 CLOSED CLOSED
         }
-
+    
 
 
         SessionTestKind {
             PRE PRE
 POST POST
         }
-
+    
 
 
         SessionTestAttemptStatus {
             IN_PROGRESS IN_PROGRESS
 SUBMITTED SUBMITTED
         }
-
+    
 
 
         CertificateEmailStatus {
@@ -178,14 +178,14 @@ PROCESSING PROCESSING
 SENT SENT
 FAILED FAILED
         }
-
+    
 
 
         QualificationApprovalMethod {
             QUALIFIED_REVIEW QUALIFIED_REVIEW
 ADMIN_APPROVAL ADMIN_APPROVAL
         }
-
+    
 
 
         ContactCategory {
@@ -194,89 +194,89 @@ SUSPENSION_OR_BAN SUSPENSION_OR_BAN
 REGISTRATION REGISTRATION
 OTHER OTHER
         }
-
+    
 
 
         ContactMessageStatus {
             OPEN OPEN
 HANDLED HANDLED
         }
-
+    
   "users" {
     String id "🗝️"
-    String anonymousId
-    String firstName
-    String lastName
-    String email
-    String password
-    Int sessionVersion
+    String anonymousId 
+    String firstName 
+    String lastName 
+    String email 
+    String password 
+    Int sessionVersion 
     String recoveryEmail "❓"
     DateTime recoveryEmailVerifiedAt "❓"
-    Role role
-    GradeLevel gradeLevel
-    String section
+    Role role 
+    GradeLevel gradeLevel 
+    String section 
     String studentIdNumber "❓"
     String adviserTeacherName "❓"
     String contactInfo "❓"
-    Boolean consentGiven
-    AccountStatus status
+    Boolean consentGiven 
+    AccountStatus status 
     String statusReason "❓"
     DateTime statusUpdatedAt "❓"
     DateTime statusExpiresAt "❓"
-    DateTime createdAt
-    DateTime updatedAt
+    DateTime createdAt 
+    DateTime updatedAt 
     DateTime emailVerifiedAt "❓"
     String image "❓"
     String imageKey "❓"
-    Boolean profilePictureLocked
+    Boolean profilePictureLocked 
     DateTime profilePictureUpdatedAt "❓"
     }
-
+  
 
   "password_reset_tokens" {
     String id "🗝️"
-    String userId
-    String tokenHash
-    DateTime expiresAt
+    String userId 
+    String tokenHash 
+    DateTime expiresAt 
     DateTime usedAt "❓"
-    DateTime createdAt
+    DateTime createdAt 
     }
-
+  
 
   "verification_tokens" {
     String id "🗝️"
-    String userId
-    String tokenHash
-    DateTime expiresAt
+    String userId 
+    String tokenHash 
+    DateTime expiresAt 
     DateTime usedAt "❓"
-    DateTime createdAt
+    DateTime createdAt 
     }
-
+  
 
   "recovery_email_tokens" {
     String id "🗝️"
-    String userId
-    String email
-    String tokenHash
-    DateTime expiresAt
+    String userId 
+    String email 
+    String tokenHash 
+    DateTime expiresAt 
     DateTime usedAt "❓"
-    DateTime createdAt
+    DateTime createdAt 
     }
-
+  
 
   "tutor_profiles" {
     String id "🗝️"
-    String userId
+    String userId 
     }
-
+  
 
   "topic_certifications" {
     String id "🗝️"
-    String tutorProfileId
-    String subject
-    String topic
-    TopicCertificationStatus status
-    DateTime requestedAt
+    String tutorProfileId 
+    String subject 
+    String topic 
+    TopicCertificationStatus status 
+    DateTime requestedAt 
     DateTime certifiedAt "❓"
     DateTime reviewedAt "❓"
     String reviewNote "❓"
@@ -284,186 +284,186 @@ HANDLED HANDLED
     String approvalEvidence "❓"
     String qualifyingAttemptId "❓"
     }
-
+  
 
   "id_counters" {
     String role "🗝️"
-    Int count
+    Int count 
     }
-
+  
 
   "subjects" {
     Json gradeLevels "❓"
     String id "🗝️"
-    String slug
-    String name
-    Int order
-    Boolean active
-    DateTime createdAt
-    DateTime updatedAt
+    String slug 
+    String name 
+    Int order 
+    Boolean active 
+    DateTime createdAt 
+    DateTime updatedAt 
     Json curriculum "❓"
     }
-
+  
 
   "topics" {
     Json gradeLevels "❓"
     String id "🗝️"
-    String subjectId
-    String name
-    Int order
-    Boolean active
-    DateTime createdAt
+    String subjectId 
+    String name 
+    Int order 
+    Boolean active 
+    DateTime createdAt 
     Json curriculum "❓"
     }
-
+  
 
   "tutor_classes" {
     DateTime completedAt "❓"
     String id "🗝️"
-    String code
-    String tutorProfileId
-    String subject
+    String code 
+    String tutorProfileId 
+    String subject 
     GradeLevel gradeLevel "❓"
     String description "❓"
-    Int maxStudents
+    Int maxStudents 
     String building "❓"
     String room "❓"
     String meetingLink "❓"
-    Boolean published
-    ClassStatus status
+    Boolean published 
+    ClassStatus status 
     String suspendedReason "❓"
     DateTime suspendedUntil "❓"
-    DateTime createdAt
-    DateTime updatedAt
+    DateTime createdAt 
+    DateTime updatedAt 
     }
-
+  
 
   "class_topics" {
     String id "🗝️"
-    String classId
-    String topic
+    String classId 
+    String topic 
     }
-
+  
 
   "class_sessions" {
     String id "🗝️"
-    String classId
-    String topic
-    DateTime scheduledAt
-    Int duration
-    SessionStatus status
-    DateTime createdAt
-    DateTime updatedAt
+    String classId 
+    String topic 
+    DateTime scheduledAt 
+    Int duration 
+    SessionStatus status 
+    DateTime createdAt 
+    DateTime updatedAt 
     }
-
+  
 
   "class_enrollments" {
     String id "🗝️"
-    String classId
-    String learnerId
-    DateTime enrolledAt
+    String classId 
+    String learnerId 
+    DateTime enrolledAt 
     DateTime withdrawnAt "❓"
     }
-
+  
 
   "topic_requests" {
     String id "🗝️"
-    String learnerId
-    String subject
-    GradeLevel gradeLevel
+    String learnerId 
+    String subject 
+    GradeLevel gradeLevel 
     String note "❓"
-    TopicRequestStatus status
+    TopicRequestStatus status 
     String fulfilledClassId "❓"
     String directedTutorProfileId "❓"
-    DateTime createdAt
-    DateTime updatedAt
-    DateTime expiresAt
-    DateTime lastSubmittedAt
+    DateTime createdAt 
+    DateTime updatedAt 
+    DateTime expiresAt 
+    DateTime lastSubmittedAt 
     }
-
+  
 
   "topic_request_history" {
     String id "🗝️"
-    String requestId
+    String requestId 
     String actorId "❓"
-    String eventType
-    DateTime createdAt
+    String eventType 
+    DateTime createdAt 
     Json before "❓"
-    Json after
+    Json after 
     }
-
+  
 
   "topic_request_topics" {
     String id "🗝️"
-    String requestId
-    String topic
+    String requestId 
+    String topic 
     }
-
+  
 
   "topic_request_slots" {
     String date "❓"
     String id "🗝️"
-    String requestId
-    String day
-    String startTime
-    String endTime
+    String requestId 
+    String day 
+    String startTime 
+    String endTime 
     }
-
+  
 
   "class_recommendations" {
     String id "🗝️"
-    String classId
-    String learnerId
-    String adminId
+    String classId 
+    String learnerId 
+    String adminId 
     String note "❓"
-    DateTime createdAt
+    DateTime createdAt 
     DateTime dismissedAt "❓"
     }
-
+  
 
   "audit_logs" {
     String id "🗝️"
-    String adminId
-    String action
-    String targetType
-    String targetId
+    String adminId 
+    String action 
+    String targetType 
+    String targetId 
     String reason "❓"
-    DateTime createdAt
+    DateTime createdAt 
     }
-
+  
 
   "platform_settings" {
     String key "🗝️"
-    String value
-    DateTime updatedAt
+    String value 
+    DateTime updatedAt 
     }
-
+  
 
   "seed_data_rebuilds" {
     String id "🗝️"
-    String revision
-    String adminId
-    String reason
-    Bytes backup
-    String backupSha256
-    Json summary
-    DateTime createdAt
+    String revision 
+    String adminId 
+    String reason 
+    Bytes backup 
+    String backupSha256 
+    Json summary 
+    DateTime createdAt 
     }
-
+  
 
   "assessment_questions" {
     String id "🗝️"
-    String subject
-    String topic
-    String prompt
+    String subject 
+    String topic 
+    String prompt 
     String explanation "❓"
-    Boolean active
-    QuestionOrigin origin
-    String createdById
+    Boolean active 
+    QuestionOrigin origin 
+    String createdById 
     String ownerTutorProfileId "❓"
     DateTime lockedAt "❓"
-    Int version
-    QualificationReviewStatus reviewStatus
+    Int version 
+    QualificationReviewStatus reviewStatus 
     QualificationApprovalMethod qualificationApprovalMethod "❓"
     DateTime qualificationReviewedAt "❓"
     String qualificationReviewerId "❓"
@@ -471,220 +471,220 @@ HANDLED HANDLED
     String qualificationEvidence "❓"
     String qualificationReviewerCredentials "❓"
     String previousVersionId "❓"
-    DateTime createdAt
-    DateTime updatedAt
+    DateTime createdAt 
+    DateTime updatedAt 
     }
-
+  
 
   "assessment_options" {
     String id "🗝️"
-    String questionId
-    String text
-    Boolean isCorrect
-    Int position
+    String questionId 
+    String text 
+    Boolean isCorrect 
+    Int position 
     }
-
+  
 
   "assessment_attempts" {
     String id "🗝️"
-    String tutorProfileId
-    String subject
-    String topic
-    Int attemptNo
-    AssessmentAttemptStatus status
-    Boolean certificationEligible
-    Int questionCount
-    Int correctCount
-    Int scorePercent
-    Int passPercent
-    DateTime startedAt
+    String tutorProfileId 
+    String subject 
+    String topic 
+    Int attemptNo 
+    AssessmentAttemptStatus status 
+    Boolean certificationEligible 
+    Int questionCount 
+    Int correctCount 
+    Int scorePercent 
+    Int passPercent 
+    DateTime startedAt 
     DateTime submittedAt "❓"
     Int timeLimitMinutes "❓"
     }
-
+  
 
   "assessment_attempt_items" {
     String id "🗝️"
-    String attemptId
-    String questionId
-    Int position
+    String attemptId 
+    String questionId 
+    Int position 
     String selectedOptionId "❓"
     Boolean isCorrect "❓"
     }
-
+  
 
   "question_requests" {
     String id "🗝️"
-    String tutorProfileId
-    String subject
-    String topic
+    String tutorProfileId 
+    String subject 
+    String topic 
     String note "❓"
-    QuestionRequestStatus status
+    QuestionRequestStatus status 
     String resolvedById "❓"
     DateTime resolvedAt "❓"
     String resolutionNote "❓"
-    DateTime createdAt
-    DateTime updatedAt
+    DateTime createdAt 
+    DateTime updatedAt 
     }
-
+  
 
   "notifications" {
     String id "🗝️"
-    String userId
-    String type
-    String message
+    String userId 
+    String type 
+    String message 
     String link "❓"
     DateTime readAt "❓"
-    DateTime createdAt
+    DateTime createdAt 
     }
-
+  
 
   "chatbot_misses" {
     String id "🗝️"
-    String message
-    Role role
+    String message 
+    Role role 
     String userId "❓"
-    DateTime createdAt
+    DateTime createdAt 
     }
-
+  
 
   "class_appeals" {
     String id "🗝️"
-    String classId
-    String tutorProfileId
-    String reason
-    ClassAppealStatus status
+    String classId 
+    String tutorProfileId 
+    String reason 
+    ClassAppealStatus status 
     String reviewNote "❓"
     String reviewedById "❓"
     DateTime reviewedAt "❓"
-    DateTime createdAt
+    DateTime createdAt 
     }
-
+  
 
   "reports" {
     String id "🗝️"
-    String reporterId
-    ReportTargetType targetType
+    String reporterId 
+    ReportTargetType targetType 
     String reportedTutorProfileId "❓"
     String classId "❓"
     String reportedLearnerId "❓"
     String details "❓"
-    ReportStatus status
+    ReportStatus status 
     String resolutionNote "❓"
     String reviewedById "❓"
     DateTime reviewedAt "❓"
-    DateTime createdAt
+    DateTime createdAt 
     }
-
+  
 
   "report_violations" {
     String id "🗝️"
-    String reportId
-    ReportViolationType type
+    String reportId 
+    ReportViolationType type 
     }
-
+  
 
   "session_tests" {
     String id "🗝️"
-    String sessionId
-    String title
+    String sessionId 
+    String title 
     String instructions "❓"
     Int timeLimitMinutes "❓"
-    SessionTestStatus status
+    SessionTestStatus status 
     DateTime publishedAt "❓"
     DateTime pretestClosedAt "❓"
     DateTime posttestOpenedAt "❓"
     DateTime closedAt "❓"
-    DateTime createdAt
-    DateTime updatedAt
+    DateTime createdAt 
+    DateTime updatedAt 
     }
-
+  
 
   "session_test_questions" {
     String id "🗝️"
-    String sessionTestId
-    String questionId
-    Int position
+    String sessionTestId 
+    String questionId 
+    Int position 
     }
-
+  
 
   "session_test_attempts" {
     String id "🗝️"
-    String sessionTestId
-    String learnerId
-    SessionTestKind kind
-    SessionTestAttemptStatus status
-    Int totalQuestions
-    Int correctCount
-    Int scorePercent
-    DateTime startedAt
+    String sessionTestId 
+    String learnerId 
+    SessionTestKind kind 
+    SessionTestAttemptStatus status 
+    Int totalQuestions 
+    Int correctCount 
+    Int scorePercent 
+    DateTime startedAt 
     DateTime submittedAt "❓"
     Int timeLimitMinutes "❓"
     }
-
+  
 
   "session_test_attempt_items" {
     String id "🗝️"
-    String attemptId
-    String questionId
-    Int position
+    String attemptId 
+    String questionId 
+    Int position 
     String selectedOptionId "❓"
     Boolean isCorrect "❓"
     }
-
+  
 
   "recovery_challenges" {
     String id "🗝️"
-    String userId
-    String tokenHash
-    String purpose
-    String email
+    String userId 
+    String tokenHash 
+    String purpose 
+    String email 
     String codeHash "❓"
-    Int attempts
+    Int attempts 
     DateTime verifiedAt "❓"
     DateTime usedAt "❓"
-    DateTime expiresAt
-    DateTime createdAt
+    DateTime expiresAt 
+    DateTime createdAt 
     }
-
+  
 
   "completion_certificates" {
     String id "🗝️"
-    String certificateNumber
-    String learnerId
-    String tutorId
-    String classId
-    String learnerName
-    String tutorName
-    String subjectName
-    String classCode
-    DateTime completedAt
-    DateTime issuedAt
+    String certificateNumber 
+    String learnerId 
+    String tutorId 
+    String classId 
+    String learnerName 
+    String tutorName 
+    String subjectName 
+    String classCode 
+    DateTime completedAt 
+    DateTime issuedAt 
     Bytes pdf "❓"
-    CertificateEmailStatus emailStatus
+    CertificateEmailStatus emailStatus 
     DateTime emailSentAt "❓"
-    Int attempts
+    Int attempts 
     DateTime nextAttemptAt "❓"
     String leaseToken "❓"
     DateTime leaseExpiresAt "❓"
     String lastError "❓"
-    DateTime createdAt
-    DateTime updatedAt
+    DateTime createdAt 
+    DateTime updatedAt 
     }
-
+  
 
   "contact_messages" {
     String id "🗝️"
-    String name
-    String email
-    ContactCategory category
-    String message
-    ContactMessageStatus status
+    String name 
+    String email 
+    ContactCategory category 
+    String message 
+    ContactMessageStatus status 
     String handledById "❓"
     DateTime handledAt "❓"
-    DateTime createdAt
+    DateTime createdAt 
     }
-
+  
     "users" |o--|| "Role" : "enum:role"
     "users" |o--|| "GradeLevel" : "enum:gradeLevel"
     "users" |o--|| "AccountStatus" : "enum:status"

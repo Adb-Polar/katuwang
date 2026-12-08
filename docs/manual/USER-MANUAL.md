@@ -7,9 +7,9 @@ ask for help on a topic; **administrators** keep the platform safe and running.
 Nothing on Katuwang costs money.
 
 This manual is written for end users and reflects the app as currently built on
-`docs/erd-dfd-per-modules` (Changes.md up to Part 121). Sources:
-`docs/roles/*.md`, `docs/reference/decisions.md`, `docs/reference/password-recovery.md`,
-`docs/features/completion-certificates.md`, `Changes.md` Parts 86–119, and the code
+`docs/erd-dfd-per-modules` (changes-2026.md up to Part 121). Sources:
+`docs/reference/roles/*.md`, `docs/decisions/README.md`, `docs/explanation/password-recovery.md`,
+`docs/explanation/certificates.md`, `docs/history/changes-2026.md` Parts 86–119, and the code
 (portal sidebars in `src/app/{learner,tutor,admin}/layout.tsx`, forms, and
 settings). Where a doc and the code disagreed, the code was followed.
 

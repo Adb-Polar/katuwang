@@ -5,11 +5,11 @@
 ---
 ### 📚 Context & Reference Docs — read before assuming scope
 
-- **Start with [`docs/reference/project-overview.md`](docs/reference/project-overview.md)** for domain/business context (what Katuwang is, TRIS background, the 3 roles, the RA 10173 double-blind anonymity mandate, the six modules, domain vocabulary). It's the digest of the full capstone thesis at `docs/reference/thesis.md` — that file is ~450KB; do not read it wholesale, use targeted `grep`/offset reads if you need the source text.
-- **Check [`docs/reference/decisions.md`](docs/reference/decisions.md) before flagging anything as a "missing feature."** The thesis doc is a historical proposal snapshot, not a live spec — the running app has deliberately diverged from it in places (e.g. 3 roles only, no "Teacher Moderator"). This file is the authoritative record of those divergences and wins over the thesis text when they conflict.
-- **[`docs/reference/feature-checklist.md`](docs/reference/feature-checklist.md)** tracks thesis-spec vs. actual build status per module — update it when a module's status changes.
-- **[`docs/roles/{LEARNER,TUTOR,ADMIN}.md`](docs/roles/)** are the per-role feature + API reference — check the relevant one before building/changing anything in that role's portal.
-- **[`docs/README.md`](docs/README.md)** indexes everything else (plans, ERD, theme tokens, auth build guide).
+- **Start with [`docs/explanation/project-overview.md`](docs/explanation/project-overview.md)** for domain/business context (what Katuwang is, TRIS background, the 3 roles, the RA 10173 double-blind anonymity mandate, the six thesis modules plus the shared curriculum catalog, domain vocabulary). It's the digest of the full capstone thesis at `docs/thesis/thesis.md` — that file is ~450KB; do not read it wholesale, use targeted `grep`/offset reads if you need the source text.
+- **Check [`docs/decisions/`](docs/decisions/README.md) before flagging anything as a "missing feature."** The thesis doc is a historical proposal snapshot, not a live spec — the running app has deliberately diverged from it in places (e.g. 3 roles only, no "Teacher Moderator"). These numbered decision records (ADRs) are the authoritative record of those divergences and win over the thesis text when they conflict.
+- **[`docs/thesis/feature-checklist.md`](docs/thesis/feature-checklist.md)** tracks thesis-spec vs. actual build status per module — update it when a module's status changes.
+- **[`docs/reference/roles/{LEARNER,TUTOR,ADMIN}.md`](docs/reference/roles/)** are the per-role feature + API reference — check the relevant one before building/changing anything in that role's portal. [`docs/reference/api.md`](docs/reference/api.md) lists every route (generated — run `pnpm docs:api`, don't hand-edit).
+- **[`docs/README.md`](docs/README.md)** indexes everything else; **[`CONTRIBUTING.md`](CONTRIBUTING.md)** says where a new doc belongs.
 
 ### Warning
 - Only commit when told
@@ -17,11 +17,12 @@
 - If asked to commit ask for confirmation
 - database modification needs confirmation
 - tables should be normalize 3NF
-- every plan should be written on /docs/plans/{plan overview name}.md
-- All changes must be logged on Changes.md
-- When a `docs/backlog/TODO.txt` item is finished, **delete** its lines from `docs/backlog/TODO.txt` — do not leave it in place annotated with "DONE". The Changes.md entry is the permanent record.
-- Every change must also update `docs/backlog/TOTEST.txt`: add a `[ ]` line for anything that needs manual/in-app verification (something tests don't cover — a UI flow, a redirect, a schedule/permission edge case). Tick `[Good]` / note findings when verified. Skip only for pure docs changes.
-- When a decision diverges from the thesis reference doc (a role, a feature, a scope cut), log it in `docs/reference/decisions.md` and update `docs/reference/feature-checklist.md` in the same change — don't let them go stale
+- every plan should be written on /docs/plans/{plan overview name}.md — and **deleted once it ships** (its outcome goes in `CHANGELOG.md`, any lasting "why" in a decision record). `docs/plans/` holds active plans only.
+- All changes must be logged in `CHANGELOG.md`: one line under the current month saying what changed. Details (files, checks, reasoning) go in the commit message. `docs/history/changes-2026.md` is the frozen old `Changes.md` — never append to it.
+- When a `docs/backlog/TODO.txt` item is finished, **delete** its lines from `docs/backlog/TODO.txt` — do not leave it in place annotated with "DONE". The CHANGELOG entry is the permanent record.
+- Every change must also update `docs/backlog/TOTEST.txt`: add a `[ ]` line for anything that needs manual/in-app verification (something tests don't cover — a UI flow, a redirect, a schedule/permission edge case). When an item is verified, **remove** it (TOTEST holds open items only). Skip only for pure docs changes.
+- When a decision diverges from the thesis reference doc (a role, a feature, a scope cut), add a decision record in `docs/decisions/` (template in its README) and update `docs/thesis/feature-checklist.md` in the same change — don't let them go stale
+- Docs follow [`CONTRIBUTING.md`](CONTRIBUTING.md): one home per fact, update docs in the same change as the code, run `pnpm docs:check` (and `pnpm docs:api` when routes change).
 - Commit when a feature is implemented, no errors ,test passed and 100% working
 ## 🚀 Common Commands
 
@@ -80,8 +81,7 @@ katuwang/
 │   └── seed.ts               # Database seeding script
 ├── src/
 │   ├── app/                  # Next.js App Router (pages & route handlers)
-│   │   ├── api/              # Route Handlers (admin/, tutor/, learner/, auth/,
-│   │   │                     #   classes/, chatbot/, notifications/, search/, register/)
+│   │   ├── api/              # Route Handlers, 18 groups — full list in docs/reference/api.md
 │   │   ├── admin/            # Administrator portal (/admin/**)
 │   │   ├── tutor/            # Student Tutor portal (/tutor/**)
 │   │   ├── learner/          # Student Learner portal (/learner/**)
@@ -112,7 +112,7 @@ katuwang/
 │   │   ├── settings.ts       # PlatformSetting reads (getSetting/getAssessmentConfig)
 │   │   ├── subjects.ts       # Subject/Topic catalogue reads (subjectExists/topicExists)
 │   │   ├── auditLog.ts       # Admin moderation audit-log helpers
-│   │   ├── mail.ts           # Nodemailer/SMTP sender (console fallback if unset)
+│   │   ├── mail.ts           # Brevo / Resend (HTTPS) or SMTP sender; logs instead when unconfigured
 │   │   ├── chatbot/          # Deterministic intent classifier + FAQ + recommend engine
 │   │   └── validations/      # Zod validation schemas (auth, classes, assessment, chatbot, …)
 │   ├── proxy.ts              # NextAuth middleware route guards (RBAC)
@@ -130,7 +130,7 @@ The system supports three distinct roles (`Role` enum in Prisma):
 2. **`STUDENT_TUTOR`** ➔ Access to `/tutor`: apply for subjects, take topic-certification quizzes, create/manage classes and sessions, build session pre/post-tests, accept topic requests, appeal class moderation.
 3. **`ADMIN`** ➔ Access to `/admin`: manage users/registrations, moderate classes and abuse reports, maintain the subject/topic catalogue and question bank, review certifications, configure platform settings, view analytics and the audit log.
 
-See `docs/roles/{LEARNER,TUTOR,ADMIN}.md` for the full feature + API reference per role.
+See `docs/reference/roles/{LEARNER,TUTOR,ADMIN}.md` for the full feature + API reference per role.
 
 - Route protection is enforced at the network edge via `src/proxy.ts` (NextAuth middleware).
 - `/dashboard` acts as an automated dispatcher that resolves the user's session role and redirects them to their respective portal.

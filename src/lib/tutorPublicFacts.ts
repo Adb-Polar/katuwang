@@ -21,7 +21,7 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 
 /**
  * What a learner may know about a tutor besides the anonymous ID: school placement and
- * teaching activity. Never a name, email, contact detail or LRN — see docs/reference/decisions.md
+ * teaching activity. Never a name, email, contact detail or LRN — see docs/decisions/README.md
  * ("Tutor grade level and section are shown to learners").
  */
 export function tutorPublicFacts(input: TutorPublicFactsInput): TutorFact[] {

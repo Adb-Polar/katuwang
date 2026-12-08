@@ -145,14 +145,14 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     answer:
       "If the platform has registration approval turned on, new accounts start as PENDING until an admin reviews them. You'll be able to sign in once approved.",
     keywords: ["pending", "approval", "wait", "register", "sign", "review"],
-  }, // docs/roles/ADMIN.md — requireRegistrationApproval / PENDING
+  }, // docs/reference/roles/ADMIN.md — requireRegistrationApproval / PENDING
   {
     id: "faq_declined",
     question: "My registration was declined — what now?",
     answer:
       "A declined account can't sign in; trying to will take you to a screen showing the admin's decline reason. Contact your school/TRIS coordinator if you think this was a mistake.",
     keywords: ["declined", "decline", "rejected", "registration", "reason"],
-  }, // docs/roles/ADMIN.md — DECLINED status, /account-declined
+  }, // docs/reference/roles/ADMIN.md — DECLINED status, /account-declined
   {
     id: "faq_class_capacity",
     question: "Is there a limit to how many learners can join a class?",
@@ -160,7 +160,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
       "Yes — every class has a maximum capacity the tutor sets when creating it. Once it's full you can't enrol; a tutor also can't lower capacity below the class's current enrolment.",
     keywords: ["capacity", "limit", "full", "size", "max", "seat", "many", "class"],
     roles: [LEARNER, TUTOR],
-  }, // docs/roles/TUTOR.md — capacity, "cannot reduce below enrollment"
+  }, // docs/reference/roles/TUTOR.md — capacity, "cannot reduce below enrollment"
   {
     id: "faq_multi_topic_class",
     question: "Can one class cover more than one topic or meeting?",
@@ -168,14 +168,14 @@ export const FAQ_ENTRIES: FaqEntry[] = [
       "Yes. A class is a course container that can hold multiple sessions on different days, each tackling one of the class's topics — one roster, several meetings, instead of a new class per topic.",
     keywords: ["multiple", "topic", "session", "meeting", "part", "course"],
     roles: [TUTOR],
-  }, // docs/roles/TUTOR.md — TutorClass = course container w/ multiple sessions
+  }, // docs/reference/roles/TUTOR.md — TutorClass = course container w/ multiple sessions
   {
     id: "faq_update_grade_section",
     question: "Can I update my grade level or section?",
     answer:
       "Section is self-editable from your Profile. Grade level is admin-managed (it feeds grade/section filters elsewhere) — ask an admin if it needs to change.",
     keywords: ["grade", "section", "update", "change", "profile", "edit"],
-  }, // docs/roles/LEARNER.md & TUTOR.md — Profile self-editable fields
+  }, // docs/reference/roles/LEARNER.md & TUTOR.md — Profile self-editable fields
   {
     id: "faq_account_deletion",
     question: "Can I delete my account or my data?",

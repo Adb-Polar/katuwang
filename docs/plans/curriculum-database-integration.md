@@ -11,7 +11,7 @@
 
 Katuwang's data layer uses **Next.js 16, TypeScript, Prisma ORM (v7.8.0), and MariaDB/MySQL**.
 
-Following the architectural decision documented in `docs/plans/subject-topic-management.md` (Path B):
+Following the architectural decision documented in `docs/decisions/0005-subjects-topics-compile-time-enum-admin-editable-tables.md` (Path B):
 1. **Catalog Tables:** The taxonomy is backed by `Subject` and `Topic` tables in the database:
    - `Subject`: `id`, `slug` (`@unique`), `name` (`@unique`), `order`, `active`, `createdAt`, `updatedAt`, `topics Topic[]`.
    - `Topic`: `id`, `subjectId`, `name`, `order`, `active`, `createdAt`, `subject Subject` (`@@unique([subjectId, name])`, `@@index([subjectId, active])`).

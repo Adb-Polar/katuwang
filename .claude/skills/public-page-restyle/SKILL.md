@@ -13,7 +13,7 @@ other page. The output the user expects, in order:
 2. **Proposed fixes**, page by page.
 3. **The restyle**, built on the shared public pieces — only after the user agrees, unless they
    already asked for the change outright.
-4. **Verification and the project's paperwork** (Changes.md, TOTEST, plan doc).
+4. **Verification and the project's paperwork** (CHANGELOG.md, TOTEST, plan doc).
 
 Read `references/theme.md` before step 3; it lists every token, class and component to reuse.
 Read `references/unslop-rubric.md` for step 1.
@@ -139,8 +139,8 @@ Use what already exists; don't fork the theme.
 - In the browser at desktop and 375px for every touched route: only the two Plex families render
   (walk the text nodes' computed `font-family`), primary buttons resolve to the brand blue, no
   horizontal scroll, no console/server errors, the landing page unchanged.
-- Project rules: log in `Changes.md`; add `[ ]` lines to `docs/backlog/TOTEST.txt` for anything
-  not verified (and `[Good]` for what was); update `docs/reference/decisions.md` +
+- Project rules: log in `CHANGELOG.md`; add `[ ]` lines to `docs/backlog/TOTEST.txt` for anything
+  not verified (and `[Good]` for what was); update `docs/decisions/README.md` +
   `feature-checklist.md` only if the change diverges from the thesis. Commit and push only when
   the user says so, and confirm before committing.
 

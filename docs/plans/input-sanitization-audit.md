@@ -1,6 +1,6 @@
 # Input Sanitization & Validation Audit
 
-**Status:** The **High and Medium** gaps are fixed (2026-11-18, Changes.md Part 91): U1, T1, A1, A4, A6, X2, X6, X7. **Low** gaps are still open and await a decision. See [Fix candidates](#fix-candidates).
+**Status:** The **High and Medium** gaps are fixed (2026-11-18, changes-2026.md Part 91): U1, T1, A1, A4, A6, X2, X6, X7. **Low** gaps are still open and await a decision. See [Fix candidates](#fix-candidates).
 **Date:** 2026-11-18
 **Audited revision:** `origin/develop` @ `774ab11`.
 

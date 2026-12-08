@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 // The landing page's "katuwang-public" palette and IBM Plex (Serif for headings and IDs, Sans for
-// everything else); see docs/plans/portal-landing-theme.md. The portals can switch to
+// everything else). The portals can switch to
 // "katuwang-dark": the inline script applies a stored choice before first paint.
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

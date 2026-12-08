@@ -6,7 +6,7 @@ export { normalizeContactInfo } from "@/lib/contactInfo";
 
 // ─── Self-service profile fields ─────────────────────────────────────────────
 // Shared by tutors and learners. `gradeLevel` is editable by the account owner
-// (see docs/reference/decisions.md — grade/section are self-service).
+// (see docs/decisions/README.md — grade/section are self-service).
 // `contactInfo` is only length-checked here; call `normalizeContactInfo` in the
 // route for format validation + normalisation.
 export const updateProfileSchema = z.object({
