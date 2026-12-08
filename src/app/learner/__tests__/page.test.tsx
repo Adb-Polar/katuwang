@@ -17,6 +17,14 @@ vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 vi.mock("@/components/certificates/CertificateList", () => ({
   default: () => <section data-block="certificates" />,
 }));
+vi.mock("@/lib/analytics/learner", () => ({
+  getLearnerAnalytics: vi.fn().mockResolvedValue({
+    bySubject: [{ subject: "MATH", avgPre: 50, avgPost: 80, avgGain: 30, tests: 2 }],
+    byTopic: [{ subject: "MATH", topic: "Fractions", avgPre: 50, avgPost: 80, avgGain: 30, tests: 2 }],
+    weakTopics: [{ subject: "MATH", topic: "Ratios", latestScore: 60, latestKind: "POST" }],
+    activity: [{ key: "2026-12", label: "Dec 2026", sessions: 2, classesJoined: 1 }],
+  }),
+}));
 vi.mock("@/components/schedule/WeeklyTimetable", () => ({
   default: () => <div data-block="timetable" />,
 }));
@@ -42,18 +50,25 @@ describe("LearnerDashboard", () => {
     });
   });
 
-  it("renders in reading order: heading, numbers, this week, certificates", async () => {
+  it("renders in reading order: heading, numbers, this week, certificates, analytics", async () => {
     const html = renderToStaticMarkup(await LearnerDashboard());
 
     const positions = [
-      html.indexOf("Your week"),
+      html.indexOf("Dashboard"),
       html.indexOf("enrolled classes"),
       html.indexOf("This week"),
       html.indexOf('data-block="certificates"'),
+      html.indexOf("Analytics"),
     ];
     expect(positions.every((p) => p >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
     expect(html).not.toMatch(/\border-\d/);
+  });
+
+  it("links a topic to review to the class browser, filtered to it", async () => {
+    const html = renderToStaticMarkup(await LearnerDashboard());
+    expect(html).toContain("Topics to review");
+    expect(html).toContain('href="/learner/classes?subject=MATH&amp;topic=Ratios"');
   });
 
   it("groups this week's sessions by day and shows each topic in full", async () => {
@@ -67,7 +82,8 @@ describe("LearnerDashboard", () => {
 
     const html = renderToStaticMarkup(await LearnerDashboard());
 
-    expect(html.match(/<h3/g)).toHaveLength(2);
+    const thisWeek = html.slice(html.indexOf('id="this-week"'), html.indexOf('id="learner-analytics"'));
+    expect(thisWeek.match(/<h3/g)).toHaveLength(2);
     expect(html).toContain("Paghubog ng Sinaunang Kabihasnan sa Asya");
     expect(html).toContain("3 sessions");
     expect(html).not.toContain("text-2xs");

@@ -37,6 +37,7 @@ The thesis is a snapshot of the original proposal, not a live spec.
 | [0027](0027-suspended-or-banned-tutors-classes-are-hidden-from-learners.md) | Suspended or banned tutors' classes are hidden from learners | 2026-11-30 |
 | [0028](0028-docs-layout-diataxis-adrs-changelog.md) | Docs layout: Diátaxis folders, ADRs, short changelog | 2026-12-08 |
 | [0029](0029-grade-level-changes-need-admin-approval.md) | Grade-level changes need admin approval (supersedes 0007) | 2026-12-08 |
+| [0030](0030-learner-and-tutor-dashboards-carry-analytics.md) | Learner and tutor dashboards carry analytics | 2026-12-08 |
 
 ## Adding a decision
 

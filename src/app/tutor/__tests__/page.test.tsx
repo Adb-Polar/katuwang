@@ -15,7 +15,19 @@ vi.mock("@/lib/serverSession", () => ({ getActiveServerSession: getSessionMock }
 vi.mock("next/navigation", () => ({ redirect: redirectMock }));
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 
+const { getTutorAnalyticsMock } = vi.hoisted(() => ({ getTutorAnalyticsMock: vi.fn() }));
+vi.mock("@/lib/analytics/tutor", () => ({ getTutorAnalytics: getTutorAnalyticsMock }));
+
 import TutorDashboard from "@/app/tutor/page";
+
+const EMPTY_ANALYTICS = {
+  topicEffectiveness: [],
+  hardestQuestions: [],
+  enrollmentTrend: [],
+  classOutcomes: [],
+  fillRates: [],
+  workload: [],
+};
 
 const tutorUser = (overrides: Record<string, unknown> = {}) => ({
   status: "ACTIVE",
@@ -39,12 +51,18 @@ describe("TutorDashboard", () => {
     prismaMock.user.findUnique.mockResolvedValue(tutorUser());
     prismaMock.topicRequest.count.mockResolvedValue(4);
     prismaMock.classSession.findMany.mockResolvedValue([]);
+    getTutorAnalyticsMock.mockResolvedValue(EMPTY_ANALYTICS);
   });
 
-  it("renders in reading order: heading, numbers, this week", async () => {
+  it("renders in reading order: heading, numbers, this week, analytics", async () => {
     const html = renderToStaticMarkup(await TutorDashboard());
 
-    const positions = [html.indexOf("Your week"), html.indexOf("5 learners enrolled"), html.indexOf("This week")];
+    const positions = [
+      html.indexOf("Dashboard"),
+      html.indexOf("5 learners enrolled"),
+      html.indexOf("This week"),
+      html.indexOf("Learner gain by topic"),
+    ];
     expect(positions.every((p) => p >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
     expect(html).toContain("4 open class requests");
@@ -74,6 +92,29 @@ describe("TutorDashboard", () => {
   it("links to Create a class when nothing is scheduled", async () => {
     const html = renderToStaticMarkup(await TutorDashboard());
     expect(html).toContain('href="/tutor/classes/new"');
+  });
+
+  it("loads analytics for the tutor's own profile and shows its sections", async () => {
+    getTutorAnalyticsMock.mockResolvedValue({
+      ...EMPTY_ANALYTICS,
+      hardestQuestions: [
+        { questionId: "q1", prompt: "What is 1/2 + 1/4?", subject: "MATHEMATICS", topic: "Fractions", postAnswered: 4, postRate: 25, preRate: 0 },
+      ],
+      fillRates: [{ code: "CLS-0001", subject: "MATHEMATICS", enrolled: 3, capacity: 4, rate: 75 }],
+    });
+    const html = renderToStaticMarkup(await TutorDashboard());
+    expect(getTutorAnalyticsMock).toHaveBeenCalledWith("tp-1", expect.any(Date));
+    expect(html).toContain("What is 1/2 + 1/4?");
+    expect(html).toContain("25% correct");
+    expect(html).toContain("3/4");
+    expect(html).toContain("You have not created a class yet.");
+  });
+
+  it("shows no analytics for a tutor without a profile", async () => {
+    prismaMock.user.findUnique.mockResolvedValue(tutorUser({ tutorProfile: null }));
+    const html = renderToStaticMarkup(await TutorDashboard());
+    expect(getTutorAnalyticsMock).not.toHaveBeenCalled();
+    expect(html).not.toContain("Learner gain by topic");
   });
 
   it("shows the moderation notice for a suspended tutor", async () => {

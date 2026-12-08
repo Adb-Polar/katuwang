@@ -12,6 +12,16 @@ Source: `src/app/tutor/**`, `src/app/api/tutor/**`, `src/components/tutor/**`
   (`POST /api/register`)
 - Receives a sequential anonymous ID in the form `TUT-XXXX`, generated atomically via `generateAnonymousId("TUTOR")`.
 
+## Dashboard (`/tutor`, analytics added 2026-12-08)
+
+- Titled **Dashboard** (sidebar label too; was "Overview"). Top: moderation notice, your numbers, this week's sessions, getting started, quick actions, reports.
+- **Analytics** section below ([ADR 0030](../../decisions/0030-learner-and-tutor-dashboards-carry-analytics.md)), across all your classes, counts and averages only (no learner IDs):
+  - **Learner gain by topic**: average pre, post and gain per subject + topic, over learners who took both tests. Shown once at least 3 learners did; otherwise "Not enough data".
+  - **Questions learners miss most**: lowest post-test correct rate (pre-test rate beside it), at most 5, each with at least 3 post-test answers.
+  - **Enrollments by month** (joined / withdrew, last 6 months), **Classes by status**, **Seats filled** for running classes.
+  - **Hours taught per week** (last 8 weeks, Monday-start, completed sessions only).
+- Rendered on the server (`getTutorAnalytics` in `src/lib/analytics/tutor.ts`); no API route.
+
 ## Class Management (`/tutor/classes`)
 
 A `TutorClass` is a **course container** (subject, topics, description, capacity, location and/or meeting link, one enrollment roster) that can hold multiple **sessions** — individual meetings at different days/times, each tackling one topic. This lets a tutor run a multi-part course (e.g. Tue: Fractions, Thu: Ratios) as a single class with one roster, and add the next meeting later instead of creating a whole new class every time.

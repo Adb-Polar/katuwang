@@ -26,7 +26,7 @@ export default async function LearnerLayout({
   ]);
 
   const LEARNER_NAV_ITEMS: NavItem[] = [
-    { label: "Overview", href: "/learner", icon: <LayoutDashboard className="w-4 h-4" />, group: "Main menu" },
+    { label: "Dashboard", href: "/learner", icon: <LayoutDashboard className="w-4 h-4" />, group: "Main menu" },
     { label: "Browse Classes", href: "/learner/classes", icon: <BookOpen className="w-4 h-4" />, group: "Main menu" },
     { label: "Find Tutors", href: "/learner/tutors", icon: <Users className="w-4 h-4" />, group: "Main menu" },
     { label: "My Classes", href: "/learner/my-classes", icon: <GraduationCap className="w-4 h-4" />, group: "Main menu" },

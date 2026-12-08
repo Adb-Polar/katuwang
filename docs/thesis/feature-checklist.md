@@ -105,7 +105,7 @@ Landed 2026-09-04 (changes-2026.md Part 19); usability pass (typo tolerance,
 narrowed `smalltalk_capabilities`, confidence gate, admin misses review, KB
 expansion) landed the same day (Part 30).
 
-## 6. Analytics Dashboard Module (Admin)
+## 6. Analytics Dashboard Module (Admin; learner and tutor dashboards since 2026-12-08)
 
 | Feature | Status | Notes |
 |---|---|---|
@@ -116,6 +116,8 @@ expansion) landed the same day (Part 30).
 | Visual charts/report UI | ✅ | `/admin` dashboard, `ReportsView.tsx`; each chart has its own filters (changes-2026.md Part 104) |
 | Downloadable reports (PDF + CSV, date range) — all 3 portals | ✅ | `src/lib/reports/*`; `GET /api/{learner,tutor,admin}/report`; on demand, not stored (`decisions.md`, 2026-11-19) |
 | Admin audit log of moderation actions | ✅ | `AuditLog` model, `/admin/audit-log`, `AuditLogTable.tsx` (not one of the 6 named modules, but supports the platform's governance/security scope) |
+| Learner dashboard analytics (scores by subject/topic, topics to review, monthly activity) | ✅ | added 2026-12-08: `/learner`, `src/lib/analytics/learner.ts`; own scores only (ADR 0030) |
+| Tutor dashboard analytics (gain by topic, most-missed questions, enrollment trend, classes by status, seats filled, weekly hours) | ✅ | added 2026-12-08: `/tutor`, `src/lib/analytics/tutor.ts`; aggregates need ≥3 data points (ADR 0030) |
 
 ---
 

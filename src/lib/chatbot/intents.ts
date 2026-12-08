@@ -128,9 +128,9 @@ export const INTENTS: Intent[] = [
     keywords: ["next", "upcoming", "schedule"],
     patterns: [/\b(next|upcoming)\b.*\b(class|session)\b/, /\bwhen\b.*\b(class|session)\b/, /\bwhat time\b/],
     response: {
-      text: "Your Overview page lists your sessions for the next 7 days, with times in Philippine time. My Classes shows every session of each class you're in.",
+      text: "Your Dashboard lists your sessions for the next 7 days, with times in Philippine time. My Classes shows every session of each class you're in.",
     },
-    link: { href: "/learner", label: "Overview" },
+    link: { href: "/learner", label: "Dashboard" },
   },
   {
     id: "nav_report",

@@ -12,6 +12,15 @@ Source: `src/app/learner/**`, `src/app/api/learner/**`, `src/app/api/classes/**`
   (`POST /api/register`)
 - Receives a sequential anonymous ID in the form `STU-XXXX`, generated atomically via `generateAnonymousId("LEARNER")`.
 
+## Dashboard (`/learner`, analytics added 2026-12-08)
+
+- Titled **Dashboard** (sidebar label too; was "Overview"). Top: your numbers, this week's sessions, quick actions, certificates.
+- **Analytics** section below ([ADR 0030](../../decisions/0030-learner-and-tutor-dashboards-carry-analytics.md)), built from your own scores only (no class average, no tutor identity):
+  - **Average score by subject** and **by topic**: average pre-test, post-test and gain (gain uses sessions where you took both tests).
+  - **Topics to review**: topics whose latest score (post-test, else pre-test) is under 75%, lowest first, at most 5. "Find a class" opens Browse Classes filtered to that subject and topic (`/learner/classes?subject=&topic=`).
+  - **Your activity by month** (last 6 months): completed sessions of classes you were enrolled in at the time, and classes joined. Attendance is not recorded.
+- Rendered on the server (`getLearnerAnalytics` in `src/lib/analytics/learner.ts`); no API route.
+
 ## Class Browsing (`/learner/classes`) and My Classes (`/learner/my-classes`)
 
 A class (`TutorClass`) is a course that can span multiple **sessions** — individual meetings at different days/times, each covering one topic. Enrollment is always whole-class: one enrollment covers every session.

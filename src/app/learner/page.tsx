@@ -6,6 +6,8 @@ import { prisma } from "@/lib/prisma";
 import PageHeader from "@/components/ui/PageHeader";
 import { addDays, SCHOOL_TIME_ZONE_LABEL } from "@/lib/datetime";
 import WeekDayRail, { groupByDay } from "@/components/schedule/WeekDayRail";
+import LearnerAnalytics from "@/components/learner/LearnerAnalytics";
+import { getLearnerAnalytics } from "@/lib/analytics/learner";
 
 export const metadata = {
   title: "Learner Portal | Katuwang",
@@ -32,7 +34,7 @@ export default async function LearnerDashboard() {
   const weekAhead = addDays(now, 7);
   const enrolled = { enrollments: { some: { learnerId, withdrawnAt: null } } };
 
-  const [enrolledCount, openRequestCount, upcomingSessions, weeklySessions] = await Promise.all([
+  const [enrolledCount, openRequestCount, upcomingSessions, weeklySessions, analytics] = await Promise.all([
     prisma.classEnrollment.count({ where: { learnerId, withdrawnAt: null } }),
     prisma.topicRequest.count({ where: { learnerId, status: "OPEN", expiresAt: { gt: now } } }),
     // Only used when nothing is scheduled this week: "your next session is …".
@@ -47,6 +49,7 @@ export default async function LearnerDashboard() {
       orderBy: { scheduledAt: "asc" },
       select: SESSION_SELECT,
     }),
+    getLearnerAnalytics(learnerId, now),
   ]);
 
   const days = groupByDay(weeklySessions);
@@ -56,8 +59,8 @@ export default async function LearnerDashboard() {
     <div className="flex flex-col gap-8">
       <PageHeader
         eyebrow="Learner Portal"
-        title="Your week"
-        subtitle={`Your sessions for the next 7 days. Times are in ${SCHOOL_TIME_ZONE_LABEL}.`}
+        title="Dashboard"
+        subtitle={`Your week ahead and how your scores are moving. Times are in ${SCHOOL_TIME_ZONE_LABEL}.`}
       />
 
       <nav aria-label="Your numbers" className="kt-card flex flex-wrap gap-x-6 gap-y-2 px-5 py-4">
@@ -134,6 +137,8 @@ export default async function LearnerDashboard() {
           <CertificateList preview />
         </div>
       </div>
+
+      <LearnerAnalytics data={analytics} />
     </div>
   );
 }

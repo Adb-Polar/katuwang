@@ -3,6 +3,15 @@ Katuwang — manual test checklist (open items only)
 Add a `[ ]` line for anything tests do not cover. When it is verified, delete the line
 (CONTRIBUTING.md). "Part N" = docs/history/changes-2026.md#part-N.
 
+Learner and tutor dashboard analytics (2026-12-08, ADR 0030)
+ [ ] Sidebar reads "Dashboard" (not "Overview") in both portals; /learner and /tutor are titled "Dashboard".
+ [ ] Learner with pre/post results: subject and topic charts match /learner/progress; a topic under 75% is in "Topics to review"; "Find a class" opens Browse Classes with that subject and topic already selected.
+ [ ] Learner with no test results: every analytics card shows its empty message, no broken chart.
+ [ ] Tutor: a topic with fewer than 3 learners who took both tests shows "Not enough data"; with 3 or more, pre/post bars and gain appear.
+ [ ] Tutor: "Questions learners miss most" lists the lowest post-test correct rates; prompts have no "[Topic]" prefix; no learner ID anywhere in the analytics.
+ [ ] Tutor: enrollments by month, classes by status, seats filled and hours per week match the class data; weeks start on Monday (PHT).
+ [ ] Both dashboards in dark mode and on a phone: charts readable, long topic lists scroll sideways.
+
 Bug batch (2026-12-08)
  [ ] Registration approval on: approve and decline an applicant -> each gets the email (real Brevo/Resend/SMTP), decline shows the reason, links open the deployed site.
  [ ] Tutor and learner class page: session tests sit under Sessions and progress under the roster; no large empty gaps on desktop or mobile.

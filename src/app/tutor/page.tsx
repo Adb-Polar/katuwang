@@ -8,6 +8,8 @@ import { addDays, formatDateTime, SCHOOL_TIME_ZONE_LABEL } from "@/lib/datetime"
 import PageHeader from "@/components/ui/PageHeader";
 import ReportDownloadButtons from "@/components/reports/ReportDownloadButtons";
 import WeekDayRail, { groupByDay } from "@/components/schedule/WeekDayRail";
+import TutorAnalytics from "@/components/tutor/TutorAnalytics";
+import { getTutorAnalytics } from "@/lib/analytics/tutor";
 
 export const metadata = {
   title: "Tutor Portal | Katuwang",
@@ -54,7 +56,7 @@ export default async function TutorDashboard() {
 
   const now = new Date();
   const ownSessions = { status: "SCHEDULED" as const, class: { tutorProfileId: tutorProfile?.id } };
-  const [openRequestCount, upcomingSessions, weeklySessions] = tutorProfile
+  const [openRequestCount, upcomingSessions, weeklySessions, analytics] = tutorProfile
     ? await Promise.all([
         prisma.topicRequest.count({ where: tutorPoolWhere(tutorProfile.id, certifiedTopics) }),
         // Only used when nothing is scheduled this week: "your next sessions are …".
@@ -69,8 +71,9 @@ export default async function TutorDashboard() {
           orderBy: { scheduledAt: "asc" },
           select: SESSION_SELECT,
         }),
+        getTutorAnalytics(tutorProfile.id, now),
       ])
-    : [0, [], []];
+    : [0, [], [], null];
 
   const enrolledLearnerCount = classes.reduce((sum, c) => sum + c._count.enrollments, 0);
   const isModerated = user?.status !== "ACTIVE";
@@ -87,8 +90,8 @@ export default async function TutorDashboard() {
     <div className="flex flex-col gap-8">
       <PageHeader
         eyebrow="Tutor Portal"
-        title="Your week"
-        subtitle={`Your sessions for the next 7 days. Times are in ${SCHOOL_TIME_ZONE_LABEL}.`}
+        title="Dashboard"
+        subtitle={`Your week ahead and how your classes are going. Times are in ${SCHOOL_TIME_ZONE_LABEL}.`}
       />
 
       {isModerated && (
@@ -223,6 +226,8 @@ export default async function TutorDashboard() {
           </section>
         </div>
       </div>
+
+      {analytics && <TutorAnalytics data={analytics} />}
     </div>
   );
 }
