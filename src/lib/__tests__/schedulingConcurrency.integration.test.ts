@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { POST as addSession } from "@/app/api/tutor/classes/[classId]/sessions/route";
 import { PATCH as reschedule } from "@/app/api/tutor/classes/[classId]/sessions/[sessionId]/route";
 import { POST as createClass } from "@/app/api/tutor/classes/route";
+import { invalidateSubjectCache } from "@/lib/subjects";
 const sessions = new AsyncLocalStorage<{ user: { id: string; role: string; gradeLevel: string } }>();
 vi.mock("@/lib/serverSession", () => ({ getActiveServerSession: async () => sessions.getStore() ?? null }));
 
@@ -14,6 +15,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("real MariaDB tutor schedule ser
   let tutorId: string;
   const classIds: string[] = [];
   const sessionIds: string[] = [];
+  let catalogTopic = "";
+  let topicId: string | undefined;
   const baseTime = Date.now() + 10 * 86400_000;
   const candidate = new Date(baseTime + 5 * 86400_000).toISOString();
   const asTutor = <T>(fn: () => T) => sessions.run({ user: { id: userId, role: "STUDENT_TUTOR", gradeLevel: "GRADE_10" } }, fn);
@@ -26,6 +29,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("real MariaDB tutor schedule ser
     const url = new URL(process.env.TEST_DATABASE_URL!);
     if (process.env.DATABASE_URL !== process.env.TEST_DATABASE_URL || !["localhost", "127.0.0.1"].includes(url.hostname) || !url.pathname.includes("verification")) throw new Error("Use an isolated local verification database.");
     const suffix = randomBytes(8).toString("hex");
+    // New classes must use an active catalog topic (classTeachingError). Add a private Grade 10 MATH topic rather than
+    // re-seeding the catalog, which would retire the topics other files running in parallel create for themselves.
+    const math = await prisma.subject.upsert({ where: { slug: "MATH" }, update: {}, create: { slug: "MATH", name: "Mathematics" } });
+    catalogTopic = `Schedule QA ${suffix}`;
+    topicId = (await prisma.topic.create({ data: { subjectId: math.id, name: catalogTopic, gradeLevels: ["GRADE_10"] } })).id;
+    invalidateSubjectCache();
     const user = await prisma.user.create({ data: {
       anonymousId: `QA-S-${suffix}`, email: `qa-s-${suffix}@example.test`, firstName: "QA", lastName: "Schedule",
       password: "unused-test-hash", role: "STUDENT_TUTOR", gradeLevel: "GRADE_10", section: "QA",
@@ -41,6 +50,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("real MariaDB tutor schedule ser
     }
   });
   beforeEach(async () => {
+    // administrativeQuestionApproval re-seeds the catalog in parallel, which retires non-catalog topics such as ours.
+    if (topicId) { await prisma.topic.update({ where: { id: topicId }, data: { active: true } });invalidateSubjectCache(); }
     await prisma.tutorClass.deleteMany({ where: { tutorProfileId: tutorId, id: { notIn: classIds } } });
     await prisma.classSession.deleteMany({ where: { classId: { in: classIds }, id: { notIn: sessionIds } } });
     await prisma.tutorClass.updateMany({ where: { id: { in: classIds } }, data: { status: "SCHEDULED" } });
@@ -49,6 +60,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("real MariaDB tutor schedule ser
   afterAll(async () => {
     if (tutorId) { await prisma.tutorClass.deleteMany({ where: { tutorProfileId: tutorId } });await prisma.tutorProfile.delete({ where: { id: tutorId } }); }
     if (userId) await prisma.user.delete({ where: { id: userId } });
+    if (topicId) await prisma.topic.delete({ where: { id: topicId } });
+    invalidateSubjectCache();
     await prisma.$disconnect();
   });
   it("allows one of two overlapping additions across different classes", async () => {
@@ -63,8 +76,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("real MariaDB tutor schedule ser
   });
   it("serializes a newly created class against session additions", async () => {
     const created = asTutor(() => createClass(req("POST", {
-      subject: "MATH", topics: ["Schedule QA"], gradeLevel: "GRADE_10", maxStudents: 1,
-      meetingLink: "https://example.test/qa", sessions: [{ topic: "Schedule QA", scheduledAt: candidate, duration: 60 }],
+      subject: "MATH", topics: [catalogTopic], gradeLevel: "GRADE_10", maxStudents: 1,
+      meetingLink: "https://example.test/qa", sessions: [{ topic: catalogTopic, scheduledAt: candidate, duration: 60 }],
     })));
     expect((await Promise.all([created, add(0)])).map((r) => r.status).sort()).toEqual([201, 409]);
   });

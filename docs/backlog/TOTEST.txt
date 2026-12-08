@@ -11,6 +11,9 @@ Bug batch (2026-12-08)
  [ ] Tutor certification quiz: countdown shows 15:00 by default; let time run out -> auto-submits, result notes only saved answers were graded.
  [ ] Grade change: learner and tutor request -> admin badge + notification -> approve updates grade; reject shows the note on the profile; cancel removes the pending request.
 
+Live-database tests (2026-12-08)
+ [ ] On your own machine, against a disposable local *_verification database: `TEST_DATABASE_URL=<url> DATABASE_URL=<same url> pnpm exec vitest run --no-file-parallelism <the 17 TEST_DATABASE_URL files>` -> 102 passed. Unset any cloud DATABASE_URL first.
+
 Report generation (2026-11-19, Part 92)
  [ ] CSV opens correctly in Excel/Sheets (Ñ and dashes intact, gains like +12 not shown as '+12).
 

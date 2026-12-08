@@ -20,6 +20,7 @@ Short, user-facing record of what changed, newest first. The style follows [Keep
 - Learner "Upcoming" class tab renamed "Open classes".
 - Tutor topic-certification quizzes are always timed (15 minutes by default); answers save as they are picked, and a late submit grades only answers saved in time.
 - Grade level changes now need admin approval: students send a request from their profile; admins review it under Review → Grade changes ([ADR 0029](docs/decisions/0029-grade-level-changes-need-admin-approval.md)). New table `grade_level_change_requests`.
+- Live-database tests fixed: the recovery-email test matches the current enumeration-safe forgot-password flow, and the scheduling and request-acceptance tests use their own catalog topics instead of a retired one or another file's seed. Run the live-database files with `--no-file-parallelism` (shared database).
 
 ## December 2026
 
