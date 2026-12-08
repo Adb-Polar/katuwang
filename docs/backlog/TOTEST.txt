@@ -680,7 +680,7 @@ M01 group presentation deck (Part 49)
     present.
  [] Rehearse against a timer -> core content lands in 10-13 min leaving room
     for 2-3 min Q&A; every one of the 5 members speaks for at least one section.
- [] DFDs: open assets/DFD.md (GitHub / VS Code mermaid preview) -> both Level 0
+ [] DFDs: open docs/reference/dfd/00-level0-context.md and 01-level1-system.md (GitHub / VS Code mermaid preview) -> both Level 0
     and Level 1 diagrams render; cross-check every DS1-DS12 store against a real
     model in prisma/schema.prisma and every process against a route group.
  [] Deck slides 10 (Level 0 image), 11 (8-process map), 17-18 (DFD appendices)

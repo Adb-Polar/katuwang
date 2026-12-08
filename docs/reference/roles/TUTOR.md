@@ -8,7 +8,7 @@ Source: `src/app/tutor/**`, `src/app/api/tutor/**`, `src/components/tutor/**`
 
 ## Registration
 
-- **Register as a tutor** — sign up with first/last name, email, password, grade level, section, optional contact info, and consent (linked to `/privacy-policy`). A `TutorProfile` is created in the same transaction as the `User`. Only accepted while `registrationOpen` platform setting is `true`. If the `requireEmailVerification` platform setting is on, login is blocked until you click the emailed verify link (`/verify-email`) — checked before the separate `requireRegistrationApproval` gate.
+- **Register as a tutor** (`/register/tutor`): the same fields as a learner (first/last name, email, password, optional recovery email, grade level, 12-digit LRN (stored as `studentIdNumber`), adviser teacher's name, section, optional contact info, and parent/guardian consent (linked to `/privacy-policy`)). A `TutorProfile` is created in the same transaction as the `User`. Only accepted while the `registrationOpen` platform setting is `true`. Email verification is required when either the `requireEmailVerification` platform setting is on or the `REQUIRE_SIGNUP_EMAIL_VERIFICATION=true` env var is set. In that case a six-digit code (valid 10 minutes, resendable via `POST /api/auth/resend-verification`) is emailed, and login is blocked until it is entered at `/verify-email` (`POST /api/auth/verify-email`). This is checked before the separate `requireRegistrationApproval` gate.
   (`POST /api/register`)
 - Receives a sequential anonymous ID in the form `TUT-XXXX`, generated atomically via `generateAnonymousId("TUTOR")`.
 
@@ -189,6 +189,16 @@ Two tabs: **Topics You Teach** and **Assessment History**.
   (not yet built); name changes are avoided since the session's cached `fullName` only refreshes on
   next login and this is an anonymity-sensitive platform. Grade level became self-service on
   2026-09-06 (see `docs/decisions/README.md`).
+
+- **Profile picture.** Upload a PNG, JPEG or WebP image of up to 2 MB on the profile edit page (UploadThing, `src/app/api/uploadthing/core.ts`).
+  - The server re-encodes the image, strips its metadata and deletes the old one.
+  - Remove the picture with `DELETE /api/user/profile-picture`; read it with `GET` on the same route.
+  - Both upload and removal are refused while an admin has locked the picture.
+- **Recovery email** (card on the profile page). Set a backup address (`PATCH /api/user/recovery-email`), then verify it with a six-digit code: `POST` on the same route sends the code, which expires in 10 minutes, and `POST /api/user/recovery-email/verify` checks it. Password recovery can then use the verified backup address ([password-recovery.md](../../explanation/password-recovery.md)).
+- **Delete account** (card on the profile page). Enter your password and type `DELETE`, then `DELETE /api/account` runs. The route checks the request comes from the site itself.
+  - It is refused (409) if the account has issued completion certificates.
+  - It is also refused (409) for a tutor with enrolled classes or authored questions; an admin has to arrange those deletions.
+  - Otherwise the user row is deleted, and links held by other records are cleared first.
 
 ## Privacy & Identity
 

@@ -8,7 +8,7 @@ Source: `src/app/learner/**`, `src/app/api/learner/**`, `src/app/api/classes/**`
 
 ## Registration
 
-- **Register as a learner** — sign up with first/last name, email, password, grade level, section, optional contact info, and consent (linked to `/privacy-policy`). Only accepted while the `registrationOpen` platform setting is `true`. If the `requireEmailVerification` platform setting is on, login is blocked until you click the emailed verify link (`/verify-email`) — checked before the separate `requireRegistrationApproval` gate.
+- **Register as a learner** (`/register/learner`): sign up with first/last name, email, password, optional recovery email, grade level, 12-digit LRN (stored as `studentIdNumber`), adviser teacher's name, section, optional contact info, and parent/guardian consent (linked to `/privacy-policy`). Only accepted while the `registrationOpen` platform setting is `true`. Email verification is required when either the `requireEmailVerification` platform setting is on or the `REQUIRE_SIGNUP_EMAIL_VERIFICATION=true` env var is set. In that case a six-digit code (valid 10 minutes, resendable via `POST /api/auth/resend-verification`) is emailed, and login is blocked until it is entered at `/verify-email` (`POST /api/auth/verify-email`). This is checked before the separate `requireRegistrationApproval` gate.
   (`POST /api/register`)
 - Receives a sequential anonymous ID in the form `STU-XXXX`, generated atomically via `generateAnonymousId("LEARNER")`.
 
@@ -125,6 +125,11 @@ UI copy calls this feature "class request" (changed 2026-09-06); the underlying 
 - **My Reports** (sidebar, under Tools) lists every report you filed with its status — `PENDING`, `RESOLVED` (an admin acted on it), or `DISMISSED` (closed with no action) — plus the admin's note once reviewed. You're also sent a `REPORT_REVIEWED` notification when an admin closes a report.
   (`GET`/`POST /api/learner/reports`)
 
+## Completion certificates (`/learner/certificates`)
+
+- Lists your own completion certificates, with search and filters (`GET /api/certificates`, which only returns the caller's certificates for a learner). Download one as a PDF with `GET /api/certificates/[certificateId]/download`; it returns 409 while the PDF is still being generated.
+- How and when certificates are issued: [certificates.md](../../explanation/certificates.md).
+
 ## Notifications (`/learner/notifications`)
 
 - A **Notifications** sidebar item (bell icon) shows an unread-count badge, and the topbar bell shows a red dot when you have unread notifications — clicking it opens a dropdown of the 8 most recent. Both are sourced from `Notification` rows addressed to you and refresh on navigation.
@@ -145,15 +150,22 @@ UI copy calls this feature "class request" (changed 2026-09-06); the underlying 
 - **Edit `contactInfo`, `section`, and `gradeLevel`** — the self-service editable fields on the `/learner/profile/edit` form.
   (`PATCH /api/learner/profile`) `contactInfo` is format-checked: a phone-like value must be a
   PH mobile number and is normalised to `09XXXXXXXXX`; anything else is kept as a free-form handle.
-  The API also accepts an optional `recoveryEmail` (a backup address `/forgot-password` will also
-  accept), but there's no field for it on the profile edit form yet — it can only be set by calling
-  the endpoint directly.
 - **Change password** — a separate card on `/learner/profile/edit`, requiring the current password.
   (`POST /api/learner/profile/password`, `401` on a wrong current password.) Added 2026-09-14.
 - Name and email are **not** self-editable: email changes need a dedicated security flow (not yet
   built); name changes are avoided on an anonymity-sensitive platform where the session's cached
   `fullName` only refreshes on next login. Grade level became self-service on 2026-09-06 (see
   `docs/decisions/README.md`).
+
+- **Profile picture.** Upload a PNG, JPEG or WebP image of up to 2 MB on the profile edit page (UploadThing, `src/app/api/uploadthing/core.ts`).
+  - The server re-encodes the image, strips its metadata and deletes the old one.
+  - Remove the picture with `DELETE /api/user/profile-picture`; read it with `GET` on the same route.
+  - Both upload and removal are refused while an admin has locked the picture.
+- **Recovery email** (card on the profile page). Set a backup address (`PATCH /api/user/recovery-email`), then verify it with a six-digit code: `POST` on the same route sends the code, which expires in 10 minutes, and `POST /api/user/recovery-email/verify` checks it. Password recovery can then use the verified backup address ([password-recovery.md](../../explanation/password-recovery.md)).
+- **Delete account** (card on the profile page). Enter your password and type `DELETE`, then `DELETE /api/account` runs. The route checks the request comes from the site itself.
+  - It is refused (409) if the account has issued completion certificates.
+  - It is also refused (409) for a tutor with enrolled classes or authored questions; an admin has to arrange those deletions.
+  - Otherwise the user row is deleted, and links held by other records are cleared first.
 
 ## Privacy & Identity
 

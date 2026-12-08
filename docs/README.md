@@ -58,7 +58,7 @@ docs/
 | Where | What |
 |---|---|
 | [manual/USER-MANUAL.md](manual/USER-MANUAL.md) | Plain-language guide for learners, tutors and admins |
-| [plans/](plans/) | Active plans: docs restructure, curriculum Phase 2, input-sanitization Low items |
+| [plans/](plans/) | Active plans: curriculum Phase 2, input-sanitization Low items |
 | [testing/](testing/) | ISO/IEC 25010 QA checklist, field-by-field input validation checklist |
 | [backlog/](backlog/) | `TODO.txt`, `TOTEST.txt` |
 | [thesis/](thesis/) | `thesis.md` (~450 KB; grep it rather than reading it whole), literature map, thesis-vs-code audit, feature checklist, [course submissions](thesis/submissions.md) (in Google Drive) |

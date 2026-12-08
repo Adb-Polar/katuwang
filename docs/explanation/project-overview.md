@@ -30,7 +30,9 @@ no payments, no monetization, anywhere in the system.
   `/tutor`.
 - **`ADMIN`** — manages users, moderates classes/accounts, maintains the
   assessment question bank, reviews certifications, configures platform
-  settings, views analytics/audit log. Portal: `/admin`.
+  settings, views analytics/audit log. Portal: `/admin`. The `Role` enum also
+  has **`SUPER_ADMIN`**, an admin tier that can also manage admin accounts and
+  read the audit log; it shares the `/admin` portal.
 
 Full per-role feature + API reference: `docs/reference/roles/LEARNER.md`,
 `docs/reference/roles/TUTOR.md`, `docs/reference/roles/ADMIN.md`.
@@ -79,13 +81,15 @@ built) is tracked in `docs/thesis/feature-checklist.md` — summary:
 5. **Chatbot Assistant** — intent-based nav help / FAQ / session
    recommendations. ✅ built as a **deterministic** rule-based intent matcher
    (`src/lib/chatbot/`) — tokenise + keyword/synonym/regex scoring with
-   typo tolerance and a confidence gate, **no LLM**. ~35 role-aware intents,
+   typo tolerance and a confidence gate, **no LLM**. 43 role-aware intents,
    a 26-entry FAQ knowledge base, a per-portal `ChatWidget`, unmatched-query
    logging (`ChatbotMiss`) reviewed at `/admin/chatbot`. Kill switch:
    `chatbotEnabled`. See `docs/explanation/chatbot.md`.
 6. **Analytics Dashboard** — admin-facing aggregate stats (users, classes,
-   certifications, enrollment trend) and an audit log of moderation actions.
-   ✅ built.
+   certifications, enrollment trend), each chart with its own filters, an
+   audit log of moderation actions (super admin only), and on-demand PDF/CSV
+   reports for all three portals. Learners also receive completion
+   certificates (`docs/explanation/certificates.md`). ✅ built.
 
 The code-derived diagrams (`docs/reference/architecture/`, `erd/`, `dfd/`)
 show a **seventh** module, the **Curriculum Catalog**. It isn't in the thesis:
@@ -95,7 +99,8 @@ it is the shared, admin-editable subject/topic/grade data (47 subjects,
 ## Explicit delimitations (do not build these)
 
 - No file upload for learning materials — tutoring happens on school
-  premises; there is intentionally no upload/storage feature.
+  premises; there is intentionally no upload/storage feature for them. (The
+  only upload is the user's own profile picture.)
 - Chatbot is nav/FAQ/recommendation only — never a replacement for actual
   tutoring, no free-form generative chat.
 - Analytics stays descriptive (counts, breakdowns, graphs) — no ML,
@@ -107,13 +112,15 @@ it is the shared, admin-editable subject/topic/grade data (47 subjects,
 - **Subjects & topics** — admin-editable `Subject` / `Topic` tables
   (`/admin/subjects`), managed since 2026-09-04. The `SubjectArea` enum was
   removed; every `subject` column is now a plain `String` storing
-  `Subject.slug` (slugs match the old enum values — `MATH`, `ENGLISH`,
-  `SCIENCE`, `FILIPINO`, `ARALING_PANLIPUNAN`, `TLE`, `MAPEH` — as seeded).
+  `Subject.slug`. The seeded catalog (`src/lib/verifiedSubjectCatalog.json`,
+  47 subjects / 292 topics / 408 grade links) uses slugs like `MATH`,
+  `ENGLISH`, `SCIENCE`, `JHS_ARALING_PANLIPUNAN` and `SSHS_*` for the
+  Strengthened SHS courses; see `docs/reference/curriculum/`.
   Validate with `subjectExists()` / `topicExists()` from `src/lib/subjects.ts`
   (cached; falls back to the static `SUBJECT_TOPICS` map in
   `src/lib/subjectTopics.ts` when the DB is unreachable, e.g. unit tests).
   Topics stay denormalised as strings on child rows; `Topic` is the editable
-  catalogue + validation source. See `docs/decisions/README.md`.
+  catalogue + validation source. See `docs/decisions/0005-subjects-topics-compile-time-enum-admin-editable-tables.md`.
 - **Grade levels**: `GRADE_7`..`GRADE_12`.
 - **Class vs. session**: a `TutorClass` is a course container (subject,
   topics, capacity, one roster); a `ClassSession` is one scheduled meeting

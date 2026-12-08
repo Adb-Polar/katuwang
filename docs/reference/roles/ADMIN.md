@@ -2,6 +2,16 @@
 
 The `ADMIN` role manages the Katuwang platform: moderating accounts and classes, reviewing tutor certifications, configuring platform-wide settings, and viewing reports. Admins access the `/admin` portal. Admin accounts cannot be moderated by other admins (self/peer protection is enforced at the API level).
 
+The `Role` enum has two admin tiers. Both use this portal, and `isAdminRole()` in `src/lib/permissions.ts` accepts either:
+
+- **`ADMIN`**: everything on this page, except the items marked *super admin only*.
+- **`SUPER_ADMIN`**: an `ADMIN` with extra powers. A super admin can:
+  - manage admin accounts (`/admin/admins`);
+  - read the audit log;
+  - run the certification catalog migration.
+
+  It is not a fourth user role in the thesis sense ([ADR 0001](../../decisions/0001-3-roles-only-teacher-moderator-dropped.md)). Create the first super admin with `pnpm seed:super-admin` ([seeding guide](../../guides/seeding.md)).
+
 Source: `src/app/admin/**`, `src/app/api/admin/**`, `src/components/admin/**`
 
 ---
@@ -16,8 +26,28 @@ Source: `src/app/admin/**`, `src/app/api/admin/**`, `src/components/admin/**`
 - **Reactivate a user** — restore a suspended/banned account back to `ACTIVE`.
 - **Registration approval** (`/admin/registrations`, active while `requireRegistrationApproval` is on) — approve → `ACTIVE`; decline → `DECLINED` (distinct from `BANNED`, which is a policy action on an already-active account). A declined applicant can't sign in; when they try, they're sent to `/account-declined`, which shows the decline reason. The Users table hides `DECLINED` accounts unless you filter for that status.
   (`GET /api/admin/registrations`, `PATCH /api/admin/registrations/[userId]`)
-- **Email verification** (toggle `requireEmailVerification` in Platform Settings, added 2026-09-14) — when on, new accounts must click an emailed link before they can log in (`User.emailVerifiedAt`, `VerificationToken` model), checked *before* `requireRegistrationApproval`. Defaults off: turning it on retroactively blocks every existing account with no verified email, so only enable it once that's accounted for.
+- **Email verification** (toggle `requireEmailVerification` in Platform Settings, added 2026-09-14). When on, an account without a verified email can't log in until it enters the six-digit code emailed to it (`User.emailVerifiedAt`, `VerificationToken` model). This is checked *before* `requireRegistrationApproval`. The setting defaults to off, because turning it on blocks every existing account that has no verified email. To require verification only for new sign-ups, set the env var `REQUIRE_SIGNUP_EMAIL_VERIFICATION=true`; existing accounts keep access.
 - Every status change is written to the audit log automatically.
+- **Profile picture moderation** (on a learner's or tutor's page). The four actions:
+  - **Warn**: sends the user a notification.
+  - **Remove**: deletes the stored image.
+  - **Lock**: blocks the user from uploading or removing a picture (`profilePictureLocked`).
+  - **Unlock**: lifts the lock.
+
+  Each action takes an optional reason, notifies the user and is audit-logged (`PROFILE_PICTURE_WARNING`/`_REMOVED`/`_LOCKED`/`_UNLOCKED`). Admin accounts can't be targeted (400).
+  (`POST /api/admin/users/[userId]/avatar-action`, body `{ action: "WARN"|"REMOVE"|"LOCK"|"UNLOCK", reason? }`)
+
+## Admin Accounts (`/admin/admins`) — super admin only
+
+- **List admins and super admins**, with search, a role and status filter, sorting and pagination (`GET /api/admin/admins`). Open one with `GET /api/admin/admins/[adminId]`.
+- **Create an admin account** (`POST /api/admin/admins`). The form takes first and last name, email and optional contact info.
+  - The new account is always created as `ADMIN`: the server forces the role, so it can't be raised to super admin.
+  - The account is active and email-verified, and gets the next `ADM-####` ID.
+  - The email must pass the sign-up domain allowlist. A duplicate email or recovery email returns 409.
+  - An invitation email sends a set-password link (`/reset-password?token=…`) that is valid for 48 hours.
+  - The creation is audit-logged.
+- **Suspend, ban or reactivate an admin** (`PATCH /api/admin/admins/[adminId]`, body `{ status: "ACTIVE"|"SUSPENDED"|"BANNED" }`). You can't change your own status (400) or any super admin's (403).
+- The page and its API routes refuse non-super admins: `/unauthorized` for the page (in `src/proxy.ts` and the page itself), 401/403 for the API.
 - Admin accounts cannot be modified through this endpoint (`400 Cannot modify an admin account`).
 
 ## Class Moderation (`/admin/classes`)
@@ -80,6 +110,23 @@ Source: `src/app/admin/**`, `src/app/api/admin/**`, `src/components/admin/**`
 - **Coverage view** — one row per curated (subject, topic) showing the active question count, the effective global config, a `ready` flag (`activeCount >= minBankSize`), and how many open question requests exist for that topic.
   (`GET /api/admin/assessment-questions/coverage`)
 - All question CRUD is recorded in the audit log (`QUESTION_CREATED`/`QUESTION_UPDATED`/`QUESTION_RETIRED`/`QUESTION_DELETED`).
+- **Qualification review.** A question counts toward real tutor certification only when it is `APPROVED`. To approve one, record:
+  - the topic competency it tests;
+  - the reviewer's qualifications;
+  - the review evidence;
+  - an attestation.
+
+  Approval locks the question's content. Approving a `DEMO` question is refused. **Revoke** puts an approved question back to `UNREVIEWED`. See [ADR 0017](../../decisions/0017-real-certification-uses-a-reviewed-bank.md).
+  (`POST /api/admin/assessment-questions/[questionId]/review`, body `{ decision: "APPROVE", competency, reviewerCredentials, evidence, … }` or `{ decision: "REVOKE", reason }`)
+- **Correct a question** by creating a new version instead of editing a locked one.
+  - The new version starts `UNREVIEWED` and the old one is retired.
+  - It needs a reason of at least 10 characters, and only the latest version can be corrected.
+  - It is audit-logged as `QUESTION_VERSION_CREATED`.
+  (`POST /api/admin/assessment-questions/[questionId]/versions`)
+- **Administrative bank approval**: one confirmed action that marks every active, latest, non-`DEMO` bank question `APPROVED`, with `qualificationApprovalMethod: "ADMIN_APPROVAL"` and the question locked.
+  - Each question gets an audit entry (`QUESTION_ASSESSMENT_ADMIN_APPROVED`) recording a content hash and `academicReviewAttested: false`.
+  - It takes a reason of at least 20 characters and has a dry run, and nothing is saved if any part fails.
+  (`POST /api/admin/assessment-questions/approve-bank`, body `{ reason, administrativeApproval: true, dryRun? }`)
 
 ## Question Requests (`/admin/assessment/requests`)
 
@@ -201,6 +248,26 @@ throughout (never a learner's real name/id, only `anonymousId`):
   (`GET /api/admin/session-tests/[testId]/results`, `.../attempts/[attemptId]`)
 - Cannot create, edit, publish, or close a test — building is tutor-only;
   this page is oversight, not authoring.
+
+## Completion Certificates (`/admin/completion-certificates`)
+
+- List every issued completion certificate. Filter by learner name, certificate number or class code, by subject or class, and by issue-date range (in Philippine time). Results are paginated. Admins also see the email delivery status, the number of attempts and the last error.
+  (`GET /api/certificates`; a learner calling the same route gets only their own certificates)
+- **Retry delivery** of a certificate whose email `FAILED`. This queues it again for the certificate worker; for any other status it returns 409.
+  (`POST /api/admin/completion-certificates/[certificateId]/retry` → 202)
+- Download a PDF with `GET /api/certificates/[certificateId]/download`. It returns 409 while the PDF is still being prepared.
+- How certificates are issued and delivered: [certificates.md](../../explanation/certificates.md).
+
+## Certification catalog migration — super admin only
+
+`POST /api/admin/certifications/migrate-catalog` moves existing topic certifications onto the current subject/topic catalog. It requires:
+
+- a `SUPER_ADMIN` session;
+- a request from the site's own origin;
+- an `operationId`;
+- a reason of at least 20 characters.
+
+It runs as a dry run by default. To apply it, send `confirmReplacement: true` with the `expectedFingerprint` that the dry run returned. Background: [CERTIFICATION_CATALOG_MIGRATION.md](../curriculum/CERTIFICATION_CATALOG_MIGRATION.md).
 
 ## Subjects & Topics (`/admin/subjects`)
 
@@ -464,7 +531,7 @@ in JS over the most recent 2000 rows — the group key isn't a stored column).
 
 ## What Admins Cannot Do
 
-- Cannot view or modify another admin's account.
+- A standard `ADMIN` cannot view or modify any admin account. A `SUPER_ADMIN` can view all admin accounts and change the status of standard admins, but not of other super admins or of their own account.
 - Cannot see the real names of learners/tutors in learner-/tutor-facing peer contexts (double-blind anonymity is preserved everywhere except the admin moderation surfaces above, which exist specifically for accountability/enforcement per RA 10173 compliance design).
 - Cannot create classes, enroll in classes, or request certifications themselves — those are tutor/learner-only actions.
 

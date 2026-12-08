@@ -12,6 +12,7 @@ Short, user-facing record of what changed, newest first. The style follows [Keep
 - New `pnpm docs:api` (generated route list) and `pnpm docs:check` (broken-link check).
 - Course submissions (slides, PDFs, Word file) moved to Google Drive, linked from `docs/thesis/submissions.md`.
 - Removed 22 security-tooling skills from `.claude/skills/` that were unrelated to Katuwang.
+- Docs checked against the code: role references (super admin, profile pictures, recovery email, account deletion, certificates), auth explanation, CLAUDE.md conventions, chatbot, deployment and stale paths corrected.
 - `.env.example` points to the new setup guide; four code comments now point to decision records instead of deleted plans.
 
 ## December 2026

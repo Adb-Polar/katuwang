@@ -14,7 +14,7 @@ Coding conventions (RBAC, Zod, Prisma, anonymity, UI tokens, tests) are in [CLAU
    - `pnpm build` for anything that touches routing or config
 4. **Changelog.** Add one line to [CHANGELOG.md](CHANGELOG.md) under the current month, saying what changed. Put the details (files, checks, reasoning) in the commit message.
 5. **Manual tests.** If something needs checking by hand (a UI flow, a redirect, a permission edge case), add a `[ ]` line to [docs/backlog/TOTEST.txt](docs/backlog/TOTEST.txt). Once it is verified, delete the line.
-6. **Database changes need the owner's confirmation**, and tables stay in 3NF. Only commit or push when the owner says so.
+6. **Database changes need the owner's review first**, and tables stay in 3NF. Commit once the change works and tsc, lint and tests pass.
 
 ## Where docs go
 

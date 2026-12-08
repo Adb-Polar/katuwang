@@ -88,22 +88,29 @@ katuwang/
 │   │   ├── login/, register/, forgot-password/, reset-password/,
 │   │   │   verify-email/     # Public auth flow pages
 │   │   ├── dev/               # Dev-only test-data factory + quick-login (404s in prod)
-│   │   ├── privacy-policy/, unauthorized/, account-declined/,
-│   │   │   account-unverified/, pending-approval/  # Static/status pages
+│   │   ├── logout/, contact/, privacy-policy/, unauthorized/, account-declined/,
+│   │   │   account-unverified/, pending-approval/  # Public, static and status pages
+│   │   ├── page.tsx          # Public landing page
 │   │   ├── globals.css       # Tailwind 4 & DaisyUI 5 theme definition (source of truth for colors)
 │   │   └── layout.tsx        # Root application layout
 │   ├── components/           # Reusable UI components
-│   │   ├── auth/             # LoginForm, LearnerRegisterForm, TutorRegisterForm
+│   │   ├── auth/             # LoginForm, RegisterForm, VerifyEmailForm, password-reset forms
 │   │   ├── admin/            # User/class moderation tables, reports, settings, chatbot review
 │   │   ├── tutor/            # ClassManagement, session/test builders, assessments, roster modals
 │   │   ├── learner/          # ClassBrowser, TutorBrowser, reports, progress views
 │   │   ├── chatbot/          # ChatWidget, ChatMessage (per-portal assistant)
 │   │   ├── notifications/    # NotificationBell, NotificationList
 │   │   ├── dev/              # DevDataFactory (dev-only)
-│   │   ├── symbols/          # Brand mark / icon
+│   │   ├── profile/          # ProfileView, picture upload, recovery email, account deletion
+│   │   ├── certificates/     # Learner/admin completion-certificate lists
+│   │   ├── landing/, public/ # Landing page and shared public-page shell
+│   │   ├── charts/, reports/ # Analytics charts and PDF/CSV report UI
+│   │   ├── ui/, layout/      # Shared primitives and portal shell
 │   │   └── providers/        # SessionProvider and client context wrappers
 │   ├── lib/                  # Shared backend utilities and configurations
 │   │   ├── auth.ts           # NextAuth configuration and callbacks
+│   │   ├── serverSession.ts  # getActiveServerSession() — live account check for every API route
+│   │   ├── permissions.ts    # isAdminRole / isSuperAdminRole / requireSuperAdminSession
 │   │   ├── prisma.ts         # Singleton Prisma MariaDB client
 │   │   ├── idGenerator.ts    # Concurrency-safe sequential anonymous ID generator
 │   │   ├── matching.ts       # rankMatches() — tutor/class matching algorithm
@@ -114,7 +121,7 @@ katuwang/
 │   │   ├── mail.ts           # Brevo / Resend (HTTPS) or SMTP sender; logs instead when unconfigured
 │   │   ├── chatbot/          # Deterministic intent classifier + FAQ + recommend engine
 │   │   └── validations/      # Zod validation schemas (auth, classes, assessment, chatbot, …)
-│   ├── proxy.ts              # NextAuth middleware route guards (RBAC)
+│   ├── proxy.ts              # Page route guards (RBAC) + device cookie; skips /api
 │   └── types/                # Ambient and custom TypeScript type declarations
 └── vitest.config.ts          # Vitest configuration with tsconfig paths
 ```
@@ -123,15 +130,15 @@ katuwang/
 
 ## 🔐 User Roles & Route Permissions
 
-The system supports three distinct roles (`Role` enum in Prisma):
+The system supports three roles. The `Role` enum in Prisma also has `SUPER_ADMIN`: an `ADMIN` tier with extra powers (admin accounts, audit log, catalog migration), not a separate portal. See `docs/reference/roles/ADMIN.md`.
 
 1. **`STUDENT_LEARNER`** ➔ Access to `/learner`: browse/enroll/unenroll in classes, get matched to tutors or post a topic (class) request, take per-session pre/post-tests, report a tutor/class, use the chatbot.
 2. **`STUDENT_TUTOR`** ➔ Access to `/tutor`: apply for subjects, take topic-certification quizzes, create/manage classes and sessions, build session pre/post-tests, accept topic requests, appeal class moderation.
-3. **`ADMIN`** ➔ Access to `/admin`: manage users/registrations, moderate classes and abuse reports, maintain the subject/topic catalogue and question bank, review certifications, configure platform settings, view analytics and the audit log.
+3. **`ADMIN`** (and **`SUPER_ADMIN`**) ➔ Access to `/admin`: manage users/registrations, moderate classes and abuse reports, maintain the subject/topic catalogue and question bank, review certifications, configure platform settings, view analytics and the audit log.
 
 See `docs/reference/roles/{LEARNER,TUTOR,ADMIN}.md` for the full feature + API reference per role.
 
-- Route protection is enforced at the network edge via `src/proxy.ts` (NextAuth middleware).
+- Page routes are guarded by `src/proxy.ts` (NextAuth `withAuth`); the proxy skips `/api`, so every API route checks the session and role itself (`getActiveServerSession()`).
 - `/dashboard` acts as an automated dispatcher that resolves the user's session role and redirects them to their respective portal.
 
 ---
@@ -140,8 +147,8 @@ See `docs/reference/roles/{LEARNER,TUTOR,ADMIN}.md` for the full feature + API r
 
 ### 1. Student Privacy by Design (RA 10173 Compliance)
 - **Double-blind Anonymity**: Learners and Tutors must never see each other's real names, emails, or personal contact info across peer boundaries.
-- **Anonymous IDs**: Every student has a unique sequential ID (`STU-XXXX` for learners, `TUT-XXXX` for tutors).
-- **ID Generation**: Always use `generateAnonymousId("TUTOR" | "LEARNER")` from `@/lib/idGenerator.ts`, which atomically increments the `IdCounter` table to prevent race conditions.
+- **Anonymous IDs**: Every user has a unique sequential ID (`STU-XXXX` for learners, `TUT-XXXX` for tutors, `ADM-XXXX` for admins).
+- **ID Generation**: Always use `generateAnonymousId("TUTOR" | "LEARNER" | "ADMIN")` from `@/lib/idGenerator.ts`, which atomically increments the `IdCounter` table to prevent race conditions.
 - Peer-facing queries and API responses should only select `id` and `anonymousId`.
 
 ### 2. Next.js 16 & React 19 Conventions
@@ -149,9 +156,9 @@ See `docs/reference/roles/{LEARNER,TUTOR,ADMIN}.md` for the full feature + API r
 - Use Next.js 16 App Router patterns. Reference `node_modules/next/dist/docs/` when verifying any breaking API changes.
 
 ### 3. API Route Handlers (`src/app/api/**/route.ts`)
-- **Authentication & RBAC**: Always verify session and required role using `getServerSession(authOptions)`:
+- **Authentication & RBAC**: Always verify session and required role using `getActiveServerSession()` from `@/lib/serverSession` (it re-reads the account, so suspended/banned/role-changed users are refused). Admin routes use `isAdminRole()`; super-admin routes use `requireSuperAdminSession()` (`@/lib/permissions`). Details: `docs/explanation/auth.md`.
   ```ts
-  const session = await getServerSession(authOptions);
+  const session = await getActiveServerSession();
   if (!session || session.user.role !== "STUDENT_TUTOR") {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
@@ -174,5 +181,5 @@ See `docs/reference/roles/{LEARNER,TUTOR,ADMIN}.md` for the full feature + API r
 
 ### 6. Testing Patterns (Vitest)
 - Place unit and route tests in `__tests__/` subdirectories matching the source file name (e.g. `src/app/api/classes/__tests__/route.test.ts`).
-- Mock `@/lib/prisma` with `vi.hoisted` and mock `next-auth`'s `getServerSession`.
+- Mock `@/lib/prisma` with `vi.hoisted` and mock `@/lib/serverSession`'s `getActiveServerSession`.
 - Test positive flows, validation errors (400), authentication/authorization guards (401/403), business rule conflicts (409), and 500 error resilience.

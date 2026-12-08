@@ -160,7 +160,7 @@ Degree to which a product can be understood, learned, used, and attractive to th
 | ID | Test Target | Verification Steps | Expected Behaviour | Status | Notes / Evidence |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | **US-LRN-01** | **Empty State Guidance** | View empty states (Learner with no enrolled classes, Tutor with no scheduled sessions). | Helpful visual empty states guide the user on what to do next with actionable buttons (e.g., "Browse Available Classes" or "Create Your First Class"). | `[ ] PASS`<br>`[ ] FAIL`<br>`[ ] BLOCKED` | |
-| **US-LRN-02** | **Role-Specific Help Center** | Navigate to `/help` as Learner, Tutor, and Admin. | Help center provides categorized, easily searchable FAQ guides tailored to the authenticated user's specific role permissions and tasks. | `[ ] PASS`<br>`[ ] FAIL`<br>`[ ] BLOCKED` | |
+| **US-LRN-02** | **Role-Specific Help Center** | Navigate to `/learner/help`, `/tutor/help` and `/admin/help` as each role. | Help center provides categorized, easily searchable FAQ guides tailored to the authenticated user's specific role permissions and tasks. | `[ ] PASS`<br>`[ ] FAIL`<br>`[ ] BLOCKED` | |
 | **US-LRN-03** | **Chatbot Quick-Replies & Navigation** | Open chatbot and click suggested quick-reply chips. | Chatbot promptly inputs the query and outputs direct deep links to the relevant page (e.g., "Take your quiz here", "View your roster here"). | `[ ] PASS`<br>`[ ] FAIL`<br>`[ ] BLOCKED` | |
 
 ---
@@ -256,7 +256,7 @@ Degree to which a system protects information and data so that persons or system
 
 | ID | Test Target | Verification Steps | Expected Behaviour | Status | Notes / Evidence |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| **SEC-INT-01** | **Server-Side Assessment Score Integrity** | Intercept `POST /api/tutor/assessments/submit` and modify the score in the HTTP request payload before dispatching. | Server ignores client-supplied score, evaluates raw submitted answers against the database answer key, and records the server-calculated score. | `[ ] PASS`<br>`[ ] FAIL`<br>`[ ] BLOCKED` | |
+| **SEC-INT-01** | **Server-Side Assessment Score Integrity** | Intercept `POST /api/tutor/assessments/[attemptId]/submit` and modify the score in the HTTP request payload before dispatching. | Server ignores client-supplied score, evaluates raw submitted answers against the database answer key, and records the server-calculated score. | `[ ] PASS`<br>`[ ] FAIL`<br>`[ ] BLOCKED` | |
 | **SEC-INT-02** | **Cross-Tutor Class Tampering Prevention** | As Tutor A, send `PATCH` or `DELETE` request targeting a class ID created by Tutor B. | Server rejects the operation with HTTP 403 Forbidden or 404 Not Found (`"You do not own this class."`). Class remains unmodified. | `[ ] PASS`<br>`[ ] FAIL`<br>`[ ] BLOCKED` | |
 | **SEC-INT-03** | **SQL / NoSQL Injection Immunity** | Inject SQL payloads (`' OR 1=1 --`, `'; DROP TABLE users; --`) into login, search, and filter inputs. | Prisma ORM parameterizes all database queries; inputs are treated as literal strings; zero SQL injection vulnerability exists. | `[ ] PASS`<br>`[ ] FAIL`<br>`[ ] BLOCKED` | |
 

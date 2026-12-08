@@ -70,7 +70,7 @@ Apply the migration and configure the worker before enabling this revision in an
 ## Main changed files
 
 - `prisma/schema.prisma`, `prisma/migrations/20261110000000_completion_certificates/migration.sql`, and `prisma/resetTestData.ts`.
-- `src/lib/certificates/{issuance,jobs,background,pdf,email,access}.ts`, bundled font assets/licenses, and `scripts/process-certificates.ts`.
+- `src/lib/certificates/{issuance,jobs,background,pdf,email,access}.ts`, the bundled font and its license in `assets/certificates/`, and `scripts/process-certificates.ts`.
 - `src/lib/mail.ts` for provider-compatible PDF attachments.
 - `src/app/api/tutor/classes/[classId]/route.ts` and `src/components/tutor/ClassManageMenu.tsx` for explicit completion, eligibility, atomic issuance and confirmation copy.
 - `src/app/api/certificates/route.ts`, `src/app/api/certificates/[certificateId]/download/route.ts`, `src/app/api/admin/completion-certificates/[certificateId]/retry/route.ts`, and `src/app/api/internal/certificate-jobs/route.ts`.

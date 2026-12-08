@@ -7,6 +7,15 @@
 **Date Generated:** October 18, 2026  
 **Document Status:** Ready for Manual & Automated QA Execution (`[ ] Not tested`)  
 
+> **Out of date (checked 2026-12-08).** This checklist was generated on 2026-10-18. It does not cover the validation added after that date:
+> - the 12-digit LRN (`studentIdNumber`) and the adviser's-name registration fields;
+> - person-name normalization and Zalgo rejection (`personNameField`);
+> - the section and location character rules (`SECTION_NAME`);
+> - session-test time limits;
+> - the public contact form (`POST /api/contact`).
+>
+> Email verification now uses a six-digit code, not a `?token=` link. The source of truth is the Zod schemas in `src/lib/validations/`, and the newer audit is in `docs/plans/input-sanitization-audit.md`. Regenerate this checklist from the schemas before the next QA run.
+
 ---
 
 ## Section 1: Application Coverage
@@ -21,7 +30,7 @@ A complete static inspection and dynamic route analysis was conducted across all
    - Peer Tutor registration portal (`RegisterForm.tsx` at `/register/tutor`)
    - Self-service password recovery request (`ForgotPasswordForm.tsx` at `/forgot-password`)
    - Tokenized password reset form (`ResetPasswordForm.tsx` at `/reset-password?token=...`)
-   - Email verification consumer (`VerifyEmailForm.tsx` at `/verify-email?token=...`)
+   - Email verification consumer (`VerifyEmailForm.tsx` at `/verify-email`, six-digit code)
    - Email verification waiting screen & resend trigger (`ResendVerificationButton.tsx` at `/verify-email/check-email`)
    - Account status screens (`/pending-approval`, `/account-declined`, `/account-unverified`, `/unauthorized`)
 

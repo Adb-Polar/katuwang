@@ -23,7 +23,7 @@ Everything runs inside the app — one API route plus pure functions.
 | API | `src/app/api/chatbot/route.ts` | Auth, `chatbotEnabled` gate, Zod validation, loads the learner's grade level, calls `getBotReply`. |
 | Validation | `src/lib/validations/chatbot.ts` | `chatbotMessageSchema` — 1–500 chars. |
 | Engine | `src/lib/chatbot/normalize.ts` | `tokenize()` — lowercase, strip accents/punctuation, drop stopwords, plural→singular, apply the Taglish synonym map. Also exports `editDistance()`/`fuzzyHit()` (typo tolerance) and `STOPWORDS`. |
-| | `src/lib/chatbot/intents.ts` | `INTENTS` — the ~35-entry intent catalogue. |
+| | `src/lib/chatbot/intents.ts` | `INTENTS` — the 43-entry intent catalogue (ADMIN-role intents are unreachable from the UI since ADR 0026). |
 | | `src/lib/chatbot/faq.ts` | `FAQ_ENTRIES` — the 26-entry knowledge base. |
 | | `src/lib/chatbot/classifier.ts` | `classify(message, ctx)` — corrects typos, scores intents + FAQ, returns the best or nothing. |
 | | `src/lib/chatbot/recommend.ts` | `extractCriteria()` + `recommendClasses()` — the learner class-recommendation path, built on the existing matching engine. |
@@ -133,15 +133,21 @@ caller's role — so a learner never matches `nav_create_class` (tutor-only).
 Only reached for a `STUDENT_LEARNER` whose message matched the
 `recommend_class` intent.
 
-1. **`extractCriteria(message)`**
-   - subject: pick the `SubjectArea` with the most keyword hits from
-     `SUBJECT_KEYWORDS` (`"algebra"`, `"biology"`, `"balarila"`, …)
-   - topics: substring-match the message against `SUBJECT_TOPICS[subject]`
-     (the topic name or its first significant word)
+1. **`extractCriteria(message, gradeLevel)`** — scores every subject in the
+   **live catalog** (`getSubjects()`), so new admin-added subjects and topics
+   are understood automatically:
+   - subject name found in the message → +4 per word of the name (so
+     "general mathematics" beats "mathematics")
+   - each nickname in `SUBJECT_ALIASES` (keyed by catalog slug, whole-word
+     only) → +1
+   - each topic name found → +3; else the topic's first significant word → +1
+   - subjects offered in the learner's grade win over others; the best score
+     wins, and its matched topics are returned
 2. **`recommendClasses(ctx, criteria)`**
    - load the learner's browsable classes for that subject via the existing
      `browsableOrEnrolledWhere` / `learnerClassInclude` / `toLearnerClassDTO`
-     (`src/lib/classQueries.ts`), drop ones already enrolled in
+     (`src/lib/classQueries.ts`), drop ones already enrolled in and ones whose
+     sessions clash with the learner's enrolled sessions (`firstSessionClash`)
    - **topic named** → rank with `rankMatches()` (`src/lib/matching.ts`) —
      the same weighted engine Auto Match uses (subject, topic overlap,
      grade fit, soonness) — take top 3

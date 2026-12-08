@@ -1,10 +1,25 @@
 # Deployment guide
 
-How Katuwang is deployed using free-tier services. **Render (Option A) is the
-host in use** (`katuwang-dev-test`). Build-time migrations are handled by
-`scripts/migrate-on-deploy.mjs`, and `scripts/render-*.mjs` contain the
-Render helpers. Option B (Oracle Cloud) is kept as a fallback and has not
-been carried out.
+How Katuwang is deployed using free-tier services. Option B (Oracle Cloud), §3, and TiDB, §4, are kept as fallbacks. Neither has been carried out.
+
+## Current setup (as built)
+
+| Piece | In use |
+|---|---|
+| App host | Render free Web Service `katuwang-dev-test` |
+| Database | Aiven MySQL 8 (`CLOUD_DATABASE_URL` in `.env.example`), strict TLS with `AIVEN_CA_CERT` / `AIVEN_CA_CERT_PATH` |
+| Build | `pnpm build`, whose first step is `scripts/migrate-on-deploy.mjs`: when `RENDER=true` it runs `prisma migrate deploy` |
+| Start | `node scripts/render-migrate.mjs && node scripts/render-start.mjs` |
+| Email | Brevo over HTTPS ([setup.md](setup.md#email)) |
+| File storage | UploadThing (profile pictures only) |
+| Seed | `scripts/render-seed-test-data.mjs` imports the curriculum catalog once per catalog revision, on the dev-test service only. Create the first admin with `pnpm seed:super-admin` ([seeding.md](seeding.md)) |
+| Health check | `GET /api/health` with `Authorization: Bearer $HEALTH_CHECK_SECRET` |
+
+What the start scripts do:
+- `scripts/render-migrate.mjs` applies migrations over strict TLS.
+- `scripts/render-start.mjs` runs `next start` and the completion-certificate worker together, as described in [certificates.md](../explanation/certificates.md).
+
+Environment variables: [setup.md](setup.md#environment-variables). The sections below are the original plan; where they disagree with this table, this table is current.
 
 ---
 
@@ -13,7 +28,7 @@ been carried out.
 | Piece | What it is | Where it goes |
 |---|---|---|
 | **App** | Next.js 16 server (`pnpm build` + `pnpm start`), one long-running Node process | Oracle Cloud VM **or** Render web service |
-| **Database** | MySQL 8 / MariaDB-compatible, accessed via Prisma 7 + `@prisma/adapter-mariadb` | TiDB Cloud Serverless (free) — or co-located on the Oracle VM |
+| **Database** | MySQL 8 / MariaDB-compatible, accessed via Prisma 7 + `@prisma/adapter-mariadb` | Aiven MySQL (in use); TiDB Cloud Serverless or the Oracle VM as alternatives |
 | **Email** | Password-reset and verification mail (`src/lib/mail.ts`) | Brevo or Resend over HTTPS (works on Render free tier), or SMTP; see [setup.md](setup.md#email) |
 | **Domain** | `katuwang.tech` or `katuwang.me` (final name TBD) | Registered free for 1 year via GitHub Student Pack; DNS managed at the registrar or Cloudflare |
 
@@ -186,35 +201,22 @@ The MySQL-compatible free database. (Branded "TiDB Cloud Serverless" /
 
 ## 5. Environment variables
 
-Set these in the host's env-var UI (Render) or `/etc/katuwang.env` (Oracle).
-Never commit them — `.env*` is already git-ignored.
-
-| Variable | Required | Value / notes |
-|---|---|---|
-| `NODE_ENV` | yes | `production` (Render sets it automatically; set it explicitly on Oracle). Gates the `/dev` routes off. |
-| `DATABASE_URL` | yes | TiDB connection string from §4, **or** `mysql://katuwang:<pw>@127.0.0.1:3306/katuwang` for a local MariaDB on the VM |
-| `NEXTAUTH_URL` | yes | The final public URL, e.g. `https://katuwang.tech` |
-| `NEXTAUTH_SECRET` | yes | Long random string — `openssl rand -base64 32` |
-| `SMTP_HOST` | for email | e.g. `smtp-relay.brevo.com` |
-| `SMTP_PORT` | for email | `587` |
-| `SMTP_USER` | for email | provider login |
-| `SMTP_PASS` | for email | provider key / app password |
-| `SMTP_SECURE` | optional | `false` for 587 STARTTLS, `true` for 465 |
-| `MAIL_FROM` | for email | `Katuwang <no-reply@katuwang.tech>` |
-
-If SMTP vars are unset the app still runs — password-reset links are logged to
-the server console instead of emailed (`isMailConfigured()` fallback). Fine for
-an early demo, not for real users.
-
-`SEED_*` variables are only read by `prisma/seed.ts` and are irrelevant in
-production.
+The full list is in [setup.md](setup.md#environment-variables). Set them in Render's environment settings, or in `/etc/katuwang.env` on Oracle, and never commit them. Production needs at least these:
+- `DATABASE_URL` and the CA certificate
+- `NEXTAUTH_URL` and `NEXTAUTH_SECRET`
+- the email provider's variables
+- `UPLOADTHING_TOKEN`
+- `HEALTH_CHECK_SECRET`
 
 ---
 
 ## 6. Pre-deployment code changes
 
-Small changes to make before the first deploy. Track each in `CHANGELOG.md` and
-`docs/backlog/TOTEST.txt` when done.
+Status as of 2026-12-08:
+- **Item 1 is done.** `next.config.ts` has a single default export, which also sets the security headers.
+- **Item 5 is done.** Seeding uses `pnpm seed:super-admin` and the catalog-only seed.
+- **Item 2 is still open.** `/dev` and `/api/dev` 404 in production via their own `NODE_ENV` check, but `src/proxy.ts` has no second guard.
+- **Items 3 and 4** only matter for Docker on Oracle.
 
 1. **Fix `next.config.ts`.** It currently has both `module.exports = { ... }`
    and `export default nextConfig`. Next 16 reads the ESM default export, so
