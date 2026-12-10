@@ -159,7 +159,7 @@ All portals share one layout.
 ## 5. Learner guide
 
 Sidebar: **Dashboard · Browse Classes · Find Tutors · My Classes · My Certificates ·
-My Progress** (Main menu) · **Auto Match · Notifications** (Tools) · **Help & FAQs**
+My Progress** (Main menu) · **Auto Match · Notifications** (Tools) · **My reports · Help & FAQs**
 (Account).
 
 **Dashboard** has **Browse classes** and **Auto match** buttons, four numbers
@@ -269,7 +269,7 @@ PDF there; if it says it's still being prepared, try again shortly.
 - Only admins see reports; the tutor never learns who reported. One pending
   report per tutor or class.
 - When an admin reviews it you're notified; the notification opens **My
-  Reports** with the outcome (Resolved or Dismissed) and the admin's note.
+  reports** (Account in the sidebar) with the outcome (Resolved or Dismissed) and the admin's note.
 
 ### 5.9 Notifications you may get
 

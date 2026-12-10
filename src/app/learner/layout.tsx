@@ -1,6 +1,6 @@
 import { getActiveServerSession } from "@/lib/serverSession";
 import { redirect } from "next/navigation";
-import { LayoutDashboard, BookOpen, GraduationCap, ListChecks, Bell, HelpCircle, Users, TrendingUp } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, ListChecks, Bell, HelpCircle, Users, TrendingUp, Flag } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSetting } from "@/lib/settings";
 import PortalLayout, { NavItem } from "@/components/layout/PortalLayout";
@@ -34,6 +34,7 @@ export default async function LearnerLayout({
     { label: "My Progress", href: "/learner/progress", icon: <TrendingUp className="w-4 h-4" />, group: "Main menu" },
     { label: "Auto Match", href: "/learner/match", icon: <ListChecks className="w-4 h-4" />, group: "Tools" },
     { label: "Notifications", href: "/learner/notifications", icon: <Bell className="w-4 h-4" />, group: "Tools", badge: unreadCount },
+    { label: "My reports", href: "/learner/reports", icon: <Flag className="w-4 h-4" />, group: "Account" },
     { label: "Help & FAQs", href: "/learner/help", icon: <HelpCircle className="w-4 h-4" />, group: "Account" },
   ];
 
