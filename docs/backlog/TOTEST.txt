@@ -7,6 +7,7 @@ Learner and tutor dashboard analytics (2026-12-08, ADR 0030)
  [ ] Dashboard layout (2026-12-10): number tiles show the right values (average gain matches My progress; hours this month; learners enrolled; open requests); tiles with a link open the right page.
  [ ] Learner topic chart: subject buttons filter the rows; a topic with only one test shows "Take both tests to compare"; on a phone the topic name sits above its track.
  [ ] Tutor header: "Download summary" opens the date range + PDF/CSV buttons and the files download; "Review requests (N)" count matches /tutor/requests.
+ [ ] Dashboards on a wide screen: no empty gap under "Topics to review" / "Worth re-teaching"; each column stacks on its own. On a phone: week, topic chart, then the right-hand cards.
  [ ] Tutor "Getting started" shows only until a class is created and an assessment taken; the suspended/banned notice sits under the header.
  [ ] Sidebar reads "Dashboard" (not "Overview") in both portals; /learner and /tutor are titled "Dashboard".
  [ ] Learner with pre/post results: subject and topic charts match /learner/progress; a topic under 75% is in "Topics to review"; "Find a class" opens Browse Classes with that subject and topic already selected.

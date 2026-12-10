@@ -8,6 +8,7 @@ Short, user-facing record of what changed, newest first. The style follows [Keep
 
 ## Unreleased
 
+- Dashboards: the right-hand cards stack up under each other, so the empty space beside "This week" is gone.
 - Learner and tutor dashboards re-laid out: action buttons in the header, four number tiles, this week beside "Topics to review" / "Worth re-teaching", a pre-test → post-test dot chart by topic (with a subject filter for learners), and compact trend cards ([ADR 0030](docs/decisions/0030-learner-and-tutor-dashboards-carry-analytics.md)).
 - Learner and tutor home pages are now "Dashboard" with analytics: learners see average scores by subject and topic, topics to review (with a "Find a class" link) and monthly activity; tutors see learner gain by topic, the questions learners miss most, enrollment trend, classes by status, seats filled and weekly hours ([ADR 0030](docs/decisions/0030-learner-and-tutor-dashboards-carry-analytics.md)).
 - Docs restructured: fewer files, one home per topic, numbered decision records, this changelog ([ADR 0028](docs/decisions/0028-docs-layout-diataxis-adrs-changelog.md)).

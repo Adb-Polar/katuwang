@@ -195,41 +195,38 @@ export default async function TutorDashboard() {
         />
       </section>
 
+      {/* Two column stacks on wide screens, so a short card never leaves a gap beside a tall one.
+          On phones the left column comes first. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
-        <section aria-labelledby="this-week" className="kt-card">
-          <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-(--kt-border)">
-            <h2 id="this-week" className="font-serif text-xl font-medium">
-              This week
-            </h2>
-            <Link href="/tutor/classes" className="link link-hover text-primary text-sm">
-              My classes
-            </Link>
-          </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <section aria-labelledby="this-week" className="kt-card">
+            <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-(--kt-border)">
+              <h2 id="this-week" className="font-serif text-xl font-medium">
+                This week
+              </h2>
+              <Link href="/tutor/classes" className="link link-hover text-primary text-sm">
+                My classes
+              </Link>
+            </div>
 
-          {days.length > 0 ? (
-            <WeekDayRail days={days} now={now} hrefFor={tutorClassHref} />
-          ) : laterDays.length > 0 ? (
-            <>
-              <p className="px-5 pt-5 text-(--kt-muted)">Nothing scheduled in the next 7 days. Your next sessions:</p>
-              <WeekDayRail days={laterDays} now={now} hrefFor={tutorClassHref} />
-            </>
-          ) : (
-            <p className="px-5 py-6">
-              No sessions scheduled.{" "}
-              <Link href="/tutor/classes/new" className="link text-primary">
-                Create a class
-              </Link>{" "}
-              to start teaching.
-            </p>
-          )}
-        </section>
-
-        {analytics && <QuestionsToReteach questions={analytics.hardestQuestions} />}
-      </div>
-
-      {analytics && (
-        <>
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+            {days.length > 0 ? (
+              <WeekDayRail days={days} now={now} hrefFor={tutorClassHref} />
+            ) : laterDays.length > 0 ? (
+              <>
+                <p className="px-5 pt-5 text-(--kt-muted)">Nothing scheduled in the next 7 days. Your next sessions:</p>
+                <WeekDayRail days={laterDays} now={now} hrefFor={tutorClassHref} />
+              </>
+            ) : (
+              <p className="px-5 py-6">
+                No sessions scheduled.{" "}
+                <Link href="/tutor/classes/new" className="link text-primary">
+                  Create a class
+                </Link>{" "}
+                to start teaching.
+              </p>
+            )}
+          </section>
+          {analytics && (
             <DumbbellChart
               title="Learner gain by topic"
               subtitle={`Average over learners who took both tests; shown once ${MIN_SAMPLE} have.`}
@@ -243,30 +240,37 @@ export default async function TutorDashboard() {
               }))}
               emptyHint="No session tests yet. Add a pre/post-test to a session to measure learner gain."
             />
+          )}
+        </div>
+        {analytics && (
+          <div className="flex min-w-0 flex-col gap-6">
+            <QuestionsToReteach questions={analytics.hardestQuestions} />
             <ClassesCard outcomes={analytics.classOutcomes} fillRates={analytics.fillRates} />
           </div>
+        )}
+      </div>
 
-          <div className="grid gap-6 md:grid-cols-2 md:items-start">
-            <MiniBarChart
-              title="Enrollments by month"
-              subtitle={`Learners who joined your classes, last 6 months${
-                analytics.enrollmentTrend.some((p) => p.withdrawals > 0)
-                  ? `; ${analytics.enrollmentTrend.reduce((sum, p) => sum + p.withdrawals, 0)} withdrew`
-                  : ""
-              }`}
-              bars={analytics.enrollmentTrend.map((p) => ({ key: p.key, label: p.label.slice(0, 3), value: p.enrollments }))}
-              valueHeader="Joined"
-              emptyHint="No enrollments in the last 6 months."
-            />
-            <MiniBarChart
-              title="Hours taught per week"
-              subtitle="Completed sessions, last 8 weeks (Monday to Sunday)"
-              bars={analytics.workload.map((w) => ({ key: w.key, label: w.label, value: w.hours }))}
-              valueHeader="Hours"
-              emptyHint="No completed sessions in the last 8 weeks."
-            />
-          </div>
-        </>
+      {analytics && (
+        <div className="grid gap-6 md:grid-cols-2 md:items-start">
+          <MiniBarChart
+            title="Enrollments by month"
+            subtitle={`Learners who joined your classes, last 6 months${
+              analytics.enrollmentTrend.some((p) => p.withdrawals > 0)
+                ? `; ${analytics.enrollmentTrend.reduce((sum, p) => sum + p.withdrawals, 0)} withdrew`
+                : ""
+            }`}
+            bars={analytics.enrollmentTrend.map((p) => ({ key: p.key, label: p.label.slice(0, 3), value: p.enrollments }))}
+            valueHeader="Joined"
+            emptyHint="No enrollments in the last 6 months."
+          />
+          <MiniBarChart
+            title="Hours taught per week"
+            subtitle="Completed sessions, last 8 weeks (Monday to Sunday)"
+            bars={analytics.workload.map((w) => ({ key: w.key, label: w.label, value: w.hours }))}
+            valueHeader="Hours"
+            emptyHint="No completed sessions in the last 8 weeks."
+          />
+        </div>
       )}
     </div>
   );

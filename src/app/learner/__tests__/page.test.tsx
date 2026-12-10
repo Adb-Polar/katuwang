@@ -50,15 +50,15 @@ describe("LearnerDashboard", () => {
     });
   });
 
-  it("renders in reading order: heading, numbers, this week, topics to review, topic chart, activity, certificates", async () => {
+  it("renders in reading order: heading, numbers, then the left column (week, topic chart) and the right (review, activity, certificates)", async () => {
     const html = renderToStaticMarkup(await LearnerDashboard());
 
     const positions = [
       html.indexOf("Dashboard"),
       html.indexOf("Average gain"),
       html.indexOf('id="this-week"'),
-      html.indexOf('id="topics-to-review"'),
       html.indexOf("Pre-test to post-test, by topic"),
+      html.indexOf('id="topics-to-review"'),
       html.indexOf(">Activity<"),
       html.indexOf(">Certificates<"),
     ];
@@ -93,7 +93,7 @@ describe("LearnerDashboard", () => {
 
     const html = renderToStaticMarkup(await LearnerDashboard());
 
-    const thisWeek = html.slice(html.indexOf('id="this-week"'), html.indexOf('id="topics-to-review"'));
+    const thisWeek = html.slice(html.indexOf('id="this-week"'), html.indexOf("Pre-test to post-test, by topic"));
     expect(thisWeek.match(/<h3/g)).toHaveLength(2);
     expect(html).toContain("Paghubog ng Sinaunang Kabihasnan sa Asya");
     expect(html).toMatch(/Sessions this week<\/span><span[^>]*>3</);

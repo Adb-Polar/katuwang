@@ -58,15 +58,15 @@ describe("TutorDashboard", () => {
     getTutorAnalyticsMock.mockResolvedValue(EMPTY_ANALYTICS);
   });
 
-  it("renders in reading order: heading, numbers, this week, re-teaching, gain by topic, classes, trends", async () => {
+  it("renders in reading order: heading, numbers, left column (week, gain by topic), right (re-teaching, classes), trends", async () => {
     const html = renderToStaticMarkup(await TutorDashboard());
 
     const positions = [
       html.indexOf("Dashboard"),
       html.indexOf("Average learner gain"),
       html.indexOf('id="this-week"'),
-      html.indexOf('id="worth-reteaching"'),
       html.indexOf("Learner gain by topic"),
+      html.indexOf('id="worth-reteaching"'),
       html.indexOf('id="your-classes"'),
       html.indexOf("Enrollments by month"),
       html.indexOf("Hours taught per week"),

@@ -109,58 +109,57 @@ export default async function LearnerDashboard() {
         />
       </section>
 
+      {/* Two column stacks on wide screens, so a short card never leaves a gap beside a tall one.
+          On phones the left column comes first. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
-        <section aria-labelledby="this-week" className="kt-card">
-          <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-(--kt-border)">
-            <h2 id="this-week" className="font-serif text-xl font-medium">
-              This week
-            </h2>
-            <Link href="/learner/my-classes" className="link link-hover text-primary text-sm">
-              My classes
-            </Link>
-          </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <section aria-labelledby="this-week" className="kt-card">
+            <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-(--kt-border)">
+              <h2 id="this-week" className="font-serif text-xl font-medium">
+                This week
+              </h2>
+              <Link href="/learner/my-classes" className="link link-hover text-primary text-sm">
+                My classes
+              </Link>
+            </div>
 
-          {days.length > 0 ? (
-            <WeekDayRail days={days} now={now} hrefFor={learnerClassHref} />
-          ) : laterDays.length > 0 ? (
-            <>
-              <p className="px-5 pt-5 text-(--kt-muted)">Nothing scheduled in the next 7 days. Your next sessions:</p>
-              <WeekDayRail days={laterDays} now={now} hrefFor={learnerClassHref} />
-            </>
-          ) : (
-            <p className="px-5 py-6">
-              No sessions yet.{" "}
-              <Link href="/learner/classes" className="link text-primary">
-                Browse classes
-              </Link>{" "}
-              to enroll in one.
-            </p>
-          )}
-        </section>
-
-        <TopicsToReview topics={weakTopics} hasTests={hasTests} />
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
-        <DumbbellChart
-          title="Pre-test to post-test, by topic"
-          subtitle="Your own scores only, largest gain first."
-          rows={byTopic.map((t) => ({
-            key: `${t.subject}::${t.topic}`,
-            label: t.topic ?? "",
-            sublabel: subjectDisplayLabel(t.subject),
-            group: t.subject,
-            pre: t.avgPre,
-            post: t.avgPost,
-            gain: t.avgGain,
-          }))}
-          groups={subjects}
-          groupLabel="Subject"
-          missingLabel="Take both tests to compare"
-          emptyHint="No test results yet. Take a session's pre-test and post-test to see your scores here."
-        />
-
-        <div className="flex flex-col gap-6">
+            {days.length > 0 ? (
+              <WeekDayRail days={days} now={now} hrefFor={learnerClassHref} />
+            ) : laterDays.length > 0 ? (
+              <>
+                <p className="px-5 pt-5 text-(--kt-muted)">Nothing scheduled in the next 7 days. Your next sessions:</p>
+                <WeekDayRail days={laterDays} now={now} hrefFor={learnerClassHref} />
+              </>
+            ) : (
+              <p className="px-5 py-6">
+                No sessions yet.{" "}
+                <Link href="/learner/classes" className="link text-primary">
+                  Browse classes
+                </Link>{" "}
+                to enroll in one.
+              </p>
+            )}
+          </section>
+          <DumbbellChart
+            title="Pre-test to post-test, by topic"
+            subtitle="Your own scores only, largest gain first."
+            rows={byTopic.map((t) => ({
+              key: `${t.subject}::${t.topic}`,
+              label: t.topic ?? "",
+              sublabel: subjectDisplayLabel(t.subject),
+              group: t.subject,
+              pre: t.avgPre,
+              post: t.avgPost,
+              gain: t.avgGain,
+            }))}
+            groups={subjects}
+            groupLabel="Subject"
+            missingLabel="Take both tests to compare"
+            emptyHint="No test results yet. Take a session's pre-test and post-test to see your scores here."
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <TopicsToReview topics={weakTopics} hasTests={hasTests} />
           <MiniBarChart
             title="Activity"
             subtitle="Sessions held in your classes, last 6 months"
@@ -174,7 +173,6 @@ export default async function LearnerDashboard() {
               </p>
             }
           />
-
           <section aria-labelledby="certificates" className="kt-card flex items-center justify-between gap-3 px-5 py-4">
             <div>
               <h2 id="certificates" className="font-serif text-lg font-medium">Certificates</h2>
