@@ -12,14 +12,16 @@ Source: `src/app/tutor/**`, `src/app/api/tutor/**`, `src/components/tutor/**`
   (`POST /api/register`)
 - Receives a sequential anonymous ID in the form `TUT-XXXX`, generated atomically via `generateAnonymousId("TUTOR")`.
 
-## Dashboard (`/tutor`, analytics added 2026-12-08)
+## Dashboard (`/tutor`, analytics added 2026-12-08, re-laid out 2026-12-10)
 
-- Titled **Dashboard** (sidebar label too; was "Overview"). Top: moderation notice, your numbers, this week's sessions, getting started, quick actions, reports.
-- **Analytics** section below ([ADR 0030](../../decisions/0030-learner-and-tutor-dashboards-carry-analytics.md)), across all your classes, counts and averages only (no learner IDs):
-  - **Learner gain by topic**: average pre, post and gain per subject + topic, over learners who took both tests. Shown once at least 3 learners did; otherwise "Not enough data".
-  - **Questions learners miss most**: lowest post-test correct rate (pre-test rate beside it), at most 5, each with at least 3 post-test answers.
-  - **Enrollments by month** (joined / withdrew, last 6 months), **Classes by status**, **Seats filled** for running classes.
-  - **Hours taught per week** (last 8 weeks, Monday-start, completed sessions only).
+Titled **Dashboard** (sidebar label too; was "Overview"). Analytics cover all your classes as counts and averages only, never a learner ID ([ADR 0030](../../decisions/0030-learner-and-tutor-dashboards-carry-analytics.md)). Top to bottom:
+
+- **Header** with **Download summary** (date range + PDF/CSV, the tutoring summary report), **Review requests (N)** and **Create a class**.
+- Suspended/banned notice, then **Getting started** (only until you have a class and an assessment).
+- **Four number tiles**: average learner gain (over every learner who took both tests of a session; shown once 3 did), hours taught this month (completed sessions), learners enrolled (with running classes), open class requests (with certified/pending topics).
+- **This week** beside **Worth re-teaching**: the 5 questions with the lowest post-test correct rate (at least 3 answers), with the pre-test rate.
+- **Learner gain by topic**: dot chart of average pre → post per topic, largest gain first; "Not enough data yet" under 3 learners. Beside it, **Your classes**: classes by status as one stacked bar, then seats filled for each running class.
+- **Enrollments by month** (last 6 months, withdrawals noted) and **Hours taught per week** (last 8 weeks, Monday start).
 - Rendered on the server (`getTutorAnalytics` in `src/lib/analytics/tutor.ts`); no API route.
 
 ## Class Management (`/tutor/classes`)
@@ -106,7 +108,7 @@ per-question and per-learner pre→post gain can be measured. Gated by the
 ## Reports (added 2026-11-19)
 
 - **Class report** — on a class's page, under the pre/post chart: sessions in the date range (pre/post counts, averages, gain) and the roster by learner anonymous ID with per-learner averages. Owner only; moderated classes are blocked like the results views.
-- **Tutoring summary** — "Reports" card on `/tutor`: all your classes, sessions, learners reached, average learner gain, qualification quiz attempts and certified topics.
+- **Tutoring summary** — "Download summary" button in the `/tutor` dashboard header: all your classes, sessions, learners reached, average learner gain, qualification quiz attempts and certified topics.
 - PDF or CSV, date range in PHT (default last 90 days, max 366).
   (`GET /api/tutor/report?format=pdf|csv&scope=summary|class[&classId]&from&to`)
 

@@ -21,6 +21,7 @@ vi.mock("@/lib/analytics/tutor", () => ({ getTutorAnalytics: getTutorAnalyticsMo
 import TutorDashboard from "@/app/tutor/page";
 
 const EMPTY_ANALYTICS = {
+  summary: { avgGain: null, paired: 0, sessionsThisMonth: 0, hoursThisMonth: 0 },
   topicEffectiveness: [],
   hardestQuestions: [],
   enrollmentTrend: [],
@@ -39,7 +40,10 @@ const tutorUser = (overrides: Record<string, unknown> = {}) => ({
       { subject: "MATHEMATICS", topic: "Fractions", status: "CERTIFIED" },
       { subject: "SCIENCE", topic: "Cells", status: "PENDING" },
     ],
-    classes: [{ _count: { enrollments: 3 } }, { _count: { enrollments: 2 } }],
+    classes: [
+      { status: "SCHEDULED", _count: { enrollments: 3 } },
+      { status: "COMPLETED", _count: { enrollments: 2 } },
+    ],
   },
   ...overrides,
 });
@@ -54,19 +58,26 @@ describe("TutorDashboard", () => {
     getTutorAnalyticsMock.mockResolvedValue(EMPTY_ANALYTICS);
   });
 
-  it("renders in reading order: heading, numbers, this week, analytics", async () => {
+  it("renders in reading order: heading, numbers, this week, re-teaching, gain by topic, classes, trends", async () => {
     const html = renderToStaticMarkup(await TutorDashboard());
 
     const positions = [
       html.indexOf("Dashboard"),
-      html.indexOf("5 learners enrolled"),
-      html.indexOf("This week"),
+      html.indexOf("Average learner gain"),
+      html.indexOf('id="this-week"'),
+      html.indexOf('id="worth-reteaching"'),
       html.indexOf("Learner gain by topic"),
+      html.indexOf('id="your-classes"'),
+      html.indexOf("Enrollments by month"),
+      html.indexOf("Hours taught per week"),
     ];
     expect(positions.every((p) => p >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
-    expect(html).toContain("4 open class requests");
+    expect(html).toContain("Review requests (4)");
+    expect(html).toMatch(/Learners enrolled<\/span><span[^>]*>5</);
+    expect(html).toContain("1 running class");
     expect(html).toContain("1 certified topic, 1 pending");
+    expect(html).toContain("Shown once 3 learners take both tests");
     expect(html).not.toContain("text-2xs");
   });
 
@@ -101,13 +112,34 @@ describe("TutorDashboard", () => {
         { questionId: "q1", prompt: "What is 1/2 + 1/4?", subject: "MATHEMATICS", topic: "Fractions", postAnswered: 4, postRate: 25, preRate: 0 },
       ],
       fillRates: [{ code: "CLS-0001", subject: "MATHEMATICS", enrolled: 3, capacity: 4, rate: 75 }],
+      classOutcomes: [{ status: "SCHEDULED", count: 1 }, { status: "COMPLETED", count: 2 }],
     });
     const html = renderToStaticMarkup(await TutorDashboard());
     expect(getTutorAnalyticsMock).toHaveBeenCalledWith("tp-1", expect.any(Date));
     expect(html).toContain("What is 1/2 + 1/4?");
     expect(html).toContain("25% correct");
     expect(html).toContain("3/4");
-    expect(html).toContain("You have not created a class yet.");
+    expect(html).toMatch(/Running <span[^>]*>1</);
+    expect(html).toMatch(/Completed <span[^>]*>2</);
+  });
+
+  it("shows the overall gain and this month's hours", async () => {
+    getTutorAnalyticsMock.mockResolvedValue({
+      ...EMPTY_ANALYTICS,
+      summary: { avgGain: 14, paired: 27, sessionsThisMonth: 9, hoursThisMonth: 12.5 },
+    });
+    const html = renderToStaticMarkup(await TutorDashboard());
+    expect(html).toContain("+14 pts");
+    expect(html).toContain("27 learners took both tests");
+    expect(html).toMatch(/Hours taught this month<\/span><span[^>]*>12.5</);
+    expect(html).toContain("9 sessions completed");
+  });
+
+  it("hides getting started once both steps are done", async () => {
+    const html = renderToStaticMarkup(await TutorDashboard());
+    expect(html).not.toContain("Getting started");
+    prismaMock.user.findUnique.mockResolvedValue(tutorUser({ tutorProfile: { ...tutorUser().tutorProfile, classes: [] } }));
+    expect(renderToStaticMarkup(await TutorDashboard())).toContain("Getting started");
   });
 
   it("shows no analytics for a tutor without a profile", async () => {

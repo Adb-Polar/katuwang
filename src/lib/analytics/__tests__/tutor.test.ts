@@ -8,6 +8,7 @@ import {
   buildFillRates,
   buildHardestQuestions,
   buildTopicEffectiveness,
+  buildTutorSummary,
   buildWorkload,
   type ClassInput,
 } from "@/lib/analytics/tutor";
@@ -156,5 +157,44 @@ describe("buildWorkload", () => {
       { key: "2026-11-23", label: "Nov 23", sessions: 1, hours: 1 },
       { key: "2026-11-30", label: "Nov 30", sessions: 2, hours: 2.3 },
     ]);
+  });
+});
+
+describe("buildTopicEffectiveness order", () => {
+  it("puts the largest gain first and topics without enough data last", () => {
+    const paired = (topic: string, gain: number) =>
+      session(topic, ["a", "b", "c"].flatMap((id) => [attempt(id, "PRE", 40), attempt(id, "POST", 40 + gain)]));
+    const rows = buildTopicEffectiveness([
+      klass({ sessions: [paired("Ratios", 10), session("Percent", [attempt("a", "PRE", 1), attempt("a", "POST", 9)]), paired("Fractions", 30)] }),
+    ]);
+    expect(rows.map((r) => r.topic)).toEqual(["Fractions", "Ratios", "Percent"]);
+  });
+});
+
+describe("buildTutorSummary", () => {
+  const [, december] = lastMonths(new Date("2026-12-15T04:00:00.000Z"), 2);
+  const learners = ["a", "b", "c"];
+
+  it("averages the gain over every paired learner and totals this month's completed sessions", () => {
+    const sessions = [
+      session("Fractions", learners.flatMap((id) => [attempt(id, "PRE", 40), attempt(id, "POST", 70)]), {
+        scheduledAt: new Date("2026-12-02T02:00:00.000Z"),
+        duration: 90,
+      }),
+      session("Ratios", [], { scheduledAt: new Date("2026-12-09T02:00:00.000Z"), duration: 45 }),
+      session("Ratios", [], { scheduledAt: new Date("2026-12-10T02:00:00.000Z"), status: "CANCELLED" }),
+      session("Ratios", [], { scheduledAt: new Date("2026-11-20T02:00:00.000Z") }), // last month
+    ];
+    expect(buildTutorSummary([klass({ sessions })], december)).toEqual({
+      avgGain: 30,
+      paired: 3,
+      sessionsThisMonth: 2,
+      hoursThisMonth: 2.3,
+    });
+  });
+
+  it(`hides the gain under ${MIN_SAMPLE} paired learners`, () => {
+    const sessions = [session("Fractions", [attempt("a", "PRE", 40), attempt("a", "POST", 70)])];
+    expect(buildTutorSummary([klass({ sessions })], december)).toMatchObject({ avgGain: null, paired: 1 });
   });
 });

@@ -4,7 +4,6 @@ import { getLearnerProgress, type LearnerProgressRow } from "@/lib/progress/lear
 import { bucketIndex, lastMonths, type Bucket } from "./buckets";
 import { WEAK_SCORE_THRESHOLD } from "./constants";
 
-export const WEAK_TOPIC_LIMIT = 5;
 export const ACTIVITY_MONTHS = 6;
 
 type ScoreRow = Pick<LearnerProgressRow, "subject" | "topic" | "scheduledAt" | "preScore" | "postScore">;
@@ -36,8 +35,15 @@ export type ActivityPoint = {
   classesJoined: number;
 };
 
+export interface LearnerSummary {
+  /** Average post − pre over every session where both tests were taken. */
+  avgGain: number | null;
+  /** Sessions where both tests were taken. */
+  paired: number;
+}
+
 export interface LearnerAnalytics {
-  bySubject: MasteryRow[];
+  summary: LearnerSummary;
   byTopic: MasteryRow[];
   weakTopics: WeakTopic[];
   activity: ActivityPoint[];
@@ -61,18 +67,23 @@ function groupBy<T>(rows: T[], keyOf: (row: T) => string): Map<string, T[]> {
   return groups;
 }
 
-/** Average pre, post and gain per subject and per topic, from the learner's own test scores. */
-export function buildMastery(series: ScoreRow[]): Pick<LearnerAnalytics, "bySubject" | "byTopic"> {
+/** Overall gain across all of the learner's sessions, for the dashboard's number tile. */
+export function buildSummary(series: ScoreRow[]): LearnerSummary {
+  const { avgGain } = mastery(series);
+  return { avgGain, paired: series.filter((r) => r.preScore != null && r.postScore != null).length };
+}
+
+/** Average pre, post and gain per topic (largest gain first), from the learner's own test scores. */
+export function buildTopicMastery(series: ScoreRow[]): MasteryRow[] {
   const scored = series.filter(taken);
-  const bySubject = [...groupBy(scored, (r) => r.subject)].map(([subject, rows]) => ({ subject, ...mastery(rows) }));
   const byTopic = [...groupBy(scored, (r) => `${r.subject}\u0000${r.topic}`)].map(([, rows]) => ({
     subject: rows[0].subject,
     topic: rows[0].topic,
     ...mastery(rows),
   }));
-  const bySubjectThenTopic = (a: MasteryRow, b: MasteryRow) =>
-    a.subject.localeCompare(b.subject) || (a.topic ?? "").localeCompare(b.topic ?? "");
-  return { bySubject: bySubject.sort(bySubjectThenTopic), byTopic: byTopic.sort(bySubjectThenTopic) };
+  return byTopic.sort(
+    (a, b) => (b.avgGain ?? -Infinity) - (a.avgGain ?? -Infinity) || (a.topic ?? "").localeCompare(b.topic ?? ""),
+  );
 }
 
 /**
@@ -92,8 +103,7 @@ export function buildWeakTopics(series: ScoreRow[]): WeakTopic[] {
       latestKind: r.postScore != null ? ("POST" as const) : ("PRE" as const),
     }))
     .filter((t) => t.latestScore < WEAK_SCORE_THRESHOLD)
-    .sort((a, b) => a.latestScore - b.latestScore || a.topic.localeCompare(b.topic))
-    .slice(0, WEAK_TOPIC_LIMIT);
+    .sort((a, b) => a.latestScore - b.latestScore || a.topic.localeCompare(b.topic));
 }
 
 export interface EnrollmentActivity {
@@ -143,7 +153,8 @@ export async function getLearnerAnalytics(learnerId: string, now = new Date()): 
   ]);
 
   return {
-    ...buildMastery(series),
+    summary: buildSummary(series),
+    byTopic: buildTopicMastery(series),
     weakTopics: buildWeakTopics(series),
     activity: buildActivity(
       enrollments.map((e) => ({ enrolledAt: e.enrolledAt, withdrawnAt: e.withdrawnAt, completedSessions: e.class.sessions })),

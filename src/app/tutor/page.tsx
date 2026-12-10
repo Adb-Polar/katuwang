@@ -6,10 +6,17 @@ import { prisma } from "@/lib/prisma";
 import { tutorPoolWhere } from "@/lib/topicRequestVisibility";
 import { addDays, formatDateTime, SCHOOL_TIME_ZONE_LABEL } from "@/lib/datetime";
 import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
 import ReportDownloadButtons from "@/components/reports/ReportDownloadButtons";
 import WeekDayRail, { groupByDay } from "@/components/schedule/WeekDayRail";
-import TutorAnalytics from "@/components/tutor/TutorAnalytics";
+import DumbbellChart from "@/components/charts/DumbbellChart";
+import MiniBarChart from "@/components/charts/MiniBarChart";
+import QuestionsToReteach from "@/components/tutor/QuestionsToReteach";
+import ClassesCard from "@/components/tutor/ClassesCard";
 import { getTutorAnalytics } from "@/lib/analytics/tutor";
+import { MIN_SAMPLE } from "@/lib/analytics/constants";
+import { signed } from "@/lib/reports/format";
+import { subjectDisplayLabel } from "@/lib/displayLabels";
 
 export const metadata = {
   title: "Tutor Portal | Katuwang",
@@ -40,7 +47,7 @@ export default async function TutorDashboard() {
         select: {
           id: true,
           topicCertifications: { select: { subject: true, topic: true, status: true } },
-          classes: { select: { _count: { select: { enrollments: { where: { withdrawnAt: null } } } } } },
+          classes: { select: { status: true, _count: { select: { enrollments: { where: { withdrawnAt: null } } } } } },
         },
       },
     },
@@ -76,6 +83,7 @@ export default async function TutorDashboard() {
     : [0, [], [], null];
 
   const enrolledLearnerCount = classes.reduce((sum, c) => sum + c._count.enrollments, 0);
+  const runningClassCount = classes.filter((c) => c.status === "SCHEDULED").length;
   const isModerated = user?.status !== "ACTIVE";
   const days = groupByDay(weeklySessions);
   const laterDays = groupByDay(upcomingSessions);
@@ -85,13 +93,31 @@ export default async function TutorDashboard() {
     { label: "Take a topic assessment", done: certifications.length > 0, href: "/tutor/assessments" },
   ];
   const onboardingComplete = steps.every((s) => s.done);
+  const summary = analytics?.summary;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <PageHeader
         eyebrow="Tutor Portal"
         title="Dashboard"
         subtitle={`Your week ahead and how your classes are going. Times are in ${SCHOOL_TIME_ZONE_LABEL}.`}
+        actions={
+          <>
+            <details className="dropdown dropdown-end">
+              <summary className="btn btn-outline min-h-11">Download summary</summary>
+              <div className="dropdown-content z-10 mt-2 w-80 max-w-[calc(100vw-2rem)] kt-card p-4 shadow-lg">
+                <p className="mb-3 text-sm text-(--kt-muted)">
+                  Your classes, sessions, learner gains and quiz record for a date range. Learners appear by anonymous ID only.
+                </p>
+                <ReportDownloadButtons endpoint="/api/tutor/report" params={{ scope: "summary" }} label="Download tutoring summary" />
+              </div>
+            </details>
+            <Link href="/tutor/requests" className="btn btn-outline min-h-11">
+              Review requests ({openRequestCount})
+            </Link>
+            <Link href="/tutor/classes/new" className="btn btn-primary min-h-11">Create a class</Link>
+          </>
+        }
       />
 
       {isModerated && (
@@ -113,21 +139,63 @@ export default async function TutorDashboard() {
         </div>
       )}
 
-      <nav aria-label="Your numbers" className="flex flex-wrap gap-x-6 gap-y-2 -mt-4">
-        <Link href="/tutor/students" className="link link-hover text-primary">
-          {plural(enrolledLearnerCount, "learner enrolled", "learners enrolled")}
-        </Link>
-        <span className="text-(--kt-muted)">{plural(weeklySessions.length, "session", "sessions")} this week</span>
-        <Link href="/tutor/requests" className="link link-hover text-primary">
-          {plural(openRequestCount, "open class request", "open class requests")}
-        </Link>
-        <Link href="/tutor/assessments" className="link link-hover text-primary">
-          {plural(certifiedTopics.length, "certified topic", "certified topics")}
-          {pendingCount > 0 && `, ${pendingCount} pending`}
-        </Link>
-      </nav>
+      {!onboardingComplete && (
+        <section aria-labelledby="getting-started" className="kt-card flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-8">
+          <h2 id="getting-started" className="font-serif text-xl font-medium">Getting started</h2>
+          <ol className="flex flex-col gap-2 sm:flex-row sm:gap-6">
+            {steps.map((step) => (
+              <li key={step.label} className="flex items-center gap-2">
+                {step.done ? (
+                  <>
+                    <CheckCircle2 className="h-5 w-5 text-success shrink-0" aria-hidden="true" />
+                    <span className="text-(--kt-muted) line-through">{step.label}</span>
+                    <span className="sr-only">(done)</span>
+                  </>
+                ) : (
+                  <>
+                    <Circle className="h-5 w-5 text-(--kt-muted) shrink-0" aria-hidden="true" />
+                    <Link href={step.href} className="link text-primary">
+                      {step.label}
+                    </Link>
+                  </>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+      <section aria-label="Your numbers" className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Average learner gain"
+          value={summary?.avgGain == null ? "—" : `${signed(summary.avgGain)} pts`}
+          hint={
+            summary && summary.paired >= MIN_SAMPLE
+              ? `${plural(summary.paired, "learner", "learners")} took both tests`
+              : `Shown once ${MIN_SAMPLE} learners take both tests`
+          }
+          tone={summary?.avgGain == null ? "default" : summary.avgGain < 0 ? "error" : "success"}
+        />
+        <StatCard
+          label="Hours taught this month"
+          value={summary?.hoursThisMonth ?? 0}
+          hint={`${plural(summary?.sessionsThisMonth ?? 0, "session", "sessions")} completed`}
+        />
+        <StatCard
+          label="Learners enrolled"
+          value={enrolledLearnerCount}
+          hint={`${plural(runningClassCount, "running class", "running classes")}`}
+          href="/tutor/students"
+        />
+        <StatCard
+          label="Open class requests"
+          value={openRequestCount}
+          hint={`${plural(certifiedTopics.length, "certified topic", "certified topics")}${pendingCount > 0 ? `, ${pendingCount} pending` : ""}`}
+          href="/tutor/requests"
+        />
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
         <section aria-labelledby="this-week" className="kt-card">
           <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-(--kt-border)">
             <h2 id="this-week" className="font-serif text-xl font-medium">
@@ -156,78 +224,50 @@ export default async function TutorDashboard() {
           )}
         </section>
 
-        <div className="flex flex-col gap-8">
-          {!onboardingComplete && (
-            <section aria-labelledby="getting-started" className="kt-card">
-              <h2 id="getting-started" className="font-serif text-xl font-medium px-5 py-4 border-b border-(--kt-border)">
-                Getting started
-              </h2>
-              <ol className="px-5 py-4 space-y-3">
-                {steps.map((step) => (
-                  <li key={step.label} className="flex items-center gap-3">
-                    {step.done ? (
-                      <>
-                        <CheckCircle2 className="h-5 w-5 text-success shrink-0" aria-hidden="true" />
-                        <span className="text-(--kt-muted) line-through">{step.label}</span>
-                        <span className="sr-only">(done)</span>
-                      </>
-                    ) : (
-                      <>
-                        <Circle className="h-5 w-5 text-(--kt-muted) shrink-0" aria-hidden="true" />
-                        <Link href={step.href} className="link text-primary">
-                          {step.label}
-                        </Link>
-                      </>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-          <section aria-labelledby="tutor-quick-actions" className="kt-card">
-            <h2 id="tutor-quick-actions" className="font-serif text-xl font-medium px-5 py-4 border-b border-(--kt-border)">
-              Quick actions
-            </h2>
-            <ul className="px-5 py-4 space-y-3">
-            <li>
-              <Link href="/tutor/classes/new" className="link link-hover text-primary">
-                Create a class
-              </Link>
-              <p className="text-sm text-(--kt-muted)">Schedule sessions for a topic you are certified in.</p>
-            </li>
-            <li>
-              <Link href="/tutor/requests" className="link link-hover text-primary">
-                Review class requests
-              </Link>
-              <p className="text-sm text-(--kt-muted)">See what learners are asking for.</p>
-            </li>
-            <li>
-              <Link href="/tutor/assessments" className="link link-hover text-primary">
-                Take a topic assessment
-              </Link>
-              <p className="text-sm text-(--kt-muted)">Get certified to teach more topics.</p>
-            </li>
-            <li>
-              <Link href="/tutor/students" className="link link-hover text-primary">
-                View your students
-              </Link>
-              <p className="text-sm text-(--kt-muted)">Rosters and progress, by anonymous ID.</p>
-            </li>
-            </ul>
-          </section>
-          <section aria-labelledby="tutor-reports" className="kt-card">
-            <div className="px-5 py-4 border-b border-(--kt-border)">
-              <h2 id="tutor-reports" className="font-serif text-xl font-medium">Reports</h2>
-              <p className="text-sm text-(--kt-muted)">Your classes, sessions, learner gains and quiz record for a date range. Learners appear by anonymous ID only.</p>
-            </div>
-            <div className="px-5 py-4">
-              <ReportDownloadButtons endpoint="/api/tutor/report" params={{ scope: "summary" }} label="Download tutoring summary" />
-            </div>
-          </section>
-        </div>
+        {analytics && <QuestionsToReteach questions={analytics.hardestQuestions} />}
       </div>
 
-      {analytics && <TutorAnalytics data={analytics} />}
+      {analytics && (
+        <>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+            <DumbbellChart
+              title="Learner gain by topic"
+              subtitle={`Average over learners who took both tests; shown once ${MIN_SAMPLE} have.`}
+              rows={analytics.topicEffectiveness.map((t) => ({
+                key: `${t.subject}::${t.topic}`,
+                label: t.topic,
+                sublabel: `${subjectDisplayLabel(t.subject)} · ${plural(t.paired, "learner", "learners")}`,
+                pre: t.avgPre,
+                post: t.avgPost,
+                gain: t.avgGain,
+              }))}
+              emptyHint="No session tests yet. Add a pre/post-test to a session to measure learner gain."
+            />
+            <ClassesCard outcomes={analytics.classOutcomes} fillRates={analytics.fillRates} />
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 md:items-start">
+            <MiniBarChart
+              title="Enrollments by month"
+              subtitle={`Learners who joined your classes, last 6 months${
+                analytics.enrollmentTrend.some((p) => p.withdrawals > 0)
+                  ? `; ${analytics.enrollmentTrend.reduce((sum, p) => sum + p.withdrawals, 0)} withdrew`
+                  : ""
+              }`}
+              bars={analytics.enrollmentTrend.map((p) => ({ key: p.key, label: p.label.slice(0, 3), value: p.enrollments }))}
+              valueHeader="Joined"
+              emptyHint="No enrollments in the last 6 months."
+            />
+            <MiniBarChart
+              title="Hours taught per week"
+              subtitle="Completed sessions, last 8 weeks (Monday to Sunday)"
+              bars={analytics.workload.map((w) => ({ key: w.key, label: w.label, value: w.hours }))}
+              valueHeader="Hours"
+              emptyHint="No completed sessions in the last 8 weeks."
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }

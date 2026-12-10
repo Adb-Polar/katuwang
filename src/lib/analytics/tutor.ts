@@ -71,7 +71,17 @@ export type MonthPoint = { key: string; label: string; enrollments: number; with
 export interface FillRate { code: string; subject: string; enrolled: number; capacity: number; rate: number }
 export type WeekPoint = { key: string; label: string; sessions: number; hours: number };
 
+export interface TutorSummary {
+  /** Average post − pre over every learner who took both tests of a session; null under {@link MIN_SAMPLE}. */
+  avgGain: number | null;
+  paired: number;
+  /** Completed sessions and hours in the current school month. */
+  sessionsThisMonth: number;
+  hoursThisMonth: number;
+}
+
 export interface TutorAnalytics {
+  summary: TutorSummary;
   topicEffectiveness: TopicEffectiveness[];
   hardestQuestions: HardQuestion[];
   enrollmentTrend: MonthPoint[];
@@ -81,11 +91,21 @@ export interface TutorAnalytics {
 }
 
 const published = (s: SessionInput) => s.test != null && s.test.status !== "DRAFT";
+const toHours = (minutes: number) => Math.round((minutes / 60) * 10) / 10;
+
+/** Pre and post score of each learner who submitted both tests of one session. */
+function pairedScores(s: SessionInput): { pre: number; post: number }[] {
+  const preBy = new Map(s.test!.attempts.filter((a) => a.kind === "PRE").map((a) => [a.learnerId, a.scorePercent]));
+  return s.test!.attempts.flatMap((a) => {
+    const pre = preBy.get(a.learnerId);
+    return a.kind === "POST" && pre != null ? [{ pre, post: a.scorePercent }] : [];
+  });
+}
 const percent = (part: number, whole: number) => Math.round((part / whole) * 100);
 
 // ─── Builders (pure, unit-tested) ───────────────────────────────────────────
 
-/** Average pre, post and gain per subject + topic across all of the tutor's session tests. */
+/** Average pre, post and gain per subject + topic across all of the tutor's session tests, largest gain first. */
 export function buildTopicEffectiveness(classes: ClassInput[]): TopicEffectiveness[] {
   const groups = new Map<string, { subject: string; topic: string; sessions: number; pre: number[]; post: number[]; gains: number[] }>();
   for (const c of classes) {
@@ -93,13 +113,10 @@ export function buildTopicEffectiveness(classes: ClassInput[]): TopicEffectivene
       const key = `${c.subject}\u0000${s.topic}`;
       const g = groups.get(key) ?? { subject: c.subject, topic: s.topic, sessions: 0, pre: [], post: [], gains: [] };
       g.sessions++;
-      const preBy = new Map(s.test!.attempts.filter((a) => a.kind === "PRE").map((a) => [a.learnerId, a.scorePercent]));
-      for (const a of s.test!.attempts) {
-        const pre = preBy.get(a.learnerId);
-        if (a.kind !== "POST" || pre == null) continue;
+      for (const { pre, post } of pairedScores(s)) {
         g.pre.push(pre);
-        g.post.push(a.scorePercent);
-        g.gains.push(a.scorePercent - pre);
+        g.post.push(post);
+        g.gains.push(post - pre);
       }
       groups.set(key, g);
     }
@@ -117,7 +134,25 @@ export function buildTopicEffectiveness(classes: ClassInput[]): TopicEffectivene
         avgGain: enough ? avg(g.gains) : null,
       };
     })
-    .sort((a, b) => a.subject.localeCompare(b.subject) || a.topic.localeCompare(b.topic));
+    .sort(
+      (a, b) =>
+        (b.avgGain ?? -Infinity) - (a.avgGain ?? -Infinity) ||
+        a.subject.localeCompare(b.subject) ||
+        a.topic.localeCompare(b.topic),
+    );
+}
+
+/** The dashboard's number tiles: overall learner gain and this month's teaching. */
+export function buildTutorSummary(classes: ClassInput[], month: Bucket): TutorSummary {
+  const sessions = classes.flatMap((c) => c.sessions);
+  const gains = sessions.filter(published).flatMap((s) => pairedScores(s).map((p) => p.post - p.pre));
+  const thisMonth = sessions.filter((s) => s.status === "COMPLETED" && bucketIndex([month], s.scheduledAt) === 0);
+  return {
+    avgGain: gains.length >= MIN_SAMPLE ? avg(gains) : null,
+    paired: gains.length,
+    sessionsThisMonth: thisMonth.length,
+    hoursThisMonth: toHours(thisMonth.reduce((sum, s) => sum + s.duration, 0)),
+  };
 }
 
 /** Questions with the lowest post-test correct rate, among those answered at least {@link MIN_SAMPLE} times. */
@@ -203,14 +238,16 @@ export function buildWorkload(classes: ClassInput[], weeks: Bucket[]): WeekPoint
     sessions[at]++;
     minutes[at] += s.duration;
   }
-  return weeks.map((w, i) => ({ key: w.key, label: w.label, sessions: sessions[i], hours: Math.round((minutes[i] / 60) * 10) / 10 }));
+  return weeks.map((w, i) => ({ key: w.key, label: w.label, sessions: sessions[i], hours: toHours(minutes[i]) }));
 }
 
 export function buildTutorAnalytics(classes: ClassInput[], now: Date): TutorAnalytics {
+  const months = lastMonths(now, TREND_MONTHS);
   return {
+    summary: buildTutorSummary(classes, months[months.length - 1]),
     topicEffectiveness: buildTopicEffectiveness(classes),
     hardestQuestions: buildHardestQuestions(classes),
-    enrollmentTrend: buildEnrollmentTrend(classes, lastMonths(now, TREND_MONTHS)),
+    enrollmentTrend: buildEnrollmentTrend(classes, months),
     classOutcomes: buildClassOutcomes(classes),
     fillRates: buildFillRates(classes),
     workload: buildWorkload(classes, lastWeeks(now, WORKLOAD_WEEKS)),

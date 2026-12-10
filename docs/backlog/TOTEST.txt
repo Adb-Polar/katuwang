@@ -4,6 +4,10 @@ Add a `[ ]` line for anything tests do not cover. When it is verified, delete th
 (CONTRIBUTING.md). "Part N" = docs/history/changes-2026.md#part-N.
 
 Learner and tutor dashboard analytics (2026-12-08, ADR 0030)
+ [ ] Dashboard layout (2026-12-10): number tiles show the right values (average gain matches My progress; hours this month; learners enrolled; open requests); tiles with a link open the right page.
+ [ ] Learner topic chart: subject buttons filter the rows; a topic with only one test shows "Take both tests to compare"; on a phone the topic name sits above its track.
+ [ ] Tutor header: "Download summary" opens the date range + PDF/CSV buttons and the files download; "Review requests (N)" count matches /tutor/requests.
+ [ ] Tutor "Getting started" shows only until a class is created and an assessment taken; the suspended/banned notice sits under the header.
  [ ] Sidebar reads "Dashboard" (not "Overview") in both portals; /learner and /tutor are titled "Dashboard".
  [ ] Learner with pre/post results: subject and topic charts match /learner/progress; a topic under 75% is in "Topics to review"; "Find a class" opens Browse Classes with that subject and topic already selected.
  [ ] Learner with no test results: every analytics card shows its empty message, no broken chart.

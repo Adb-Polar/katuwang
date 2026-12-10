@@ -1,16 +1,22 @@
 import Link from "next/link";
 
-/** One headline number in a card. With `href` the whole card links to the list behind the number. */
-export default function StatCard({ label, value, hint, href }: {
+const TONE_CLASS = { default: "", success: "text-success", error: "text-error" } as const;
+
+/**
+ * One headline number in a card. With `href` the whole card links to the list behind the number.
+ * `tone` colours the number (a gain, or something that needs attention); the label says what it means.
+ */
+export default function StatCard({ label, value, hint, href, tone = "default" }: {
   label: string;
   value: number | string;
   hint?: string;
   href?: string;
+  tone?: keyof typeof TONE_CLASS;
 }) {
   const body = (
     <>
       <span className="text-sm text-(--kt-muted)">{label}</span>
-      <span className="font-serif text-3xl font-medium tabular-nums leading-tight">{value}</span>
+      <span className={`font-serif text-3xl font-medium tabular-nums leading-tight ${TONE_CLASS[tone]}`}>{value}</span>
       {hint && <span className="text-sm text-(--kt-muted)">{hint}</span>}
     </>
   );

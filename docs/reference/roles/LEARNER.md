@@ -12,13 +12,15 @@ Source: `src/app/learner/**`, `src/app/api/learner/**`, `src/app/api/classes/**`
   (`POST /api/register`)
 - Receives a sequential anonymous ID in the form `STU-XXXX`, generated atomically via `generateAnonymousId("LEARNER")`.
 
-## Dashboard (`/learner`, analytics added 2026-12-08)
+## Dashboard (`/learner`, analytics added 2026-12-08, re-laid out 2026-12-10)
 
-- Titled **Dashboard** (sidebar label too; was "Overview"). Top: your numbers, this week's sessions, quick actions, certificates.
-- **Analytics** section below ([ADR 0030](../../decisions/0030-learner-and-tutor-dashboards-carry-analytics.md)), built from your own scores only (no class average, no tutor identity):
-  - **Average score by subject** and **by topic**: average pre-test, post-test and gain (gain uses sessions where you took both tests).
-  - **Topics to review**: topics whose latest score (post-test, else pre-test) is under 75%, lowest first, at most 5. "Find a class" opens Browse Classes filtered to that subject and topic (`/learner/classes?subject=&topic=`).
-  - **Your activity by month** (last 6 months): completed sessions of classes you were enrolled in at the time, and classes joined. Attendance is not recorded.
+Titled **Dashboard** (sidebar label too; was "Overview"). Analytics use your own scores only: no class average, no tutor identity ([ADR 0030](../../decisions/0030-learner-and-tutor-dashboards-carry-analytics.md)). Top to bottom:
+
+- **Header** with **Auto match** and **Browse classes** buttons.
+- **Four number tiles**: average gain (pre-test → post-test over sessions where you took both, links to My progress), sessions this week (with the next one), enrolled classes (with open class requests), topics to review.
+- **This week** (sessions by day) beside **Topics to review**: topics whose latest score (post-test, else pre-test) is under 75%, lowest first, 5 shown with a link to the rest in My progress. "Find a class" opens Browse Classes filtered to that subject and topic (`/learner/classes?subject=&topic=`).
+- **Pre-test to post-test, by topic**: a dot chart per topic (hollow dot = average pre-test, filled = average post-test), largest gain first, with subject filter buttons and a data table. A topic without both tests says "Take both tests to compare".
+- **Activity** (completed sessions of classes you were enrolled in, per month, last 6 months; attendance is not recorded) and a one-line **Certificates** card.
 - Rendered on the server (`getLearnerAnalytics` in `src/lib/analytics/learner.ts`); no API route.
 
 ## Class Browsing (`/learner/classes`) and My Classes (`/learner/my-classes`)

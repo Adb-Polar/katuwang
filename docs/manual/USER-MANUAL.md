@@ -158,13 +158,16 @@ All portals share one layout.
 
 ## 5. Learner guide
 
-Sidebar: **Overview · Browse Classes · Find Tutors · My Classes · My Certificates ·
+Sidebar: **Dashboard · Browse Classes · Find Tutors · My Classes · My Certificates ·
 My Progress** (Main menu) · **Auto Match · Notifications** (Tools) · **Help & FAQs**
 (Account).
 
-**Overview** shows your week, next sessions, getting-started steps, quick
-actions, and a strip with your enrolled classes, sessions this week, open class
-requests and certificates.
+**Dashboard** has **Browse classes** and **Auto match** buttons, four numbers
+(your average gain from pre-test to post-test, sessions this week, enrolled
+classes, topics to review), your week beside **Topics to review** (each with a
+**Find a class** link), a chart of your pre-test and post-test score per topic
+(filter by subject), your monthly activity and your certificates. Only you see
+your scores.
 
 ### 5.1 Find and join a class
 
@@ -279,11 +282,15 @@ tutor ID, topics and next session — you still decide whether to enroll).
 
 ## 6. Tutor guide
 
-Sidebar: **Overview · Classes · Students** (Main menu) · **Requests · Assessments ·
+Sidebar: **Dashboard · Classes · Students** (Main menu) · **Requests · Assessments ·
 Notifications** (Teaching) · **My reports · Help & FAQs** (Account).
 
-**Overview** shows your week, open class requests you can take, certification
-counts, quick actions, and a **Reports** card for your tutoring summary.
+**Dashboard** has **Download summary**, **Review requests** and **Create a class**
+buttons, four numbers (average learner gain, hours taught this month, learners
+enrolled, open class requests), your week beside **Worth re-teaching** (the
+questions learners miss most), learner gain per topic, your classes by status
+with seats filled, and enrollments and hours per week. Averages appear once at
+least 3 learners have taken both tests.
 
 ### 6.1 Get certified for a topic (Assessments)
 
@@ -374,7 +381,7 @@ Questions you write are private to you.
 Download as PDF or CSV for a date range (default 90 days):
 
 - **Class report** — on a class page: sessions, pre/post averages and gain, roster by ID.
-- **Tutoring summary** — on Overview: all classes, sessions, learners reached,
+- **Tutoring summary** — **Download summary** on the Dashboard: all classes, sessions, learners reached,
   average gain, quiz attempts and certified topics.
 
 ### 6.8 Report a learner (My reports)

@@ -4,10 +4,15 @@
 - **Status:** Accepted
 
 **Decision:** The learner (`/learner`) and tutor (`/tutor`) home pages are named "Dashboard" and
-show analytics under the week's sessions. Learners see their own average scores by subject and
-topic, topics to review (latest score under 75%) and monthly activity. Tutors see learner gain by
-topic, the questions learners miss most, enrollment trend, classes by status, seats filled and
-weekly hours taught. Plan: [docs/plans/learner-tutor-analytics.md](../plans/learner-tutor-analytics.md).
+mix the week's schedule with analytics. Learners see their own pre→post scores by topic (with a
+subject filter), topics to review (latest score under 75%) and monthly activity. Tutors see learner
+gain by topic, the questions learners miss most, enrollment trend, classes by status, seats filled
+and weekly hours taught.
+
+**Layout (2026-12-10):** header with the main actions as buttons (no Quick actions card) → four
+number tiles → this week | what needs attention (topics to review / worth re-teaching) → pre→post
+dot chart by topic | side card(s) → (tutor) enrollment and hours trends. Pre→post is a dot chart
+(`DumbbellChart`), not grouped bars, so the gain reads directly.
 
 **Why:** Project owner, 2026-12-08. Thesis Objective 4 promises a dashboard for students and
 tutors; the thesis's Analytics Dashboard Module (§4.4) describes only the administrator's.

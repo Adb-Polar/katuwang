@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
-import { buildActivity, buildMastery, buildWeakTopics, WEAK_TOPIC_LIMIT } from "@/lib/analytics/learner";
+import { buildActivity, buildSummary, buildTopicMastery, buildWeakTopics } from "@/lib/analytics/learner";
 import { lastMonths } from "@/lib/analytics/buckets";
 
 const row = (subject: string, topic: string, day: number, preScore: number | null, postScore: number | null) => ({
@@ -13,29 +13,38 @@ const row = (subject: string, topic: string, day: number, preScore: number | nul
   postScore,
 });
 
-describe("buildMastery", () => {
+describe("buildSummary", () => {
+  it("averages the gain over sessions where both tests were taken", () => {
+    expect(
+      buildSummary([row("MATH", "Fractions", 1, 40, 80), row("MATH", "Ratios", 2, 50, 70), row("MATH", "Ratios", 3, 60, null)]),
+    ).toEqual({ avgGain: 30, paired: 2 });
+  });
+
+  it("has no gain without a paired session", () => {
+    expect(buildSummary([row("MATH", "Fractions", 1, 40, null)])).toEqual({ avgGain: null, paired: 0 });
+  });
+});
+
+describe("buildTopicMastery", () => {
   const series = [
     row("MATH", "Fractions", 1, 40, 80),
     row("MATH", "Fractions", 8, 60, null),
     row("MATH", "Ratios", 2, 50, 70),
     row("SCIENCE", "Cells", 3, null, null),
+    row("ENGLISH", "Main idea", 4, 70, null),
   ];
 
-  it("averages each subject, gain from paired sessions only", () => {
-    const { bySubject } = buildMastery(series);
-    expect(bySubject).toEqual([{ subject: "MATH", avgPre: 50, avgPost: 75, avgGain: 30, tests: 3 }]);
+  it("averages each topic, skipping sessions with no test taken", () => {
+    const [fractions] = buildTopicMastery(series);
+    expect(fractions).toEqual({ subject: "MATH", topic: "Fractions", avgPre: 50, avgPost: 80, avgGain: 40, tests: 2 });
   });
 
-  it("groups by subject and topic, skipping sessions with no test taken", () => {
-    const { byTopic } = buildMastery(series);
-    expect(byTopic.map((t) => [t.topic, t.avgGain, t.tests])).toEqual([
-      ["Fractions", 40, 2],
-      ["Ratios", 20, 1],
-    ]);
+  it("puts the largest gain first and topics without a gain last", () => {
+    expect(buildTopicMastery(series).map((t) => t.topic)).toEqual(["Fractions", "Ratios", "Main idea"]);
   });
 
   it("is empty when no test was taken", () => {
-    expect(buildMastery([row("MATH", "Fractions", 1, null, null)])).toEqual({ bySubject: [], byTopic: [] });
+    expect(buildTopicMastery([row("MATH", "Fractions", 1, null, null)])).toEqual([]);
   });
 });
 
@@ -53,10 +62,10 @@ describe("buildWeakTopics", () => {
     ]);
   });
 
-  it(`lists at most ${WEAK_TOPIC_LIMIT}, lowest first`, () => {
+  it("lists every weak topic, lowest first", () => {
     const many = Array.from({ length: 8 }, (_, i) => row("MATH", `T${i}`, 1, null, 70 - i));
     const weak = buildWeakTopics(many);
-    expect(weak).toHaveLength(WEAK_TOPIC_LIMIT);
+    expect(weak).toHaveLength(8);
     expect(weak[0].latestScore).toBe(63);
   });
 });
