@@ -3,6 +3,12 @@ Katuwang — manual test checklist (open items only)
 Add a `[ ]` line for anything tests do not cover. When it is verified, delete the line
 (CONTRIBUTING.md). "Part N" = docs/history/changes-2026.md#part-N.
 
+Database encryption at rest (2026-12-12, docs/guides/database-encryption.md)
+ [ ] On your local MariaDB/XAMPP: take a dump, add the guide's config + key file, restart -> MariaDB starts, `pnpm db:encryption` shows every table encrypted and exits 0, and the app (login, browse classes) still works.
+ [ ] Before enabling, `pnpm db:encryption` on the plaintext DB reports "NOT FULLY ENCRYPTED" and exits 1.
+ [ ] `pnpm db:encryption` against the Aiven cloud DB (`pnpm db:cloud`) runs without error and prints the Aiven note (MySQL 8 path was not tested in the sandbox).
+ [ ] Key file is backed up off the machine and is not inside the repo.
+
 Learner My reports tab (2026-12-10)
  [ ] Learner sidebar shows "My reports" under Account; it opens /learner/reports and lists reports filed against tutors/classes with status and admin note.
  [ ] Notifications page has no reports tab; /learner/notifications?view=reports opens /learner/reports.

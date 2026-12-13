@@ -8,6 +8,7 @@ Short, user-facing record of what changed, newest first. The style follows [Keep
 
 ## Unreleased
 
+- Database encryption at rest: new guide for turning on MariaDB's built-in file encryption (local and self-hosted servers; Aiven already encrypts its storage) and a read-only `pnpm db:encryption` check that reports whether every table is encrypted ([guide](docs/guides/database-encryption.md)).
 - Learner portal: **My reports** is its own sidebar tab again (Account group, like the tutor portal) instead of a tab inside Notifications. Old `?view=reports` links and "report reviewed" notifications open it, and a notification now shows the report it is about.
 - Dashboards: the right-hand cards stack up under each other, so the empty space beside "This week" is gone.
 - Learner and tutor dashboards re-laid out: action buttons in the header, four number tiles, this week beside "Topics to review" / "Worth re-teaching", a pre-test → post-test dot chart by topic (with a subject filter for learners), and compact trend cards ([ADR 0030](docs/decisions/0030-learner-and-tutor-dashboards-carry-analytics.md)).

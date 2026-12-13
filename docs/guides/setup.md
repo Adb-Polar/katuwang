@@ -10,7 +10,7 @@ pnpm seed                 # curriculum catalog (see seeding.md)
 pnpm dev                  # http://localhost:3000
 ```
 
-Switch which database `DATABASE_URL` points to with `pnpm db:local`, `pnpm db:cloud` or `pnpm db:target`. Check migration state with `pnpm db:status`.
+Switch which database `DATABASE_URL` points to with `pnpm db:local`, `pnpm db:cloud` or `pnpm db:target`. Check migration state with `pnpm db:status`. To encrypt your local MariaDB on disk, see [database-encryption.md](database-encryption.md) and check it with `pnpm db:encryption`.
 
 ## Environment variables
 
