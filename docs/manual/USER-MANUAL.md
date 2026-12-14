@@ -6,10 +6,10 @@ for Grades 7–12 students of Taysan Resettlement Integrated School (TRIS).
 ask for help on a topic; **administrators** keep the platform safe and running.
 Nothing on Katuwang costs money.
 
-This manual is written for end users and reflects the app as currently built on
-`docs/erd-dfd-per-modules` (changes-2026.md up to Part 121). Sources:
+This manual is written for end users and reflects the app as built on
+`feat/mariadb-encryption-at-rest` (CHANGELOG.md "Unreleased", December 2026). Sources:
 `docs/reference/roles/*.md`, `docs/decisions/README.md`, `docs/explanation/password-recovery.md`,
-`docs/explanation/certificates.md`, `docs/history/changes-2026.md` Parts 86–119, and the code
+`docs/explanation/certificates.md`, `CHANGELOG.md`, and the code
 (portal sidebars in `src/app/{learner,tutor,admin}/layout.tsx`, forms, and
 settings). Where a doc and the code disagreed, the code was followed.
 
@@ -90,11 +90,15 @@ Email verification is checked first, then approval.
 
 ### 2.4 Forgot your password
 
-1. On the login page choose **Forgot password** and enter your sign-in email.
-2. Enter the **8-digit code** sent to that email (valid 15 minutes, 5 tries). If
-   you set up and verified a recovery email, you can ask for the code there instead.
-3. Choose where to send the reset link, open it, and set a new password.
-4. You're signed out on every device; sign in with the new password.
+1. On the login page choose **Forgot password**, enter your sign-in (primary)
+   email and click **Continue**.
+2. Enter the **8-digit code** sent to that email (valid 15 minutes, 5 tries) and
+   click **Verify code**. If you saved and verified a recovery email, click
+   **Send code to backup email** to get the code there instead. **Resend code**
+   is available after 60 seconds.
+3. On **Choose a new password**, type the new password twice and save.
+4. You're signed out on every device and taken back to the login page; sign in
+   with the new password.
 
 To **change** a password you know: learners and tutors use **Profile → Edit →
 Change password**; admins use **Settings → My Account**.
@@ -144,9 +148,9 @@ All portals share one layout.
 - **Grade level** — you can't change it yourself. In the **Grade level** box,
   pick the new grade, add a reason if you like, and click **Ask for a grade
   change**. An admin checks it; you're notified when it is approved or not. You
-  can cancel a request while it waits. Images are
-  resized and their location data removed. An admin may require a picture, or
-  lock yours.
+  can cancel a request while it waits.
+- **Profile picture** — images are resized and their location data removed. An
+  admin may require a picture, or lock yours.
 - **Recovery email** — add a backup address for password resets. You must verify
   it with a code before it can be used.
 - **Change password** — needs your current password.
@@ -273,7 +277,7 @@ PDF there; if it says it's still being prepared, try again shortly.
 
 ### 5.9 Notifications you may get
 
-Account approved · a tutor accepted your request · request re-opened or fulfilled
+Account approved (by email) · grade change approved or rejected · a tutor accepted your request · request re-opened or fulfilled
 · a class was cancelled or completed · a pre-test or post-test opened · your
 report was reviewed · an admin recommended a class to you (naming the grade,
 tutor ID, topics and next session — you still decide whether to enroll).
@@ -402,7 +406,8 @@ you may appeal again. A suspended or banned class can't be edited.
 
 A request was directed to you · certification approved or rejected · your
 question request was resolved or dismissed · a learner joined or left a class · a
-learner submitted a pre-test · your appeal was decided · your report was reviewed.
+learner submitted a pre-test · your appeal was decided · your report was reviewed ·
+grade change approved or rejected.
 
 ---
 
@@ -410,7 +415,7 @@ learner submitted a pre-test · your appeal was decided · your report was revie
 
 Sidebar: **Dashboard · Users · Registrations · Classes · Certificates · Class
 requests** (Main menu) · **Class appeals · Abuse reports · Contact messages ·
-Notifications · Chatbot** (Review) · **Question bank · Requests · Results · Tutor
+Grade changes · Notifications · Chatbot** (Review) · **Question bank · Requests · Results · Tutor
 certifications · Session tests** (Assessment) · **Subjects & topics · Settings ·
 Help & FAQs** (General). **Super admins** also get **Audit log** and **Admins**
 (Administration).
@@ -499,7 +504,7 @@ everywhere. A subject in use can't be deleted — deactivate it.
 | Auto-certify tutors who pass an assessment | Off | On: passing certifies at once. Off: an admin confirms. |
 | Chatbot assistant | On | Off hides the assistant. |
 | Session pre/post-tests | On | Off stops new tests and attempts; results stay visible. |
-| Questions per attempt / Pass mark (%) / Minimum bank size / Time limit (minutes) | 5 / 80 / 5 / none | Rules for the tutor qualifying quiz (time limit 0–180). |
+| Questions per attempt / Pass mark (%) / Minimum bank size / Time limit (minutes) | 5 / 80 / 5 / 15 | Rules for the tutor qualifying quiz. Every attempt is timed (1–180 minutes). |
 
 **My Account** on this page changes your own password.
 
@@ -524,6 +529,9 @@ Katuwang follows the Philippine Data Privacy Act (RA 10173):
 - Test scores are shown to you, your tutor (by anonymous ID) and admins — never
   to classmates, and there are no class averages on your progress page.
 - Profile pictures have location data removed.
+- Where the school's server has it switched on, the database is also encrypted
+  on disk (see `docs/guides/database-encryption.md`; this is set up by whoever
+  runs the server, not from the admin portal).
 - Full text: the **Privacy Policy** page.
 
 ---
@@ -552,6 +560,8 @@ Katuwang follows the Philippine Data Privacy Act (RA 10173):
 | Tutor: can't accept a request | You aren't certified in its topics. |
 | Tutor: can't edit a class | It's suspended or banned — file an appeal. |
 | Can't delete account | You have issued certificates. |
+| Forgot-password code rejected | It is 8 digits, expires after 15 minutes and allows 5 tries; use **Resend code** for a new one. |
+| Grade level won't change | Grade changes need admin approval — see **Profile → Grade level**. |
 | Chat assistant missing | An admin turned it off (admins never see it). |
 
 ---
