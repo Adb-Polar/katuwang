@@ -872,3 +872,14 @@ Security-review fixes (Changes.md Part 57)
     "sees ->" text are readable on the dark background (contrast).
  [] / with registrationOpen turned off in /admin/settings: Create account still
     lands on a register page that explains it is closed (no dead end).
+
+Classical Age site (classical-age/index.html, separate from the app)
+ [] Open classical-age/index.html on a desktop browser: nav links jump to each
+    section (Α–Ι) and the current section is highlighted while scrolling.
+ [] On a phone: "Menu" opens/closes the nav, Escape closes it, no sideways scroll.
+ [] Character shards open/close by click and keyboard (Enter/Space).
+ [] Glossary terms (dotted underline) show their definition on hover, focus and
+    tap, and the pop-up stays on screen near the edges.
+ [] With JavaScript disabled, every section is still visible.
+ [] Review the content: the Philippine-law section (Θ) is the presenters'
+    analysis. Check article numbers before presenting it publicly.

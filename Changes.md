@@ -8,6 +8,9 @@
 
 | # | Feature | Brief description | Brief implementation details |
 |---|---------|------------------|-----------------------------|
+| [86](#part-86) | **Classical Age static site: Oedipus the King** | New standalone `classical-age/` folder (HTML/CSS/JS, no build): a red-figure-vase-styled single page on Sophocles' *Oedipus the King* read through Aristotle's *Poetics*. Sections: author, the age, summary, analysis, themes & motifs, symbols, conventions, resonance today (incl. SDG 5 / PH law), conclusion & references. Not part of the Katuwang app. | See Part 86 below. |
+| [85](#part-85) | **Oedipus the King — source content extraction** | New `docs/reference/oedipus-the-king.md`: text of the uploaded 20-page "Oedipus The King" deck (Sophocles), plot summary, Aristotle's six-part analysis, Gender/SDG 5 section, Philippine-law comparison, glossary, and the deck's reference list. Content only, no site code. | See Part 85 below. |
+| [84](#part-84) | **Poetics of Aristotle — source content extraction** | New `docs/reference/poetics-of-aristotle.md`: slide-by-slide text of the uploaded 18-slide "Poetics of Aristotle (by B&M)" deck, glossary, chapter/people/works references, visual direction, and notes for a future static site. Content only, no site code. | See Part 84 below. |
 | [83](#part-83) | **Landing Story visuals use the app's real components** | The four timeline chapters now render the actual Auto Match form, `ClassCard` match result, tutor-profile layout and My Progress chart with sample data (no lookalike markup). | See Part 83 below. |
 | [82](#part-82) | **Landing page → 10 Story** | `/` now follows prototype 10: "From I'm stuck to I got it" hero, four-chapter timeline built from project components, dark privacy payoff, closing CTA. Default system typography (no 900 weight). Replaces the 04 Timetable page. | See Part 82 below. |
 | [81](#part-81) | **Landing timetable reuses project components** | The landing page's bespoke grid replaced by the app's `WeeklyTimetable` + `StatusBadge` + `AnonymousIdBadge` inside the standard `kt-card`. | See Part 81 below. |
@@ -3035,6 +3038,56 @@ clean, 643/643.
 (`aria-expanded` mismatch on `.kt-nav-group-toggle`). Now it starts `{}` (matches SSR) and a
 post-mount `useEffect` loads the stored prefs; the write-back effect is gated on a
 `prefsLoaded` flag so it never clobbers storage with the empty default.
+
+<a id="part-86"></a>
+## Part 86 — Classical Age static site: *Oedipus the King* (2026-12-15)
+
+A standalone study website in a new top-level `classical-age/` folder. It is **not part of the Katuwang app**: it sits outside
+`src/`, has no build step, no dependencies, and Next.js does not serve it. Plan: `docs/plans/classical-age-site.md`.
+
+- **Files:** `index.html` (all content), `css/style.css` (theme), `js/main.js` (optional enhancements), `README.md`.
+- **Style:** red-figure vase. Black-glaze background, terracotta figures and headings, cream text, meander (Greek key)
+  bands, an SVG amphora with an eye in the hero, potsherd-shaped character cards, a ranked "six parts" frieze. Cinzel +
+  Cormorant Garamond (Google Fonts) with Georgia fallback. All art is inline SVG; there are no image files.
+- **Sections:** Α Author · Β The Age (Athens, City Dionysia, a theatre-plan diagram, plague and war, women in the polis) ·
+  Γ Summary (setting, play structure, 11 characters, backstory and on-stage timelines) · Δ Analysis (six salient points and
+  the six parts) · Ε Themes & Motifs (each theme with its motifs) · Ζ Symbols · Η Conventions (three unities kept/strained,
+  noble birth, hamartia, free will, chorus/offstage violence) · Θ Today (classic status, Freud, storytelling, self-deception,
+  Gender/Power/SDG 5, play-vs-Philippine-law table, a "presenters' analysis, not legal advice" callout) · Ι Conclusion and the
+  deck's full reference list.
+- **Sources:** `docs/reference/oedipus-the-king.md` and `docs/reference/poetics-of-aristotle.md` (Parts 84–85). General
+  background added beyond the decks is marked † on the page and explained in a footnote.
+- **JS (progressive only):** mobile menu toggle (Escape closes), scroll-spy `aria-current`, reveal-on-scroll (off under
+  `prefers-reduced-motion`), and tap-to-show glossary pop-ups kept inside the viewport.
+
+**Verified:** Playwright on `file://` at 1280 px, iPhone 13, and 1280 px with JS disabled: no console errors,
+`scrollWidth == innerWidth`, every nav target exists, 11 `<details>` cards, the menu opens, all content is visible with JS off.
+WCAG contrast computed for all text pairs (lowest 4.64:1, after small labels moved to the lighter terracotta).
+`pnpm exec eslint classical-age/` is clean and `pnpm exec tsc --noEmit` passes. `pnpm lint` reports 1 error and 5 warnings, all in
+untouched existing files (`PortalLayout.tsx`, `design/round-2/theme-toggle.js`, tests). No app code changed, so `pnpm test` was not
+needed. Manual checks were added to `docs/backlog/TOTEST.txt`. Not committed.
+
+**Deploy:** `classical-age/README.md` has a "Deploy on Render" section (Static Site, Root Directory `classical-age`, no build
+command, Publish Directory `.`, Build Filter `classical-age/**`). The Render service is created by the user in the Render dashboard.
+
+<a id="part-85"></a>
+## Part 85 — Reference: Oedipus the King source content (2026-12-15)
+
+Source: uploaded `Oedipus.pdf` (20-page Canva deck, "Oedipus The King", presented by Keiron Mirandilla and John Airo Abion).
+The text layer was extracted in full. Output: `docs/reference/oedipus-the-king.md` with the coverage outline, slide-by-slide
+content, glossary, the deck's reference list, and notes for a future site. The Philippine-law slides (14–15) are recorded as the
+deck's own analysis and are flagged in the file for verification before publishing. Slide numbers are approximate (the text
+order was used, not a verified page map). Docs only: no TOTEST entry. Not committed.
+
+<a id="part-84"></a>
+## Part 84 — Reference: Poetics of Aristotle source content (2026-12-15)
+
+Source: uploaded `Putiks na Aristotle-1.pdf` (18-slide Canva deck, "Poetics of Aristotle — by B&M"). The text layer
+was extracted in full; only slides 1 and 18 carry images (decorative). Output: `docs/reference/poetics-of-aristotle.md`
+with: source summary and visual direction, slide-by-slide content, a Greek/critical-term glossary, references (in-deck
+chapter citations, named works and people, and a separately labelled list of recommended editions that are NOT in the
+deck and need verifying), and notes for the future site. Docs only: no code, schema or test change, so no TOTEST entry.
+Not committed.
 
 <a id="part-83"></a>
 ## Part 83 — Story landing: chapter visuals now use the app's real components (2026-09-21)
