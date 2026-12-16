@@ -3,6 +3,12 @@ Katuwang — manual test checklist (open items only)
 Add a `[ ]` line for anything tests do not cover. When it is verified, delete the line
 (CONTRIBUTING.md). "Part N" = docs/history/changes-2026.md#part-N.
 
+Simulated-history seed (2026-12-16, prisma/seedSimulatedHistory.ts)
+ [ ] On your own DB (after pnpm seed, seed:super-admin, seed:questions): `pnpm seed:simulate --confirm` -> log in as sim.tutor.001@sim.katuwang.test / Katuwang_007: dashboard shows learner gain and past classes; Students page lists learners.
+ [ ] Log in as a sim learner: My classes shows open and completed classes, Progress shows pre/post scores, Requests shows fulfilled/open requests, notifications open the right page.
+ [ ] Admin: Registrations, Certification requests, Class requests and Abuse reports queues have items; analytics charts show about six months of enrollments.
+ [ ] `pnpm seed:simulate --remove --confirm` leaves real accounts, the catalog and the question bank untouched, and a new real sign-up still gets the next TUT/STU number.
+
 Render build NODE_ENV guard (2026-12-16, scripts/migrate-on-deploy.mjs)
  [ ] Remove NODE_ENV from the Render service (or set it to production), clear the build cache and deploy -> the build passes the prerender step and the service goes live.
  [ ] With NODE_ENV=development on Render, the build stops at the migrate-on-deploy step with the NODE_ENV message (optional check).

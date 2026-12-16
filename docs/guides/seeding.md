@@ -30,6 +30,7 @@ Imported questions are `UNREVIEWED` until an admin reviews them. Details: [curri
 | `pnpm seed:super-admin [email] [password]` | One `SUPER_ADMIN`, default `superadmin@katuwang.test` (or `SUPER_ADMIN_EMAIL`) | arg, `SUPER_ADMIN_PASSWORD`, else `password123` |
 | `pnpm seed:demo-admins --confirm` | `demoadmin1…10@katuwang.test` (role `ADMIN`) | `Katuwang_007` |
 | `pnpm exec tsx prisma/seedDefenseDemo.ts --confirm` | `defense.tutor@katuwang.test` and `defense.learner@katuwang.test`, plus two Grade 11 chemistry classes | `DefenseDemo123!` |
+| `pnpm seed:simulate --confirm` | Six months of simulated use: `sim.tutor.001…030@` and `sim.learner.001…150@sim.katuwang.test` with classes and everything around them (below) | `Katuwang_007` |
 
 Flags:
 - `seed:demo-admins`: with no flag it does a dry run. `--confirm` creates missing accounts and resets existing ones. `--remove --confirm` deletes them, but keeps any admin that has history.
@@ -40,6 +41,25 @@ The defense demo creates:
 - A scheduled Acid-Base Titrations class.
 
 It does not create topic requests, appeals, reports, certificates or notifications.
+
+### Simulated history (`pnpm seed:simulate`)
+
+Makes the database look like Katuwang has been in use for about six months, so dashboards, analytics and admin queues have something in them. It needs the catalog (`pnpm seed`) and an active admin (`pnpm seed:super-admin`). With the question bank (`pnpm seed:questions`) it also builds pre/post tests and qualification quizzes; without it those parts are skipped.
+
+| What | Roughly |
+|---|---|
+| Tutors / learners | 30 / 150 (Grades 9–12 tutors, Grades 7–12 learners). Sign-ups spread over the six months; a few are pending, one tutor is suspended and one learner declined. |
+| Certifications | 2–5 certified topics per active tutor, each backed by a passed qualification quiz (some failed once first), plus a few pending or rejected requests. |
+| Classes | 120 on certified topics at or below the tutor's grade, 1–4 weekly sessions each. Past ones are completed, a few are cancelled, the next three weeks are scheduled. |
+| Enrollments | About 500–600, same-grade learners only, never over capacity, about 5% withdrawn. |
+| Session tests | Closed pre/post tests on about 70% of completed sessions, with learner attempts. Post-test scores average 15–25 points higher. |
+| Topic requests | 80: fulfilled or enrolled (linked to the class a tutor opened for it), open, expired and cancelled, with history. |
+| Reports | 12 against tutors, classes and learners; most resolved or dismissed by the first admin. |
+| Notifications | About 2,000 of the kinds the app sends (enrollments, tests opening, classes completed, requests, reviewed reports); most older ones are read. |
+
+It creates no completion certificates (those need the PDF worker and would email the fake addresses), audit-log entries or contact messages.
+
+Flags: with no flag it prints the plan and writes nothing. `--confirm` writes everything in one transaction, and refuses if simulated accounts already exist. `--reset --confirm` removes them first. `--remove --confirm` removes every simulated account and what it owns; requests by real learners only lose their link to a simulated tutor or class. Anonymous IDs and class codes are reserved from `id_counters` and never reused, so real sign-ups continue after them.
 
 ## Older demo accounts
 

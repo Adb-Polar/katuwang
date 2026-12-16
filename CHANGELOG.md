@@ -8,6 +8,7 @@ Short, user-facing record of what changed, newest first. The style follows [Keep
 
 ## Unreleased
 
+- New `pnpm seed:simulate`: fills a database with six months of simulated use (30 tutors, 150 learners, 120 classes with enrollments, pre/post tests, certifications, topic requests, reports and notifications) for demos and testing; `--remove --confirm` takes it all out again ([seeding guide](docs/guides/seeding.md#simulated-history-pnpm-seedsimulate)).
 - Render build: a `NODE_ENV` other than `production` now stops the build at its first step with a clear message, instead of failing later with "Error occurred prerendering page" on `/dashboard`, `/_not-found` and `/pending-approval` ([deployment guide](docs/guides/deployment.md#5-environment-variables)).
 - User manual brought up to date: forgot-password steps (code → new password, backup-email code, resend), tutor quiz time limit always on (15 min default), admin **Grade changes** queue in the sidebar list, grade-change notifications, encryption-at-rest note, and two new troubleshooting rows ([manual](docs/manual/USER-MANUAL.md)).
 - Database encryption at rest: new guide for turning on MariaDB's built-in file encryption (local and self-hosted servers; Aiven already encrypts its storage) and a read-only `pnpm db:encryption` check that reports whether every table is encrypted ([guide](docs/guides/database-encryption.md)).
