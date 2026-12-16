@@ -3,6 +3,10 @@ Katuwang — manual test checklist (open items only)
 Add a `[ ]` line for anything tests do not cover. When it is verified, delete the line
 (CONTRIBUTING.md). "Part N" = docs/history/changes-2026.md#part-N.
 
+Render build NODE_ENV guard (2026-12-16, scripts/migrate-on-deploy.mjs)
+ [ ] Remove NODE_ENV from the Render service (or set it to production), clear the build cache and deploy -> the build passes the prerender step and the service goes live.
+ [ ] With NODE_ENV=development on Render, the build stops at the migrate-on-deploy step with the NODE_ENV message (optional check).
+
 Database encryption at rest (2026-12-12, docs/guides/database-encryption.md)
  [ ] On your local MariaDB/XAMPP: take a dump, add the guide's config + key file, restart -> MariaDB starts, `pnpm db:encryption` shows every table encrypted and exits 0, and the app (login, browse classes) still works.
  [ ] Before enabling, `pnpm db:encryption` on the plaintext DB reports "NOT FULLY ENCRYPTED" and exits 1.

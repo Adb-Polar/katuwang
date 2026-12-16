@@ -14,6 +14,17 @@ if (process.env.RENDER !== "true") {
   process.exit(0);
 }
 
+// `next build` with any other NODE_ENV mixes React's dev build into the production
+// renderer, and every static page fails with "Error occurred prerendering page".
+const nodeEnv = process.env.NODE_ENV;
+if (nodeEnv && nodeEnv !== "production") {
+  console.error(
+    `[migrate-on-deploy] NODE_ENV is "${nodeEnv}"; next build needs it unset or "production". ` +
+      "Remove it from the Render service's environment.",
+  );
+  process.exit(1);
+}
+
 if (!process.env.DATABASE_URL) {
   console.error("[migrate-on-deploy] DATABASE_URL is not set. Add it to the Render service's environment.");
   process.exit(1);

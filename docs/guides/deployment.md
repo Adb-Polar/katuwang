@@ -208,6 +208,8 @@ The full list is in [setup.md](setup.md#environment-variables). Set them in Rend
 - `UPLOADTHING_TOKEN`
 - `HEALTH_CHECK_SECRET`
 
+Don't set `NODE_ENV` on Render. If you do, set it to exactly `production`. `next build` with any other value fails with "Error occurred prerendering page" on every static page (`/_not-found`, `/pending-approval`, …). `scripts/migrate-on-deploy.mjs` stops the build early with a clear message when it finds one.
+
 ---
 
 ## 6. Pre-deployment code changes

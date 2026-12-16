@@ -8,6 +8,7 @@ Short, user-facing record of what changed, newest first. The style follows [Keep
 
 ## Unreleased
 
+- Render build: a `NODE_ENV` other than `production` now stops the build at its first step with a clear message, instead of failing later with "Error occurred prerendering page" on `/dashboard`, `/_not-found` and `/pending-approval` ([deployment guide](docs/guides/deployment.md#5-environment-variables)).
 - User manual brought up to date: forgot-password steps (code → new password, backup-email code, resend), tutor quiz time limit always on (15 min default), admin **Grade changes** queue in the sidebar list, grade-change notifications, encryption-at-rest note, and two new troubleshooting rows ([manual](docs/manual/USER-MANUAL.md)).
 - Database encryption at rest: new guide for turning on MariaDB's built-in file encryption (local and self-hosted servers; Aiven already encrypts its storage) and a read-only `pnpm db:encryption` check that reports whether every table is encrypted ([guide](docs/guides/database-encryption.md)).
 - Learner portal: **My reports** is its own sidebar tab again (Account group, like the tutor portal) instead of a tab inside Notifications. Old `?view=reports` links and "report reviewed" notifications open it, and a notification now shows the report it is about.
