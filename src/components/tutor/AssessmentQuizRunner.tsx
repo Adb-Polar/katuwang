@@ -43,6 +43,21 @@ export default function AssessmentQuizRunner({ attempt: initial }: { attempt: Qu
   const answeredCount = Object.keys(answers).length;
   const allAnswered = answeredCount === attempt.items.length;
 
+  // Each answer is saved as it is picked: if the time runs out before the submit
+  // gets through, the saved answers are what gets graded.
+  const saveAnswer = (questionId: string, optionId: string) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
+    fetch(`/api/tutor/assessments/${attempt.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ questionId, optionId }),
+    })
+      .then(async (res) => {
+        if (!res.ok) setError((await res.json().catch(() => null))?.error || "Your answer could not be saved.");
+      })
+      .catch(() => setError("Your answer could not be saved. Check your connection."));
+  };
+
   const doSubmit = async () => {
     // The countdown and the button can both fire; only one submit goes out.
     if (submitting) return;
@@ -105,7 +120,7 @@ export default function AssessmentQuizRunner({ attempt: initial }: { attempt: Qu
 
       <FeedbackBanner variant="error" message={error || null} />
       {submitted && attempt.submittedLate && (
-        <FeedbackBanner variant="warning" message="This attempt was submitted after its time limit. It was still graded." />
+        <FeedbackBanner variant="warning" message="Time ran out before this attempt was submitted, so only the answers saved before the time limit were graded." />
       )}
       <QuizLayout
         timer={!submitted && attempt.deadlineAt && <QuizCountdown deadlineAt={attempt.deadlineAt} onExpire={doSubmit} />}
@@ -126,7 +141,7 @@ export default function AssessmentQuizRunner({ attempt: initial }: { attempt: Qu
         <QuizQuestionList
           items={attempt.items}
           answers={answers}
-          onAnswer={(questionId, optionId) => setAnswers((prev) => ({ ...prev, [questionId]: optionId }))}
+          onAnswer={saveAnswer}
           submitted={submitted}
           topic={attempt.topic}
         />

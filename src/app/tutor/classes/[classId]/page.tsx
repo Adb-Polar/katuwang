@@ -112,23 +112,21 @@ export default async function TutorClassDetailPage({
           maxStudents={tutorClass.maxStudents}
         />
       }
-      belowRoster={
-        <>
-          <ClassProgressPanel classId={tutorClass.id} />
-          <SessionTestsCard
-            classId={tutorClass.id}
-            audience="tutor"
-            rows={tutorClass.sessions.map((s) => ({
-              sessionId: s.id,
-              topic: s.topic,
-              scheduledAt: s.scheduledAt.toISOString(),
-              sessionStatus: s.status,
-              test: s.test ? { id: s.test.id, title: s.test.title, status: s.test.status, pretestClosedAt: s.test.pretestClosedAt?.toISOString() ?? null, posttestOpenedAt: s.test.posttestOpenedAt?.toISOString() ?? null } : null,
-            }))}
-            tutorActionsEnabled={!locked}
-          />
-        </>
+      belowSessions={
+        <SessionTestsCard
+          classId={tutorClass.id}
+          audience="tutor"
+          rows={tutorClass.sessions.map((s) => ({
+            sessionId: s.id,
+            topic: s.topic,
+            scheduledAt: s.scheduledAt.toISOString(),
+            sessionStatus: s.status,
+            test: s.test ? { id: s.test.id, title: s.test.title, status: s.test.status, pretestClosedAt: s.test.pretestClosedAt?.toISOString() ?? null, posttestOpenedAt: s.test.posttestOpenedAt?.toISOString() ?? null } : null,
+          }))}
+          tutorActionsEnabled={!locked}
+        />
       }
+      belowRoster={<ClassProgressPanel classId={tutorClass.id} />}
       actions={
         <ClassManageMenu
           classId={tutorClass.id}

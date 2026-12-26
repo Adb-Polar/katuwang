@@ -4,7 +4,7 @@ Where things go and why: [CONTRIBUTING.md](../CONTRIBUTING.md#where-docs-go).
 
 ```
 docs/
-├── guides/        how to: set up, deploy, seed
+├── guides/        how to: set up, deploy, seed, encrypt the database
 ├── manual/        end-user manual
 ├── reference/     roles, routes, data model, diagrams, curriculum data
 ├── explanation/   how and why parts of the system work
@@ -27,8 +27,10 @@ docs/
 | File | What |
 |---|---|
 | [setup.md](guides/setup.md) | Local setup, environment variables, email providers, checks |
-| [seeding.md](guides/seeding.md) | Catalog, question bank, super admin, demo admins, defense demo |
+| [seeding.md](guides/seeding.md) | Catalog, question bank, super admin, demo admins, simulated history |
+| [defense-demo.md](guides/defense-demo.md) | Thesis-defense demo: `pnpm seed:defense`, accounts, live script, reset |
 | [deployment.md](guides/deployment.md) | Render deployment (in use), Oracle fallback, domain, rollback |
+| [database-encryption.md](guides/database-encryption.md) | Encrypt the MariaDB files on disk (local / self-hosted), `pnpm db:encryption` check |
 
 ## Reference
 

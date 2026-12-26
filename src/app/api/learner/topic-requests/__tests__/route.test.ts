@@ -164,7 +164,7 @@ describe("POST /api/learner/topic-requests", () => {
     );
     expect(notificationCreateMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ userId: "T1", type: "TOPIC_REQUEST_DIRECTED" }),
+        data: expect.objectContaining({ userId: "T1", type: "TOPIC_REQUEST_DIRECTED", link: "/tutor/requests/r1" }),
       })
     );
   });

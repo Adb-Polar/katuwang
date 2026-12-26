@@ -56,4 +56,12 @@ describe("GET /api/admin/class-appeals", () => {
     await GET(makeReq("http://localhost/api/admin/class-appeals?status=APPROVED"));
     expect(findManyMock).toHaveBeenCalledWith(expect.objectContaining({ where: { status: "APPROVED" } }));
   });
+
+  it("narrows to one appeal when a notification link passes ?id=", async () => {
+    getServerSessionMock.mockResolvedValue(admin);
+    findManyMock.mockResolvedValue([]);
+    countMock.mockResolvedValue(0);
+    await GET(makeReq("http://localhost/api/admin/class-appeals?id=a9"));
+    expect(findManyMock).toHaveBeenCalledWith(expect.objectContaining({ where: { status: "PENDING", id: "a9" } }));
+  });
 });

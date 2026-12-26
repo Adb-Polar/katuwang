@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { OPTION_COUNT_MAX, OPTION_COUNT_MIN } from "@/lib/assessmentConfig";
-import { MAX_TIME_LIMIT_MINUTES } from "@/lib/attemptDeadline";
+import { MAX_TIME_LIMIT_MINUTES, MIN_TIME_LIMIT_MINUTES } from "@/lib/attemptDeadline";
 
 // ─── Question bank (admin) ───────────────────────────────────────────────────
 
@@ -74,11 +74,11 @@ export const updateGlobalAssessmentConfigSchema = z
     questionCount: z.coerce.number().int().min(1, "At least 1 question.").max(50, "At most 50 questions.").optional(),
     passPercent: z.coerce.number().int().min(1, "Pass mark must be 1-100.").max(100, "Pass mark must be 1-100.").optional(),
     minBankSize: z.coerce.number().int().min(1, "At least 1.").max(200, "At most 200.").optional(),
-    // 0 switches the limit off.
+    // The tutor assessment is always timed.
     timeLimitMinutes: z.coerce
       .number()
       .int()
-      .min(0, "Time limit cannot be negative.")
+      .min(MIN_TIME_LIMIT_MINUTES, `Time limit must be at least ${MIN_TIME_LIMIT_MINUTES} minute.`)
       .max(MAX_TIME_LIMIT_MINUTES, `Time limit cannot exceed ${MAX_TIME_LIMIT_MINUTES} minutes.`)
       .optional(),
   })
@@ -110,6 +110,12 @@ export const submitAssessmentSchema = z.object({
 });
 
 export type SubmitAssessmentInput = z.infer<typeof submitAssessmentSchema>;
+
+/** One answer saved while the attempt is running; `optionId: null` clears it. */
+export const saveAssessmentAnswerSchema = z.object({
+  questionId: z.string().trim().min(1, "Missing question id."),
+  optionId: z.string().trim().min(1, "Missing option id.").nullable(),
+});
 
 // ─── Question requests ──────────────────────────────────────────────────────
 

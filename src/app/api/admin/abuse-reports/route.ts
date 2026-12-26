@@ -30,6 +30,8 @@ export async function GET(req: NextRequest) {
       statusParam && statusParam in ReportStatus
         ? (statusParam as ReportStatus)
         : "PENDING";
+    // A notification link narrows the list to the one report it is about.
+    const focusId = searchParams.get("id")?.slice(0, 64) || null;
     const targetTypeParam = searchParams.get("targetType");
     const targetType: ReportTargetType | null =
       targetTypeParam && targetTypeParam in ReportTargetType
@@ -50,6 +52,7 @@ export async function GET(req: NextRequest) {
     const where: Prisma.ReportWhereInput = {
       status,
       ...(targetType ? { targetType } : {}),
+      ...(focusId ? { id: focusId } : {}),
     };
 
     const [rows, total] = await Promise.all([

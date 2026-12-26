@@ -225,3 +225,30 @@ describe("certificate PDF attachments", () => {
     }
   });
 });
+
+describe("registration decision emails", () => {
+  it("approval email links to sign-in and escapes the name in HTML", async () => {
+    const { renderRegistrationApprovedEmail } = await loadMail({});
+    vi.stubEnv("NEXTAUTH_URL", "https://katuwang.example/");
+    const { subject, html, text } = renderRegistrationApprovedEmail("<Ana>");
+    expect(subject).toBe("Your Katuwang account has been approved");
+    expect(text).toContain("https://katuwang.example/login");
+    expect(html).toContain("&lt;Ana&gt;");
+    expect(html).not.toContain("<Ana>");
+  });
+
+  it("decline email includes the escaped reason and a contact link", async () => {
+    const { renderRegistrationDeclinedEmail } = await loadMail({});
+    vi.stubEnv("NEXTAUTH_URL", "https://katuwang.example");
+    const { html, text } = renderRegistrationDeclinedEmail("Ana", "<b>LRN</b> does not match");
+    expect(text).toContain("Reason: <b>LRN</b> does not match");
+    expect(html).toContain("&lt;b&gt;LRN&lt;/b&gt; does not match");
+    expect(text).toContain("https://katuwang.example/contact");
+  });
+
+  it("decline email without a reason leaves the reason line out", async () => {
+    const { renderRegistrationDeclinedEmail } = await loadMail({});
+    vi.stubEnv("NEXTAUTH_URL", "https://katuwang.example");
+    expect(renderRegistrationDeclinedEmail("Ana", null).text).not.toContain("Reason:");
+  });
+});

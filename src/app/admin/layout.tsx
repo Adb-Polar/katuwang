@@ -1,6 +1,6 @@
 import { getActiveServerSession } from "@/lib/serverSession";
 import { redirect } from "next/navigation";
-import { LayoutDashboard, Users, UserCheck, CalendarClock, BadgeCheck, FileQuestion, Inbox, History, Settings, ClipboardList, ClipboardCheck, Bell, Gavel, Flag, Tags, HelpCircle, MessageCircleQuestion, ListChecks, ShieldAlert, Mail } from "lucide-react";
+import { LayoutDashboard, Users, UserCheck, CalendarClock, BadgeCheck, FileQuestion, Inbox, History, Settings, ClipboardList, ClipboardCheck, Bell, Gavel, Flag, Tags, HelpCircle, MessageCircleQuestion, ListChecks, ShieldAlert, Mail, GraduationCap } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { isAdminRole, isSuperAdminRole } from "@/lib/permissions";
 import PortalLayout, { NavItem } from "@/components/layout/PortalLayout";
@@ -15,6 +15,7 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   { label: "Class appeals", href: "/admin/class-appeals", icon: <Gavel className="w-4 h-4" />, group: "Review" },
   { label: "Abuse reports", href: "/admin/abuse-reports", icon: <Flag className="w-4 h-4" />, group: "Review" },
   { label: "Contact messages", href: "/admin/contact-messages", icon: <Mail className="w-4 h-4" />, group: "Review" },
+  { label: "Grade changes", href: "/admin/grade-changes", icon: <GraduationCap className="w-4 h-4" />, group: "Review" },
   { label: "Notifications", href: "/admin/notifications", icon: <Bell className="w-4 h-4" />, group: "Review" },
   { label: "Chatbot", href: "/admin/chatbot", icon: <MessageCircleQuestion className="w-4 h-4" />, group: "Review" },
   { label: "Question bank", href: "/admin/assessment/question-bank", icon: <FileQuestion className="w-4 h-4" />, group: "Assessment" },
@@ -44,9 +45,10 @@ export default async function AdminLayout({
 
   const isSuperAdmin = isSuperAdminRole(session.user.role);
 
-  const [unreadCount, openContactCount] = await Promise.all([
+  const [unreadCount, openContactCount, pendingGradeChangeCount] = await Promise.all([
     prisma.notification.count({ where: { userId: session.user.id, readAt: null } }),
     prisma.contactMessage.count({ where: { status: "OPEN" } }),
+    prisma.gradeLevelChangeRequest.count({ where: { status: "PENDING" } }),
   ]);
 
   const baseNavItems: NavItem[] = isSuperAdmin
@@ -72,7 +74,9 @@ export default async function AdminLayout({
       ? { ...item, badge: unreadCount }
       : item.href === "/admin/contact-messages"
         ? { ...item, badge: openContactCount }
-        : item
+        : item.href === "/admin/grade-changes"
+          ? { ...item, badge: pendingGradeChangeCount }
+          : item
   );
 
   return (

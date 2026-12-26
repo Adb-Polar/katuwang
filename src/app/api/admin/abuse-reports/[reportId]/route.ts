@@ -61,7 +61,7 @@ export async function PATCH(
           ? `learner ${report.reportedLearner?.anonymousId ?? "—"}`
           : `${report.class?.subject ?? "—"} · ${report.class?.code ?? "—"}`;
     // The reporter's own list of reports: tutors and learners keep it in different places.
-    const reporterLink = report.reporter?.role === "STUDENT_TUTOR" ? "/tutor/reports" : "/learner/reports";
+    const reporterLink = `${report.reporter?.role === "STUDENT_TUTOR" ? "/tutor/reports" : "/learner/reports"}?id=${report.id}`;
 
     const updated = await prisma.$transaction(async (tx) => {
       const row = await tx.report.update({

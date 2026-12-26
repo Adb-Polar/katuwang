@@ -3,6 +3,57 @@ Katuwang — manual test checklist (open items only)
 Add a `[ ]` line for anything tests do not cover. When it is verified, delete the line
 (CONTRIBUTING.md). "Part N" = docs/history/changes-2026.md#part-N.
 
+Defense demo seed (2026-12-26, prisma/seedDefenseDemo.ts, docs/guides/defense-demo.md)
+ Verified on Aiven through localhost: seed, data on every main portal page, each live step once (via UI or its API), --reset after live use.
+ [ ] On the Render URL: log in as demo.learner, demo.tutor and demo.admin and click through the runbook's live script by hand (accept-request form, Finish class button, quiz submit, admin buttons).
+ [ ] `pnpm seed:defense --remove --confirm` on its own leaves no @demo.katuwang.test user and the sim/real counts unchanged.
+
+Simulated-history seed (2026-12-16, prisma/seedSimulatedHistory.ts)
+ [ ] On your own DB (after pnpm seed, seed:super-admin, seed:questions): `pnpm seed:simulate --confirm` -> log in as sim.tutor.001@sim.katuwang.test / Katuwang_007: dashboard shows learner gain and past classes; Students page lists learners.
+ [ ] Log in as a sim learner: My classes shows open and completed classes, Progress shows pre/post scores, Requests shows fulfilled/open requests, notifications open the right page.
+ [ ] Admin: Registrations, Certification requests, Class requests and Abuse reports queues have items; analytics charts show about six months of enrollments.
+ [ ] `pnpm seed:simulate --remove --confirm` leaves real accounts, the catalog and the question bank untouched, and a new real sign-up still gets the next TUT/STU number.
+
+Render build NODE_ENV guard (2026-12-16, scripts/migrate-on-deploy.mjs)
+ [ ] Remove NODE_ENV from the Render service (or set it to production), clear the build cache and deploy -> the build passes the prerender step and the service goes live.
+ [ ] With NODE_ENV=development on Render, the build stops at the migrate-on-deploy step with the NODE_ENV message (optional check).
+
+Database encryption at rest (2026-12-12, docs/guides/database-encryption.md)
+ [ ] On your local MariaDB/XAMPP: take a dump, add the guide's config + key file, restart -> MariaDB starts, `pnpm db:encryption` shows every table encrypted and exits 0, and the app (login, browse classes) still works.
+ [ ] Before enabling, `pnpm db:encryption` on the plaintext DB reports "NOT FULLY ENCRYPTED" and exits 1.
+ [ ] `pnpm db:encryption` against the Aiven cloud DB (`pnpm db:cloud`) runs without error and prints the Aiven note (MySQL 8 path was not tested in the sandbox).
+ [ ] Key file is backed up off the machine and is not inside the repo.
+
+Learner My reports tab (2026-12-10)
+ [ ] Learner sidebar shows "My reports" under Account; it opens /learner/reports and lists reports filed against tutors/classes with status and admin note.
+ [ ] Notifications page has no reports tab; /learner/notifications?view=reports opens /learner/reports.
+ [ ] Admin resolves a learner's report -> the learner's notification opens /learner/reports showing just that report; "Show all" restores the list.
+
+Learner and tutor dashboard analytics (2026-12-08, ADR 0030)
+ [ ] Dashboard layout (2026-12-10): number tiles show the right values (average gain matches My progress; hours this month; learners enrolled; open requests); tiles with a link open the right page.
+ [ ] Learner topic chart: subject buttons filter the rows; a topic with only one test shows "Take both tests to compare"; on a phone the topic name sits above its track.
+ [ ] Tutor header: "Download summary" opens the date range + PDF/CSV buttons and the files download; "Review requests (N)" count matches /tutor/requests.
+ [ ] Dashboards on a wide screen: no empty gap under "Topics to review" / "Worth re-teaching"; each column stacks on its own. On a phone: week, topic chart, then the right-hand cards.
+ [ ] Tutor "Getting started" shows only until a class is created and an assessment taken; the suspended/banned notice sits under the header.
+ [ ] Sidebar reads "Dashboard" (not "Overview") in both portals; /learner and /tutor are titled "Dashboard".
+ [ ] Learner with pre/post results: subject and topic charts match /learner/progress; a topic under 75% is in "Topics to review"; "Find a class" opens Browse Classes with that subject and topic already selected.
+ [ ] Learner with no test results: every analytics card shows its empty message, no broken chart.
+ [ ] Tutor: a topic with fewer than 3 learners who took both tests shows "Not enough data"; with 3 or more, pre/post bars and gain appear.
+ [ ] Tutor: "Questions learners miss most" lists the lowest post-test correct rates; prompts have no "[Topic]" prefix; no learner ID anywhere in the analytics.
+ [ ] Tutor: enrollments by month, classes by status, seats filled and hours per week match the class data; weeks start on Monday (PHT).
+ [ ] Both dashboards in dark mode and on a phone: charts readable, long topic lists scroll sideways.
+
+Bug batch (2026-12-08)
+ [ ] Registration approval on: approve and decline an applicant -> each gets the email (real Brevo/Resend/SMTP), decline shows the reason, links open the deployed site.
+ [ ] Tutor and learner class page: session tests sit under Sessions and progress under the roster; no large empty gaps on desktop or mobile.
+ [ ] Click each notification kind (abuse report, class appeal, contact message, question request, grade change, topic request, class cancelled/completed, session test opened) -> opens that item; admin lists show the focus banner and "Show all" restores the list.
+ [ ] Learner My Classes / class browser: tab reads "Open classes".
+ [ ] Tutor certification quiz: countdown shows 15:00 by default; let time run out -> auto-submits, result notes only saved answers were graded.
+ [ ] Grade change: learner and tutor request -> admin badge + notification -> approve updates grade; reject shows the note on the profile; cancel removes the pending request.
+
+Live-database tests (2026-12-08)
+ [ ] On your own machine, against a disposable local *_verification database: `TEST_DATABASE_URL=<url> DATABASE_URL=<same url> pnpm exec vitest run --no-file-parallelism <the 17 TEST_DATABASE_URL files>` -> 102 passed. Unset any cloud DATABASE_URL first.
+
 Report generation (2026-11-19, Part 92)
  [ ] CSV opens correctly in Excel/Sheets (Ñ and dashes intact, gains like +12 not shown as '+12).
 

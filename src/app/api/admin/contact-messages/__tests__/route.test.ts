@@ -59,6 +59,12 @@ describe("GET /api/admin/contact-messages", () => {
     expect(await res.json()).toMatchObject({ total: 3, openCount: 3, page: 1, pageSize: 10 });
   });
 
+  it("narrows to one message when a notification link passes ?id=", async () => {
+    await get("?id=cm9");
+    expect(m.findMany.mock.calls[0][0].where).toEqual({ status: "OPEN", id: "cm9" });
+    expect(m.count.mock.calls[0][0]).toEqual({ where: { status: "OPEN", id: "cm9" } });
+  });
+
   it("lists handled messages most recently handled first", async () => {
     await get("?status=HANDLED&page=2");
     expect(m.findMany.mock.calls[0][0]).toMatchObject({ where: { status: "HANDLED" }, orderBy: { handledAt: "desc" }, skip: 10 });

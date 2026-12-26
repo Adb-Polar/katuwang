@@ -8,12 +8,28 @@ Short, user-facing record of what changed, newest first. The style follows [Keep
 
 ## Unreleased
 
+- New `pnpm seed:defense`: the thesis-defense demo. It sets up a demo admin, tutor and learner (the learner enrolled in the tutor's classes) with data on every portal page and a live action for each role, safe to run on the shared cloud database and removable with `--remove --confirm` ([runbook](docs/guides/defense-demo.md)).
+- New `pnpm seed:simulate`: fills a database with six months of simulated use (30 tutors, 150 learners, 120 classes with enrollments, pre/post tests, certifications, topic requests, reports and notifications) for demos and testing; `--remove --confirm` takes it all out again ([seeding guide](docs/guides/seeding.md#simulated-history-pnpm-seedsimulate)).
+- Render build: a `NODE_ENV` other than `production` now stops the build at its first step with a clear message, instead of failing later with "Error occurred prerendering page" on `/dashboard`, `/_not-found` and `/pending-approval` ([deployment guide](docs/guides/deployment.md#5-environment-variables)).
+- User manual brought up to date: forgot-password steps (code → new password, backup-email code, resend), tutor quiz time limit always on (15 min default), admin **Grade changes** queue in the sidebar list, grade-change notifications, encryption-at-rest note, and two new troubleshooting rows ([manual](docs/manual/USER-MANUAL.md)).
+- Database encryption at rest: new guide for turning on MariaDB's built-in file encryption (local and self-hosted servers; Aiven already encrypts its storage) and a read-only `pnpm db:encryption` check that reports whether every table is encrypted ([guide](docs/guides/database-encryption.md)).
+- Learner portal: **My reports** is its own sidebar tab again (Account group, like the tutor portal) instead of a tab inside Notifications. Old `?view=reports` links and "report reviewed" notifications open it, and a notification now shows the report it is about.
+- Dashboards: the right-hand cards stack up under each other, so the empty space beside "This week" is gone.
+- Learner and tutor dashboards re-laid out: action buttons in the header, four number tiles, this week beside "Topics to review" / "Worth re-teaching", a pre-test → post-test dot chart by topic (with a subject filter for learners), and compact trend cards ([ADR 0030](docs/decisions/0030-learner-and-tutor-dashboards-carry-analytics.md)).
+- Learner and tutor home pages are now "Dashboard" with analytics: learners see average scores by subject and topic, topics to review (with a "Find a class" link) and monthly activity; tutors see learner gain by topic, the questions learners miss most, enrollment trend, classes by status, seats filled and weekly hours ([ADR 0030](docs/decisions/0030-learner-and-tutor-dashboards-carry-analytics.md)).
 - Docs restructured: fewer files, one home per topic, numbered decision records, this changelog ([ADR 0028](docs/decisions/0028-docs-layout-diataxis-adrs-changelog.md)).
 - New `pnpm docs:api` (generated route list) and `pnpm docs:check` (broken-link check).
 - Course submissions (slides, PDFs, Word file) moved to Google Drive, linked from `docs/thesis/submissions.md`.
 - Removed 22 security-tooling skills from `.claude/skills/` that were unrelated to Katuwang.
 - Docs checked against the code: role references (super admin, profile pictures, recovery email, account deletion, certificates), auth explanation, CLAUDE.md conventions, chatbot, deployment and stale paths corrected.
 - `.env.example` points to the new setup guide; four code comments now point to decision records instead of deleted plans.
+- Sign-up: when admin approval is on, the applicant now gets an email when their account is approved or declined (with the reason).
+- Class page (tutor and learner): session tests and progress moved under the sessions and roster, removing the large empty gaps.
+- Notifications now open the exact item (request, class, test, report, appeal, contact message); admin lists show just that item with a "Show all" button. Super admins now get admin notifications too.
+- Learner "Upcoming" class tab renamed "Open classes".
+- Tutor topic-certification quizzes are always timed (15 minutes by default); answers save as they are picked, and a late submit grades only answers saved in time.
+- Grade level changes now need admin approval: students send a request from their profile; admins review it under Review → Grade changes ([ADR 0029](docs/decisions/0029-grade-level-changes-need-admin-approval.md)). New table `grade_level_change_requests`.
+- Live-database tests fixed: the recovery-email test matches the current enumeration-safe forgot-password flow, and the scheduling and request-acceptance tests use their own catalog topics instead of a retired one or another file's seed. Run the live-database files with `--no-file-parallelism` (shared database).
 
 ## December 2026
 

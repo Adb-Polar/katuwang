@@ -176,7 +176,7 @@ This page also has a **My Account** section (added 2026-09-14) to change your ow
 first self-service account surface admins have had, since this page previously covered only
 platform-wide settings. (`POST /api/admin/profile/password`, `401` on a wrong current password.)
 
-- **Assessment time limit** (2026-11-26) — "Time limit (minutes)" in the Assessment settings: minutes a tutor has per certification-quiz attempt, 0 for none, at most 180 (`assessmentTimeLimitMinutes`, `PATCH /api/admin/assessment-configs`).
+- **Assessment time limit** (2026-11-26; always on since 2026-12-08) — "Time limit (minutes)" in the Assessment settings: minutes a tutor has per certification-quiz attempt, 1–180, default 15. It can no longer be switched off; a stored `0` reads as the default (`assessmentTimeLimitMinutes`, `PATCH /api/admin/assessment-configs`).
 - **Allowed email domains** (2026-11-26) — a comma-separated list such as `school.edu.ph, deped.gov.ph`. When it has entries, `POST /api/register` and admin invitations reject any other domain and name the approved ones; empty accepts every domain. Existing accounts are not affected. Stored as the `allowedEmailDomains` platform setting (`PATCH /api/admin/settings` with `{ key: "allowedEmailDomains", value: "…" }`).
 
 ## Top-bar search (`/admin/search`)
@@ -213,12 +213,21 @@ One page (since 2026-11-26; `/admin/reports` redirects here):
 - Every change is audited (`CONTACT_MESSAGE_HANDLED` / `CONTACT_MESSAGE_REOPENED`) with the category only. New messages raise a `CONTACT_MESSAGE_NEW` notification for every active admin.
   (`GET /api/admin/contact-messages?status=OPEN|HANDLED&page=`, `PATCH /api/admin/contact-messages/[messageId]` with `{ "status": "HANDLED" | "OPEN" }`; public `POST /api/contact` with `{ name, email, category, message }`, 5 per hour per IP)
 
+## Grade Changes (`/admin/grade-changes`)
+
+- Learners and tutors can't edit their grade level; they ask here ([ADR 0029](../../decisions/0029-grade-level-changes-need-admin-approval.md)). Each request shows the student's real name, anonymous ID, role, current → requested grade, section and reason.
+- **Pending** tab: oldest first, with the count on the sidebar entry. **Approve** sets the student's grade; **Reject** takes an optional note that is sent to the student. **Approved / Rejected / Cancelled** tabs show the history, with who decided and when.
+- Each decision is audited (`GRADE_CHANGE_APPROVED` / `GRADE_CHANGE_REJECTED`, target `GRADE_CHANGE_REQUEST`) and notifies the student. A new request raises `GRADE_CHANGE_REQUEST_NEW` for every active admin and super admin.
+- Existing enrollments are not touched when a grade changes.
+  (`GET /api/admin/grade-changes?status=PENDING|APPROVED|REJECTED|CANCELLED&page=&id=`, `PATCH /api/admin/grade-changes/[requestId]` with `{ "decision": "APPROVE" | "REJECT", "note"?: "≤500 chars" }`; `409` if it is no longer pending)
+
 ## Notifications (`/admin/notifications`)
 
 - A **Notifications** sidebar item (bell icon, under "Review") shows an unread-count badge, and the topbar bell shows a red dot when you have unread notifications — clicking it opens a dropdown of the 8 most recent. Both refresh on navigation.
 - The page (and the dropdown) list notifications newest first. Clicking a row marks **just that one** read and follows its link if it has one; a "Mark all read" button clears the rest.
 - The moderation actions an admin performs (approve registration, review certification, resolve a question request, ban a class) send notifications to the **affected tutor or learner**, not to admins.
-- Admin-directed notifications so far: when a tutor submits a **question-bank request** (`POST /api/tutor/question-requests`), every active admin gets a `QUESTION_REQUEST_NEW` notification linking to `/admin/assessment/requests`.
+- Admin-directed notifications go to every active admin **and super admin**: `QUESTION_REQUEST_NEW`, `REPORT_NEW`, `CLASS_APPEAL_NEW`, `CONTACT_MESSAGE_NEW` and `GRADE_CHANGE_REQUEST_NEW`.
+- **Links open the item, not just the list** (2026-12-08). Each of those links carries `?id=<item>`, and the list page then shows only that item, under a "Showing the item from your notification · Show all" banner. If another admin already handled it, the banner says so; switching tabs keeps the focus so the item can still be found. The list APIs (`/api/admin/abuse-reports`, `class-appeals`, `contact-messages`, `question-requests`, `grade-changes`) accept the same `id` filter.
   (`GET /api/notifications`, `POST /api/notifications/read` — not admin-gated)
 
 ## Chatbot assistant
@@ -429,8 +438,9 @@ Approve or reject a pending certification request.
 List the `PENDING` registration queue (`q`, `role`, `gradeLevel`, `page`, `pageSize`, `sort`/`dir` — same paging convention as users) and approve/decline one.
 
 **Body** (`PATCH /[userId]`): `{ "decision": "APPROVE" | "DECLINE", "reason": "string (≤500 chars, optional)" }`.
-- `APPROVE` → `status: "ACTIVE"`, notifies the user (`REGISTRATION_APPROVED` → `/dashboard`).
-- `DECLINE` → `status: "DECLINED"`, stores `reason` as `statusReason`; no notification is sent (a declined applicant can't sign in to see one — see `/account-declined`).
+- `APPROVE` → `status: "ACTIVE"`, notifies the user (`REGISTRATION_APPROVED` → `/dashboard`) and emails them a sign-in link.
+- `DECLINE` → `status: "DECLINED"`, stores `reason` as `statusReason`, and emails the applicant the outcome with the reason and a link to `/contact`. No in-app notification (a declined applicant can't sign in to see one — see `/account-declined`).
+- The email is sent after the decision is saved; a mail failure is logged and does not fail the request.
 - Writes an `AuditLog` entry (`USER_APPROVED` / `USER_DECLINED`).
 
 **400** → target is not `PENDING`, or failed validation. **404** → user not found. **500** → `{ error }`.

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { reviewRegistrationSchema } from "@/lib/validations/admin";
 import { AUDIT_ACTIONS, AUDIT_TARGET_TYPES } from "@/lib/auditLog";
 import { notify } from "@/lib/notifications";
+import { sendMail, renderRegistrationApprovedEmail, renderRegistrationDeclinedEmail } from "@/lib/mail";
 
 // ─── PATCH: Approve or Decline a Pending Registration ─────────────────────────
 export async function PATCH(
@@ -21,7 +22,7 @@ export async function PATCH(
 
     const targetUser = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, status: true },
+      select: { id: true, status: true, email: true, firstName: true },
     });
 
     if (!targetUser) {
@@ -65,8 +66,8 @@ export async function PATCH(
         },
       });
 
-      // Notify the applicant on approval. A declined applicant is set BANNED
-      // above and can never sign in, so no notification is written for that path.
+      // In-app notice for an approved applicant; a DECLINED account can't sign in,
+      // so it gets the email below only.
       if (approved) {
         await notify(
           tx,
@@ -79,6 +80,19 @@ export async function PATCH(
 
       return u;
     });
+
+    // The applicant can't sign in while PENDING, so email is how they learn the
+    // outcome. Best effort: the decision is already saved.
+    try {
+      await sendMail({
+        to: targetUser.email,
+        ...(approved
+          ? renderRegistrationApprovedEmail(targetUser.firstName)
+          : renderRegistrationDeclinedEmail(targetUser.firstName, reason || null)),
+      });
+    } catch (mailError) {
+      console.error("[registrations] failed to send the decision email:", mailError);
+    }
 
     return NextResponse.json(updated);
   } catch (error) {

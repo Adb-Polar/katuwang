@@ -10,13 +10,17 @@ export async function GET(req: NextRequest) {
 
   try {
     const { searchParams } = new URL(req.url);
-    const status = searchParams.get("status") === "HANDLED" ? "HANDLED" : "OPEN";
+    const status = searchParams.get("status") === "HANDLED" ? ("HANDLED" as const) : ("OPEN" as const);
     const page = Math.max(1, Number(searchParams.get("page")) || 1);
     const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Number(searchParams.get("pageSize")) || ADMIN_PAGE_SIZE));
 
+    // A notification link narrows the list to the one message it is about.
+    const focusId = searchParams.get("id")?.slice(0, 64) || null;
+    const where = { status, ...(focusId ? { id: focusId } : {}) };
+
     const [messages, total, openCount] = await Promise.all([
       prisma.contactMessage.findMany({
-        where: { status },
+        where,
         // Oldest open message first (longest waiting); most recently handled first.
         orderBy: status === "OPEN" ? { createdAt: "asc" } : { handledAt: "desc" },
         skip: (page - 1) * pageSize,
@@ -33,7 +37,7 @@ export async function GET(req: NextRequest) {
           handledBy: { select: { anonymousId: true } },
         },
       }),
-      prisma.contactMessage.count({ where: { status } }),
+      prisma.contactMessage.count({ where }),
       prisma.contactMessage.count({ where: { status: "OPEN" } }),
     ]);
 

@@ -48,7 +48,11 @@ export type NotificationType =
   | "PROFILE_PICTURE_WARNING"
   | "PROFILE_PICTURE_REMOVED"
   | "PROFILE_PICTURE_LOCKED"
-  | "PROFILE_PICTURE_UNLOCKED";
+  | "PROFILE_PICTURE_UNLOCKED"
+  // grade-level change requests — filed (admin-facing), reviewed (requester-facing)
+  | "GRADE_CHANGE_REQUEST_NEW"
+  | "GRADE_CHANGE_APPROVED"
+  | "GRADE_CHANGE_REJECTED";
 
 /** Creates one notification for a single user. Meant to be called inside a `$transaction`. */
 export async function notify(

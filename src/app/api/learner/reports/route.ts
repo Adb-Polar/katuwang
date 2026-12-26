@@ -176,7 +176,7 @@ export async function POST(req: NextRequest) {
 
       // Let every active admin know there's a report waiting for review.
       const admins = await tx.user.findMany({
-        where: { role: "ADMIN", status: "ACTIVE" },
+        where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, status: "ACTIVE" },
         select: { id: true },
       });
       await notifyMany(
@@ -184,7 +184,7 @@ export async function POST(req: NextRequest) {
         admins.map((a) => a.id),
         "REPORT_NEW",
         notifyMessage,
-        "/admin/abuse-reports"
+        `/admin/abuse-reports?id=${created.id}`
       );
 
       return created;

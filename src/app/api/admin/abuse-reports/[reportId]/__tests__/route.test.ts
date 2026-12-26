@@ -103,7 +103,7 @@ describe("PATCH /api/admin/abuse-reports/[reportId]", () => {
     getServerSessionMock.mockResolvedValue(admin);
     reportFindUnique.mockResolvedValue({ ...pendingReport, reporter: { role: "STUDENT_LEARNER" } });
     await PATCH(req({ decision: "RESOLVE" }), params);
-    expect(notificationCreate.mock.calls[0][0].data.link).toBe("/learner/reports");
+    expect(notificationCreate.mock.calls[0][0].data.link).toBe("/learner/reports?id=r1");
   });
 
   it("names the learner and links a tutor reporter to the tutor portal", async () => {
@@ -114,7 +114,7 @@ describe("PATCH /api/admin/abuse-reports/[reportId]", () => {
     });
     await PATCH(req({ decision: "DISMISS" }), params);
     const { data } = notificationCreate.mock.calls[0][0];
-    expect(data).toMatchObject({ userId: "T1", type: "REPORT_REVIEWED", link: "/tutor/reports" });
+    expect(data).toMatchObject({ userId: "T1", type: "REPORT_REVIEWED", link: "/tutor/reports?id=r1" });
     expect(data.message).toContain("learner STU-0007");
     expect(auditCreate.mock.calls[0][0].data.reason).toBe("learner STU-0007");
   });

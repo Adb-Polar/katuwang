@@ -96,7 +96,7 @@ export async function PATCH(
             r.learnerId,
             "TOPIC_REQUEST_REOPENED",
             `Your ${r.subject} class was removed by an administrator. Your request is open again.`,
-            "/learner/tutors?tab=requests"
+            `/learner/requests/${r.id}`
           );
         }
 
@@ -115,7 +115,7 @@ export async function PATCH(
           targets,
           "CLASS_CANCELLED",
           `Your ${updated.subject} class (${updated.code}) was removed by an administrator.`,
-          "/learner/my-classes"
+          `/learner/classes/${classId}`
         );
       }
 

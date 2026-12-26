@@ -136,14 +136,14 @@ describe("POST /api/learner/reports", () => {
     getServerSessionMock.mockResolvedValue(learner);
     await POST(req(tutorBody));
     expect(userFindMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { role: "ADMIN", status: "ACTIVE" } })
+      expect.objectContaining({ where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, status: "ACTIVE" } })
     );
     const [, ids, type, message, link] = notifyManyMock.mock.calls[0];
     expect(ids).toEqual(["admin1", "admin2"]);
     expect(type).toBe("REPORT_NEW");
     expect(message).toContain("TUT-0007");
     expect(message).not.toContain("STU-0003");
-    expect(link).toBe("/admin/abuse-reports");
+    expect(link).toBe("/admin/abuse-reports?id=r1");
   });
 
   it("reports a class the learner is enrolled in", async () => {

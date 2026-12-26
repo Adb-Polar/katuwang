@@ -1,12 +1,11 @@
 import { z } from "zod";
 import { SECTION_NAME } from "@/lib/validations/textRules";
-import { GRADE_LEVEL_VALUES } from "@/lib/gradeLevels";
 
 export { normalizeContactInfo } from "@/lib/contactInfo";
 
 // ─── Self-service profile fields ─────────────────────────────────────────────
-// Shared by tutors and learners. `gradeLevel` is editable by the account owner
-// (see docs/decisions/README.md — grade/section are self-service).
+// Shared by tutors and learners. `section` is self-service; a grade-level change
+// is a request an admin approves (docs/decisions/0029-grade-level-changes-need-admin-approval.md).
 // `contactInfo` is only length-checked here; call `normalizeContactInfo` in the
 // route for format validation + normalisation.
 export const updateProfileSchema = z.object({
@@ -19,7 +18,6 @@ export const updateProfileSchema = z.object({
     .or(z.literal("")),
   section: z.string().trim().min(1, "Section is required.").max(50, "Section cannot exceed 50 characters.")
     .regex(SECTION_NAME.regex, `Section: ${SECTION_NAME.message}`).optional(),
-  gradeLevel: z.enum(GRADE_LEVEL_VALUES, { message: "Select a valid grade level." }).optional(),
   recoveryEmail: z
     .string()
     .trim()

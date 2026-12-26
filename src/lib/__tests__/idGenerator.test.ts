@@ -18,17 +18,18 @@ import { generateAnonymousId, generateClassCode } from "@/lib/idGenerator";
 describe("generateAnonymousId", () => {
   beforeEach(() => vi.resetAllMocks());
 
-  it("formats a zero-padded tutor ID", async () => {
-    idCounterUpdate.mockResolvedValue({ role: "TUTOR", count: 7 });
+  it("formats a zero-padded tutor ID, upserting so a fresh database works", async () => {
+    idCounterUpsert.mockResolvedValue({ role: "TUTOR", count: 7 });
     await expect(generateAnonymousId("TUTOR")).resolves.toBe("TUT-0007");
-    expect(idCounterUpdate).toHaveBeenCalledWith({
+    expect(idCounterUpsert).toHaveBeenCalledWith({
       where: { role: "TUTOR" },
-      data: { count: { increment: 1 } },
+      create: { role: "TUTOR", count: 1 },
+      update: { count: { increment: 1 } },
     });
   });
 
   it("formats a zero-padded learner ID", async () => {
-    idCounterUpdate.mockResolvedValue({ role: "LEARNER", count: 123 });
+    idCounterUpsert.mockResolvedValue({ role: "LEARNER", count: 123 });
     await expect(generateAnonymousId("LEARNER")).resolves.toBe("STU-0123");
   });
 

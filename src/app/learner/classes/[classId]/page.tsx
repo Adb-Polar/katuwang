@@ -155,30 +155,28 @@ export default async function LearnerClassDetailPage({
           />
         </>
       }
-      belowRoster={
+      belowSessions={
         isEnrolled ? (
-          <>
-            <SessionTestsCard
-              classId={tutorClass.id}
-              audience="learner"
-              rows={tutorClass.sessions.map((s) => {
-                const test = s.test && s.test.status !== "DRAFT" ? s.test : null;
-                const attemptOf = (kind: "PRE" | "POST") => test?.attempts.find((a) => a.kind === kind) ?? null;
-                return {
-                  sessionId: s.id,
-                  topic: s.topic,
-                  scheduledAt: s.scheduledAt.toISOString(),
-                  sessionStatus: s.status,
-                  test: test ? { id: test.id, title: test.title, status: test.status, pretestClosedAt: test.pretestClosedAt?.toISOString() ?? null, posttestOpenedAt: test.posttestOpenedAt?.toISOString() ?? null } : null,
-                  pre: attemptOf("PRE"),
-                  post: attemptOf("POST"),
-                };
-              })}
-            />
-            <MyProgressView fixedClassId={tutorClass.id} compact />
-          </>
+          <SessionTestsCard
+            classId={tutorClass.id}
+            audience="learner"
+            rows={tutorClass.sessions.map((s) => {
+              const test = s.test && s.test.status !== "DRAFT" ? s.test : null;
+              const attemptOf = (kind: "PRE" | "POST") => test?.attempts.find((a) => a.kind === kind) ?? null;
+              return {
+                sessionId: s.id,
+                topic: s.topic,
+                scheduledAt: s.scheduledAt.toISOString(),
+                sessionStatus: s.status,
+                test: test ? { id: test.id, title: test.title, status: test.status, pretestClosedAt: test.pretestClosedAt?.toISOString() ?? null, posttestOpenedAt: test.posttestOpenedAt?.toISOString() ?? null } : null,
+                pre: attemptOf("PRE"),
+                post: attemptOf("POST"),
+              };
+            })}
+          />
         ) : undefined
       }
+      belowRoster={isEnrolled ? <MyProgressView fixedClassId={tutorClass.id} compact /> : undefined}
       actions={
         <LearnerClassActions
           classId={tutorClass.id}

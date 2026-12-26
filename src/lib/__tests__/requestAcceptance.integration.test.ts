@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { NextRequest } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { invalidateSubjectCache } from "@/lib/subjects";
 import { POST as accept } from "@/app/api/tutor/topic-requests/[id]/accept/route";
 import { PATCH as editRequest } from "@/app/api/learner/topic-requests/[id]/route";
 const mocks = vi.hoisted(() => ({ code: vi.fn(), beforeEditLock: undefined as undefined | (() => Promise<void>) }));
@@ -24,7 +25,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("real MariaDB request acceptance
   const tutorIds: string[] = [];
   let learnerId: string;
   let requestId: string;
-  const topic = "Linear Equations & Inequalities";
+  // Accepting a request requires active catalog topics. Use private MATH topics created in beforeAll instead of relying on
+  // another file having seeded the catalog first (and "Linear Equations & Inequalities" is retired in the current catalog).
+  const fixture = randomBytes(4).toString("hex");
+  const topic = `QA request ${fixture}`;
+  const second = `QA request second ${fixture}`;
+  const topicIds: string[] = [];
   const future = new Date(Date.now() + 10 * 86400_000).toISOString();
   let codePrefix: string;
   let codeSequence = 0;
@@ -37,6 +43,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("real MariaDB request acceptance
   beforeAll(async () => {
     const url = new URL(process.env.TEST_DATABASE_URL!);
     if (process.env.DATABASE_URL !== process.env.TEST_DATABASE_URL || !["localhost", "127.0.0.1"].includes(url.hostname) || !url.pathname.includes("verification")) throw new Error("Use an isolated local verification database.");
+    const math = await prisma.subject.upsert({ where: { slug: "MATH" }, update: {}, create: { slug: "MATH", name: "Mathematics" } });
+    for (const name of [topic, second]) topicIds.push((await prisma.topic.create({ data: { subjectId: math.id, name, gradeLevels: ["GRADE_10"] } })).id);
+    invalidateSubjectCache();
     const suffix = randomBytes(8).toString("hex");codePrefix = `QA-R-${suffix}`;
     for (let i = 0; i < 3; i++) {
       const user = await prisma.user.create({ data: {
@@ -51,6 +60,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("real MariaDB request acceptance
     learnerId = userIds[2];
   });
   beforeEach(async () => {
+    // administrativeQuestionApproval re-seeds the catalog in parallel, which retires non-catalog topics such as ours.
+    await prisma.topic.updateMany({ where: { id: { in: topicIds } }, data: { active: true } });invalidateSubjectCache();
     mocks.beforeEditLock = undefined;
     if (requestId) await prisma.topicRequest.delete({ where: { id: requestId } });
     await prisma.tutorClass.deleteMany({ where: { tutorProfileId: { in: tutorIds } } });
@@ -69,6 +80,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("real MariaDB request acceptance
       await prisma.tutorProfile.deleteMany({ where: { id: { in: tutorIds } } });
     }
     if (userIds.length) await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+    if (topicIds.length) await prisma.topic.deleteMany({ where: { id: { in: topicIds } } });
+    invalidateSubjectCache();
     await prisma.$disconnect();
   });
   it("creates exactly one class, history entry and notification for competing tutors", async () => {
@@ -80,7 +93,6 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("real MariaDB request acceptance
     expect(await prisma.notification.count({ where: { userId: learnerId, type: "TOPIC_REQUEST_ACCEPTED" } })).toBe(1);
   });
   it("rejects partial coverage without side effects and accepts complete coverage", async () => {
-    const second = "Quadratic Equations";
     await prisma.topicRequestTopic.create({ data: { requestId, topic: second } });
     await prisma.topicCertification.create({ data: { tutorProfileId: tutorIds[0], subject: "MATH", topic: second, status: "CERTIFIED" } });
     expect((await accepting(0)).status).toBe(400);

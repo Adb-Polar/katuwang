@@ -80,8 +80,8 @@ describe("PATCH /test/status", () => {
     expect(res.status).toBe(200);
     expect(notificationCreateMany).toHaveBeenCalledWith({
       data: [
-        { userId: "L1", type: "SESSION_PRETEST_OPEN", message: expect.any(String), link: expect.any(String) },
-        { userId: "L2", type: "SESSION_PRETEST_OPEN", message: expect.any(String), link: expect.any(String) },
+        { userId: "L1", type: "SESSION_PRETEST_OPEN", message: expect.any(String), link: "/learner/classes/c1/sessions/s1/test/pre" },
+        { userId: "L2", type: "SESSION_PRETEST_OPEN", message: expect.any(String), link: "/learner/classes/c1/sessions/s1/test/pre" },
       ],
     });
   });
@@ -135,8 +135,8 @@ describe("PATCH /test/status", () => {
       data: { posttestOpenedAt: expect.any(Date), pretestClosedAt: expect.any(Date) },
     }));
     expect(notificationCreateMany).toHaveBeenCalledWith({ data: [
-      { userId: "L1", type: "SESSION_POSTTEST_OPEN", message: expect.any(String), link: expect.any(String) },
-      { userId: "L2", type: "SESSION_POSTTEST_OPEN", message: expect.any(String), link: expect.any(String) },
+      { userId: "L1", type: "SESSION_POSTTEST_OPEN", message: expect.any(String), link: "/learner/classes/c1/sessions/s1/test/post" },
+      { userId: "L2", type: "SESSION_POSTTEST_OPEN", message: expect.any(String), link: "/learner/classes/c1/sessions/s1/test/post" },
     ] });
   });
 

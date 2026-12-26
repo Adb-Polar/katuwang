@@ -123,14 +123,14 @@ describe("POST /api/tutor/classes/[classId]/appeal", () => {
     getServerSessionMock.mockResolvedValue(tutor);
     await POST(req(goodBody), params);
     expect(userFindMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { role: "ADMIN", status: "ACTIVE" } })
+      expect.objectContaining({ where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, status: "ACTIVE" } })
     );
     expect(notifyManyMock).toHaveBeenCalledWith(
       expect.anything(),
       ["admin1", "admin2"],
       "CLASS_APPEAL_NEW",
       expect.stringContaining("TUT-0007"),
-      "/admin/class-appeals"
+      "/admin/class-appeals?id=a1"
     );
   });
 });

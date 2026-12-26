@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useNotificationFocus } from "@/hooks/useNotificationFocus";
+import NotificationFocusBanner from "@/components/ui/NotificationFocusBanner";
 import { ADMIN_PAGE_SIZE } from "@/lib/pagination";
 
 import { usePaginatedList } from "@/hooks/usePaginatedList";
@@ -51,6 +53,7 @@ export default function ClassAppealTable() {
   const [approveTarget, setApproveTarget] = useState<Appeal | null>(null);
   const [rejectTarget, setRejectTarget] = useState<Appeal | null>(null);
   const [saving, setSaving] = useState(false);
+  const { focusId, clearFocus } = useNotificationFocus();
   const dateField = tab === "pending" ? "createdAt" : "reviewedAt";
   const { sort, dir, toggle } = useTableSort(dateField, tab === "pending" ? "asc" : "desc");
 
@@ -69,7 +72,7 @@ export default function ClassAppealTable() {
   } = usePaginatedList<Appeal>(
     "/api/admin/class-appeals",
     "appeals",
-    { status: TAB_STATUS[tab], sort, dir },
+    { status: TAB_STATUS[tab], sort, dir, ...(focusId ? { id: focusId } : {}) },
     PAGE_SIZE,
     "Could not retrieve class appeals.",
     "appeals"
@@ -119,6 +122,7 @@ export default function ClassAppealTable() {
             onChange={(key) => setTab(key as Tab)}
           />
 
+          {focusId && !loading && !loadError && <NotificationFocusBanner found={appeals.length > 0} onShowAll={clearFocus} />}
           {loading ? (
             <LoadingRow />
           ) : loadError ? (

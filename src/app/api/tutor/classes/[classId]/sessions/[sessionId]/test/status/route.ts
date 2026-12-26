@@ -69,7 +69,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
             learners.map((l) => l.learnerId),
             "SESSION_PRETEST_OPEN",
             `A pre-test is now open for your upcoming "${owned.session.topic}" session.`,
-            `/learner/classes/${classId}`,
+            `/learner/classes/${classId}/sessions/${sessionId}/test/pre`,
           );
         }
 
@@ -117,7 +117,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
           learners.map((l) => l.learnerId),
           "SESSION_POSTTEST_OPEN",
           `A post-test is now open for your "${owned.session.topic}" session.`,
-          `/learner/classes/${classId}`,
+          `/learner/classes/${classId}/sessions/${sessionId}/test/post`,
         );
         return t;
       });

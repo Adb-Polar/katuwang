@@ -5,7 +5,13 @@ export const metadata = {
   title: "Browse Classes | Katuwang",
 };
 
-export default function LearnerBrowseClassesPage() {
+export default async function LearnerBrowseClassesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ subject?: string; topic?: string }>;
+}) {
+  const { subject, topic } = await searchParams;
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -13,7 +19,11 @@ export default function LearnerBrowseClassesPage() {
         title="Browse classes"
         subtitle="Find a class on your topic at a time that works. Any grade level is open to you."
       />
-      <ClassBrowser scope="browse" />
+      <ClassBrowser
+        scope="browse"
+        initialSubject={typeof subject === "string" ? subject : undefined}
+        initialTopic={typeof topic === "string" ? topic : undefined}
+      />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 
-const { getServerSessionMock, findUniqueMock, updateMock, auditCreateMock, notificationCreateMock } = vi.hoisted(() => ({
+const { getServerSessionMock, findUniqueMock, updateMock, auditCreateMock, notificationCreateMock, sendMailMock } = vi.hoisted(() => ({
+  sendMailMock: vi.fn(),
   getServerSessionMock: vi.fn(),
   findUniqueMock: vi.fn(),
   updateMock: vi.fn(),
@@ -9,6 +10,7 @@ const { getServerSessionMock, findUniqueMock, updateMock, auditCreateMock, notif
   notificationCreateMock: vi.fn(),
 }));
 
+vi.mock("@/lib/mail", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/mail")>()), sendMail: sendMailMock }));
 vi.mock("@/lib/serverSession", () => ({ getActiveServerSession: getServerSessionMock }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -36,7 +38,10 @@ function makeRequest(body: unknown) {
 }
 
 describe("PATCH /api/admin/registrations/[userId]", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sendMailMock.mockResolvedValue(undefined);
+  });
 
   it("401 for a non-admin", async () => {
     getServerSessionMock.mockResolvedValue({ user: { id: "U9", role: "STUDENT_TUTOR" } });
@@ -61,7 +66,7 @@ describe("PATCH /api/admin/registrations/[userId]", () => {
 
   it("400 on an invalid decision", async () => {
     getServerSessionMock.mockResolvedValue(admin);
-    findUniqueMock.mockResolvedValue({ id: "U1", status: "PENDING" });
+    findUniqueMock.mockResolvedValue({ id: "U1", status: "PENDING", email: "ana@school.test", firstName: "Ana" });
     const res = await PATCH(makeRequest({ decision: "MAYBE" }), { params });
     expect(res.status).toBe(400);
   });
@@ -86,7 +91,7 @@ describe("PATCH /api/admin/registrations/[userId]", () => {
 
   it("approves -> ACTIVE + USER_APPROVED audit entry", async () => {
     getServerSessionMock.mockResolvedValue(admin);
-    findUniqueMock.mockResolvedValue({ id: "U1", status: "PENDING" });
+    findUniqueMock.mockResolvedValue({ id: "U1", status: "PENDING", email: "ana@school.test", firstName: "Ana" });
     updateMock.mockResolvedValue({ id: "U1", anonymousId: "STU-0005", status: "ACTIVE", statusReason: null });
 
     const res = await PATCH(makeRequest({ decision: "APPROVE" }), { params });
@@ -99,12 +104,14 @@ describe("PATCH /api/admin/registrations/[userId]", () => {
     );
     expect(notificationCreateMock).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ userId: "U1", type: "REGISTRATION_APPROVED" }) })
+    );    expect(sendMailMock).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "ana@school.test", subject: "Your Katuwang account has been approved" })
     );
   });
 
   it("declines -> DECLINED with the reason + USER_DECLINED audit entry", async () => {
     getServerSessionMock.mockResolvedValue(admin);
-    findUniqueMock.mockResolvedValue({ id: "U1", status: "PENDING" });
+    findUniqueMock.mockResolvedValue({ id: "U1", status: "PENDING", email: "ana@school.test", firstName: "Ana" });
     updateMock.mockResolvedValue({ id: "U1", anonymousId: "STU-0005", status: "DECLINED", statusReason: "Not a real student" });
 
     const res = await PATCH(makeRequest({ decision: "DECLINE", reason: "Not a real student" }), { params });
@@ -116,11 +123,33 @@ describe("PATCH /api/admin/registrations/[userId]", () => {
       expect.objectContaining({ data: expect.objectContaining({ action: "USER_DECLINED", reason: "Not a real student" }) })
     );
     expect(notificationCreateMock).not.toHaveBeenCalled();
+    const mail = sendMailMock.mock.calls[0][0];
+    expect(mail).toMatchObject({ to: "ana@school.test", subject: "Your Katuwang sign-up was not approved" });
+    expect(mail.text).toContain("Reason: Not a real student");
+  });
+
+  it("still returns 200 when the decision email fails to send", async () => {
+    getServerSessionMock.mockResolvedValue(admin);
+    findUniqueMock.mockResolvedValue({ id: "U1", status: "PENDING", email: "ana@school.test", firstName: "Ana" });
+    updateMock.mockResolvedValue({ id: "U1", anonymousId: "STU-0005", status: "ACTIVE", statusReason: null });
+    sendMailMock.mockRejectedValue(new Error("smtp down"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await PATCH(makeRequest({ decision: "APPROVE" }), { params });
+    expect(res.status).toBe(200);
+  });
+
+  it("does not email when the database update fails", async () => {
+    getServerSessionMock.mockResolvedValue(admin);
+    findUniqueMock.mockResolvedValue({ id: "U1", status: "PENDING", email: "ana@school.test", firstName: "Ana" });
+    updateMock.mockRejectedValue(new Error("db down"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await PATCH(makeRequest({ decision: "APPROVE" }), { params })).status).toBe(500);
+    expect(sendMailMock).not.toHaveBeenCalled();
   });
 
   it("500 when the update throws", async () => {
     getServerSessionMock.mockResolvedValue(admin);
-    findUniqueMock.mockResolvedValue({ id: "U1", status: "PENDING" });
+    findUniqueMock.mockResolvedValue({ id: "U1", status: "PENDING", email: "ana@school.test", firstName: "Ana" });
     updateMock.mockRejectedValue(new Error("db down"));
     const res = await PATCH(makeRequest({ decision: "APPROVE" }), { params });
     expect(res.status).toBe(500);

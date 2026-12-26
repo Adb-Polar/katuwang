@@ -22,7 +22,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: errorMsg, fieldErrors: result.error.issues.map(({ path, message }) => ({ path, message })) }, { status: 400 });
     }
 
-    const { contactInfo, section, gradeLevel, recoveryEmail, currentPassword } = result.data;
+    const { contactInfo, section, recoveryEmail, currentPassword } = result.data;
 
     let normalizedContact: string | undefined;
     if (contactInfo !== undefined) {
@@ -37,7 +37,6 @@ export async function PATCH(req: NextRequest) {
       data: {
         ...(normalizedContact !== undefined ? { contactInfo: normalizedContact || null } : {}),
         ...(section !== undefined ? { section } : {}),
-        ...(gradeLevel !== undefined ? { gradeLevel } : {}),
         ...recoveryUpdate,
       },
       select: { contactInfo: true, section: true, gradeLevel: true, recoveryEmail: true, recoveryEmailVerifiedAt: true },

@@ -1,7 +1,7 @@
 # 0007. Grade level is self-service on the profile page
 
 - **Date:** 2026-09-06
-- **Status:** Accepted
+- **Status:** Superseded by [0029](0029-grade-level-changes-need-admin-approval.md) on 2026-12-08: grade changes now need admin approval; section is still self-service.
 
 **Decision:** A learner or tutor can change their own **grade level** (and
 section) from `/{role}/profile`. `PATCH /api/{learner,tutor}/profile` accepts

@@ -68,6 +68,12 @@ describe("GET /api/admin/abuse-reports", () => {
     );
   });
 
+  it("narrows to one report when a notification link passes ?id=", async () => {
+    getServerSessionMock.mockResolvedValue(admin);
+    await GET(req("http://localhost/api/admin/abuse-reports?id=r9"));
+    expect(reportFindMany.mock.calls[0][0].where).toEqual({ status: "PENDING", id: "r9" });
+  });
+
   it("returns a tutor's report with the reported learner and the reporter's role", async () => {
     getServerSessionMock.mockResolvedValue(admin);
     reportFindMany.mockResolvedValue([

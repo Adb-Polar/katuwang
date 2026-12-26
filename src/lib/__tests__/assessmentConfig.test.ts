@@ -16,9 +16,9 @@ describe("getAssessmentConfig", () => {
     await expect(getAssessmentConfig()).resolves.toEqual(ASSESSMENT_DEFAULTS);
   });
 
-  it("is untimed by default and reads a stored time limit", async () => {
+  it("is timed at 15 minutes by default and reads a stored time limit", async () => {
     findMany.mockResolvedValue([]);
-    expect((await getAssessmentConfig()).timeLimitMinutes).toBe(0);
+    expect((await getAssessmentConfig()).timeLimitMinutes).toBe(15);
     findMany.mockResolvedValue([{ key: "assessmentTimeLimitMinutes", value: "25" }]);
     expect((await getAssessmentConfig()).timeLimitMinutes).toBe(25);
   });
@@ -32,7 +32,7 @@ describe("getAssessmentConfig", () => {
     await expect(getAssessmentConfig()).resolves.toEqual({
       questionCount: 8,
       passPercent: 60,
-      minBankSize: 12, timeLimitMinutes: 0,
+      minBankSize: 12, timeLimitMinutes: 15,
     });
   });
 
@@ -45,7 +45,12 @@ describe("getAssessmentConfig", () => {
     await expect(getAssessmentConfig()).resolves.toEqual({
       questionCount: ASSESSMENT_DEFAULTS.questionCount,
       passPercent: ASSESSMENT_DEFAULTS.passPercent,
-      minBankSize: 7, timeLimitMinutes: 0,
+      minBankSize: 7, timeLimitMinutes: 15,
     });
+  });
+
+  it("treats a stored 0 time limit (the old 'untimed') as the 15-minute default", async () => {
+    findMany.mockResolvedValue([{ key: "assessmentTimeLimitMinutes", value: "0" }]);
+    expect((await getAssessmentConfig()).timeLimitMinutes).toBe(15);
   });
 });

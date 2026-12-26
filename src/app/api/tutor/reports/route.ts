@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
         admins.map((a) => a.id),
         "REPORT_NEW",
         `A tutor reported learner ${learner.anonymousId}.`,
-        "/admin/abuse-reports"
+        `/admin/abuse-reports?id=${created.id}`
       );
 
       return created;

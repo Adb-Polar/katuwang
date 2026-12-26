@@ -8,14 +8,20 @@ const { getSessionMock, redirectMock, prismaMock } = vi.hoisted(() => ({
     classEnrollment: { count: vi.fn() },
     topicRequest: { count: vi.fn() },
     classSession: { findMany: vi.fn() },
+    completionCertificate: { count: vi.fn(), findFirst: vi.fn() },
   },
 }));
 
 vi.mock("@/lib/serverSession", () => ({ getActiveServerSession: getSessionMock }));
 vi.mock("next/navigation", () => ({ redirect: redirectMock }));
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
-vi.mock("@/components/certificates/CertificateList", () => ({
-  default: () => <section data-block="certificates" />,
+vi.mock("@/lib/analytics/learner", () => ({
+  getLearnerAnalytics: vi.fn().mockResolvedValue({
+    summary: { avgGain: 30, paired: 2 },
+    byTopic: [{ subject: "MATH", topic: "Fractions", avgPre: 50, avgPost: 80, avgGain: 30, tests: 2 }],
+    weakTopics: [{ subject: "MATH", topic: "Ratios", latestScore: 60, latestKind: "POST" }],
+    activity: [{ key: "2026-12", label: "Dec 2026", sessions: 2, classesJoined: 1 }],
+  }),
 }));
 vi.mock("@/components/schedule/WeeklyTimetable", () => ({
   default: () => <div data-block="timetable" />,
@@ -32,6 +38,8 @@ describe("LearnerDashboard", () => {
     prismaMock.classEnrollment.count.mockResolvedValue(2);
     prismaMock.topicRequest.count.mockResolvedValue(1);
     prismaMock.classSession.findMany.mockResolvedValue([]);
+    prismaMock.completionCertificate.count.mockResolvedValue(2);
+    prismaMock.completionCertificate.findFirst.mockResolvedValue({ issuedAt: new Date("2026-11-28T04:00:00Z") });
   });
 
   it("counts only enrolments that have not been withdrawn", async () => {
@@ -42,18 +50,36 @@ describe("LearnerDashboard", () => {
     });
   });
 
-  it("renders in reading order: heading, numbers, this week, certificates", async () => {
+  it("renders in reading order: heading, numbers, then the left column (week, topic chart) and the right (review, activity, certificates)", async () => {
     const html = renderToStaticMarkup(await LearnerDashboard());
 
     const positions = [
-      html.indexOf("Your week"),
-      html.indexOf("enrolled classes"),
-      html.indexOf("This week"),
-      html.indexOf('data-block="certificates"'),
+      html.indexOf("Dashboard"),
+      html.indexOf("Average gain"),
+      html.indexOf('id="this-week"'),
+      html.indexOf("Pre-test to post-test, by topic"),
+      html.indexOf('id="topics-to-review"'),
+      html.indexOf(">Activity<"),
+      html.indexOf(">Certificates<"),
     ];
     expect(positions.every((p) => p >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
     expect(html).not.toMatch(/\border-\d/);
+  });
+
+  it("shows the headline numbers", async () => {
+    const html = renderToStaticMarkup(await LearnerDashboard());
+    expect(html).toContain("+30 pts");
+    expect(html).toContain("Pre-test to post-test, 2 sessions");
+    expect(html).toContain("1 open class request");
+    expect(html).toContain("2 earned · latest Nov 28, 2026");
+    expect(html).toContain('href="/learner/match"');
+  });
+
+  it("links a topic to review to the class browser, filtered to it", async () => {
+    const html = renderToStaticMarkup(await LearnerDashboard());
+    expect(html).toContain("Topics to review");
+    expect(html).toContain('href="/learner/classes?subject=MATH&amp;topic=Ratios"');
   });
 
   it("groups this week's sessions by day and shows each topic in full", async () => {
@@ -67,9 +93,10 @@ describe("LearnerDashboard", () => {
 
     const html = renderToStaticMarkup(await LearnerDashboard());
 
-    expect(html.match(/<h3/g)).toHaveLength(2);
+    const thisWeek = html.slice(html.indexOf('id="this-week"'), html.indexOf("Pre-test to post-test, by topic"));
+    expect(thisWeek.match(/<h3/g)).toHaveLength(2);
     expect(html).toContain("Paghubog ng Sinaunang Kabihasnan sa Asya");
-    expect(html).toContain("3 sessions");
+    expect(html).toMatch(/Sessions this week<\/span><span[^>]*>3</);
     expect(html).not.toContain("text-2xs");
     expect(html.match(/Next · /g)).toHaveLength(1);
     expect(html.indexOf("Next · ")).toBeLessThan(html.indexOf("Vocabulary Development"));

@@ -36,7 +36,7 @@ Legend: ✅ implemented · ⚠️ partial · ❌ not implemented
 | Email verification (optional gate) | ✅ | landed 2026-09-14 (changes-2026.md Part 72): `User.emailVerifiedAt`, `VerificationToken` model, `requireEmailVerification` platform setting (defaults **off** — enabling it retroactively blocks unverified existing accounts, see `decisions.md`); checked before `PENDING`/`DECLINED` in `authorize()` |
 | Change password (self-service) | ✅ | landed 2026-09-14 (changes-2026.md Part 74): `POST /api/{learner,tutor,admin}/profile/password`, `ChangePasswordForm` on the profile-edit page (learner/tutor) and `/admin/settings` (admin) |
 | Role-Based Access Control | ✅ | `src/proxy.ts` middleware + per-route `getServerSession` checks |
-| Profile management | ✅ | `/learner/profile`, `/tutor/profile`, `ProfileEditForm`/`ProfileView` |
+| Profile management | ✅ | `/learner/profile`, `/tutor/profile`, `ProfileEditForm`/`ProfileView`. Since 2026-12-08 a grade-level change is a request an admin approves (`GradeChangeCard`, `/admin/grade-changes`, ADR 0029); section stays self-service. |
 | Admin approval of new registrations (optional gate) | ✅ | `AccountStatus.PENDING`, `/admin/registrations`, `requireRegistrationApproval` platform setting |
 | Account moderation (suspend/ban) | ✅ | `AccountStatus` (`SUSPENDED`/`BANNED`), `statusExpiresAt`, `/admin/users` |
 | Contact an administrator (public form + admin inbox) | ✅ | Added 2026-11-26 (changes-2026.md Part 101): `/contact`, `POST /api/contact`, `/admin/contact-messages`. Beyond the thesis spec; see decisions.md. |
@@ -105,7 +105,7 @@ Landed 2026-09-04 (changes-2026.md Part 19); usability pass (typo tolerance,
 narrowed `smalltalk_capabilities`, confidence gate, admin misses review, KB
 expansion) landed the same day (Part 30).
 
-## 6. Analytics Dashboard Module (Admin)
+## 6. Analytics Dashboard Module (Admin; learner and tutor dashboards since 2026-12-08)
 
 | Feature | Status | Notes |
 |---|---|---|
@@ -116,6 +116,8 @@ expansion) landed the same day (Part 30).
 | Visual charts/report UI | ✅ | `/admin` dashboard, `ReportsView.tsx`; each chart has its own filters (changes-2026.md Part 104) |
 | Downloadable reports (PDF + CSV, date range) — all 3 portals | ✅ | `src/lib/reports/*`; `GET /api/{learner,tutor,admin}/report`; on demand, not stored (`decisions.md`, 2026-11-19) |
 | Admin audit log of moderation actions | ✅ | `AuditLog` model, `/admin/audit-log`, `AuditLogTable.tsx` (not one of the 6 named modules, but supports the platform's governance/security scope) |
+| Learner dashboard analytics (pre→post by topic with subject filter, topics to review, monthly activity) | ✅ | added 2026-12-08: `/learner`, `src/lib/analytics/learner.ts`; own scores only (ADR 0030) |
+| Tutor dashboard analytics (gain by topic, most-missed questions, enrollment trend, classes by status, seats filled, weekly hours) | ✅ | added 2026-12-08: `/tutor`, `src/lib/analytics/tutor.ts`; aggregates need ≥3 data points (ADR 0030) |
 
 ---
 

@@ -73,7 +73,7 @@ export async function POST(
 
       // Let every active admin know there's an appeal waiting for review.
       const admins = await tx.user.findMany({
-        where: { role: "ADMIN", status: "ACTIVE" },
+        where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, status: "ACTIVE" },
         select: { id: true },
       });
       await notifyMany(
@@ -81,7 +81,7 @@ export async function POST(
         admins.map((a) => a.id),
         "CLASS_APPEAL_NEW",
         `${tutorProfile.user.anonymousId} appealed the moderation on ${existingClass.subject} · ${existingClass.code}.`,
-        "/admin/class-appeals"
+        `/admin/class-appeals?id=${created.id}`
       );
 
       return created;

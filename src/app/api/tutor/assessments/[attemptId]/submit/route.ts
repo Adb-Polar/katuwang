@@ -8,6 +8,7 @@ import { getSetting } from "@/lib/settings";
 import { submitAssessmentSchema } from "@/lib/validations/assessment";
 import { serializeAttempt } from "@/lib/assessmentSerialize";
 import { gradeAttempt } from "@/lib/gradeAttempt";
+import { isPastDeadline, isTimeUp } from "@/lib/attemptDeadline";
 
 // ─── POST: Grade & Submit an Attempt ───────────────────────────────────────
 export async function POST(
@@ -38,18 +39,25 @@ export async function POST(
       return NextResponse.json({ error: "This attempt has already been submitted." }, { status: 409 });
     }
 
-    const body = await req.json();
-    const result = submitAssessmentSchema.safeParse(body);
-    if (!result.success) {
-      const errorMsg = result.error.issues[0]?.message || "Invalid inputs.";
-      return NextResponse.json({ error: errorMsg, fieldErrors: result.error.issues.map(({ path, message }) => ({ path, message })) }, { status: 400 });
+    // After the time limit (plus grace) only the answers saved while the clock ran
+    // count; whatever the request body says is ignored.
+    const savedAnswers = attempt.items
+      .filter((item) => item.selectedOptionId)
+      .map((item) => ({ questionId: item.questionId, optionId: item.selectedOptionId! }));
+    let answers = savedAnswers;
+    if (!isPastDeadline(attempt)) {
+      const body = await req.json().catch(() => null);
+      const result = submitAssessmentSchema.safeParse(body);
+      if (result.success) {
+        answers = result.data.answers;
+      } else if (!isTimeUp(attempt)) {
+        // An auto-submit when time runs out may carry no answers; that still grades.
+        const errorMsg = result.error.issues[0]?.message || "Invalid inputs.";
+        return NextResponse.json({ error: errorMsg, fieldErrors: result.error.issues.map(({ path, message }) => ({ path, message })) }, { status: 400 });
+      }
     }
 
-    const { graded, correctCount, scorePercent } = gradeAttempt(
-      attempt.items,
-      result.data.answers,
-      attempt.questionCount,
-    );
+    const { graded, correctCount, scorePercent } = gradeAttempt(attempt.items, answers, attempt.questionCount);
     const passed = scorePercent >= attempt.passPercent;
 
     const { subject, topic } = attempt;

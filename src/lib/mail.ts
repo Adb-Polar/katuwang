@@ -2,6 +2,7 @@ import nodemailer, { type Transporter } from "nodemailer";
 import { RESET_TOKEN_TTL_MS } from "@/lib/passwordReset";
 import { VERIFICATION_CODE_TTL_MS } from "@/lib/emailVerification";
 import { MINUTE_MS } from "@/lib/datetime";
+import { escapeHtml } from "@/lib/html";
 
 /** Transactional email over HTTPS (Brevo or Resend), with optional local SMTP.
  * EMAIL_PROVIDER selects brevo/resend/smtp explicitly. Without it, prefer a
@@ -186,4 +187,51 @@ export function renderRecoveryCodeEmail(code: string): MailContent {
   const subject = "Verify your Katuwang password recovery request";
   const text = `Your verification code is ${code}. Enter it on the Forgot Password page to set a new password. It expires in 15 minutes. If you did not request this, ignore this email.`;
   return { subject, text, html: `<p>${text}</p>` };
+}
+
+const EMAIL_WRAPPER_STYLE = "font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.6;color:#1f2937;max-width:520px";
+
+/** Absolute link into the app, or null when no public base URL is configured. */
+function appLink(path: string): string | null {
+  const base = process.env.NEXTAUTH_URL || (process.env.NODE_ENV === "production" ? "" : "http://localhost:3000");
+  return base ? `${base.replace(/\/$/, "")}${path}` : null;
+}
+
+/** Sent when an admin approves a sign-up that was waiting for approval. */
+export function renderRegistrationApprovedEmail(firstName: string): MailContent {
+  const subject = "Your Katuwang account has been approved";
+  const loginUrl = appLink("/login");
+  const text = [
+    `Hi ${firstName},`,
+    "",
+    "Good news: an administrator approved your Katuwang account. You can sign in now.",
+    ...(loginUrl ? ["", `Sign in: ${loginUrl}`] : []),
+  ].join("\n");
+  const html = `<div style="${EMAIL_WRAPPER_STYLE}">
+  <h1 style="font-size:18px;margin:0 0 12px">Your account has been approved</h1>
+  <p style="margin:0 0 16px">Hi ${escapeHtml(firstName)}, an administrator approved your Katuwang account. You can sign in now.</p>
+  ${loginUrl ? `<p style="margin:0"><a href="${loginUrl}" style="display:inline-block;padding:10px 18px;background:#4338ca;color:#fff;text-decoration:none;border-radius:6px">Sign in</a></p>` : ""}
+</div>`;
+  return { subject, html, text };
+}
+
+/** Sent when an admin declines a sign-up that was waiting for approval. */
+export function renderRegistrationDeclinedEmail(firstName: string, reason: string | null): MailContent {
+  const subject = "Your Katuwang sign-up was not approved";
+  const contactUrl = appLink("/contact");
+  const text = [
+    `Hi ${firstName},`,
+    "",
+    "An administrator reviewed your Katuwang sign-up and did not approve it.",
+    ...(reason ? ["", `Reason: ${reason}`] : []),
+    "",
+    contactUrl ? `If you think this is a mistake, contact us: ${contactUrl}` : "If you think this is a mistake, contact your school's Katuwang administrator.",
+  ].join("\n");
+  const html = `<div style="${EMAIL_WRAPPER_STYLE}">
+  <h1 style="font-size:18px;margin:0 0 12px">Your sign-up was not approved</h1>
+  <p style="margin:0 0 16px">Hi ${escapeHtml(firstName)}, an administrator reviewed your Katuwang sign-up and did not approve it.</p>
+  ${reason ? `<p style="margin:0 0 16px"><strong>Reason:</strong> ${escapeHtml(reason)}</p>` : ""}
+  <p style="margin:0;color:#6b7280;font-size:13px">${contactUrl ? `If you think this is a mistake, <a href="${contactUrl}">contact us</a>.` : "If you think this is a mistake, contact your school's Katuwang administrator."}</p>
+</div>`;
+  return { subject, html, text };
 }

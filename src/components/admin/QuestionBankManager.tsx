@@ -27,6 +27,8 @@ import EmptyState from "@/components/ui/EmptyState";
 import LoadErrorState from "@/components/ui/LoadErrorState";
 import Modal from "@/components/ui/Modal";
 import ActionMenu from "@/components/ui/ActionMenu";
+import NotificationFocusBanner from "@/components/ui/NotificationFocusBanner";
+import { useNotificationFocus } from "@/hooks/useNotificationFocus";
 
 const PAGE_SIZE = ADMIN_PAGE_SIZE;
 
@@ -654,6 +656,7 @@ function RequestsTab({ onResolved }: { onResolved: () => void }) {
   const [target, setTarget] = useState<{ req: QRequest; decision: "RESOLVED" | "DISMISSED" } | null>(null);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
+  const { focusId, clearFocus } = useNotificationFocus();
 
   const {
     data: requests,
@@ -670,7 +673,7 @@ function RequestsTab({ onResolved }: { onResolved: () => void }) {
   } = usePaginatedList<QRequest>(
     "/api/admin/question-requests",
     "requests",
-    { status },
+    { status, ...(focusId ? { id: focusId } : {}) },
     PAGE_SIZE,
     "Could not load question requests.",
     "qreq"
@@ -717,6 +720,7 @@ function RequestsTab({ onResolved }: { onResolved: () => void }) {
         onChange={(k) => setStatus(k as typeof status)}
       />
 
+      {focusId && !loading && !loadError && <NotificationFocusBanner found={requests.length > 0} onShowAll={clearFocus} />}
       {loading ? (
         <LoadingRow />
       ) : loadError ? (

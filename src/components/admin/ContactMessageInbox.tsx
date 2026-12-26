@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useNotificationFocus } from "@/hooks/useNotificationFocus";
+import NotificationFocusBanner from "@/components/ui/NotificationFocusBanner";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import LoadingRow from "@/components/ui/LoadingRow";
 import Pagination from "@/components/ui/Pagination";
@@ -39,12 +41,13 @@ export default function ContactMessageInbox() {
   const [error, setError] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
+  const { focusId, clearFocus } = useNotificationFocus();
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`/api/admin/contact-messages?status=${status}&page=${page}`);
+        const res = await fetch(`/api/admin/contact-messages?status=${status}&page=${page}${focusId ? `&id=${encodeURIComponent(focusId)}` : ""}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Could not load the contact messages.");
         if (!cancelled) {
@@ -58,7 +61,7 @@ export default function ContactMessageInbox() {
     return () => {
       cancelled = true;
     };
-  }, [status, page, version]);
+  }, [status, page, version, focusId]);
 
   const setMessageStatus = async (message: ContactMessage, next: Status) => {
     setSavingId(message.id);
@@ -99,6 +102,7 @@ export default function ContactMessageInbox() {
         onChange={changeTab}
       />
       <FeedbackBanner variant="error" message={error || null} />
+      {focusId && inbox && <NotificationFocusBanner found={inbox.messages.length > 0} onShowAll={clearFocus} />}
 
       {!inbox && !error ? (
         <LoadingRow />

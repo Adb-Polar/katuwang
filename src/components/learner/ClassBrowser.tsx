@@ -9,6 +9,7 @@ import { BROWSE_PAGE_SIZE } from "@/lib/pagination";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { useSubjectCatalog } from "@/hooks/useSubjectCatalog";
 import { GRADE_LEVELS } from "@/lib/gradeLevels";
+import { subjectDisplayLabel } from "@/lib/displayLabels";
 import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import Pagination from "@/components/ui/Pagination";
 import SearchInput from "@/components/ui/SearchInput";
@@ -19,7 +20,7 @@ import LoadingRow from "@/components/ui/LoadingRow";
 
 type MineTab = "upcoming" | "completed" | "cancelled";
 const MINE_TABS: { key: MineTab; label: string }[] = [
-  { key: "upcoming", label: "Upcoming" },
+  { key: "upcoming", label: "Open classes" },
   { key: "completed", label: "Completed" },
   { key: "cancelled", label: "Cancelled" },
 ];
@@ -57,12 +58,21 @@ interface TutorClass {
  * Both scopes get a search/subject/grade filter bar; "mine" also gets
  * Upcoming / Completed / Cancelled status tabs. Page + page size live in the URL
  * via `usePaginatedList` so Back from a class detail restores the exact page.
+ * `initialSubject` / `initialTopic` pre-fill the filters (the dashboard's "Find a class" link).
  */
-export default function ClassBrowser({ scope }: { scope: "browse" | "mine" }) {
+export default function ClassBrowser({
+  scope,
+  initialSubject = "",
+  initialTopic = "",
+}: {
+  scope: "browse" | "mine";
+  initialSubject?: string;
+  initialTopic?: string;
+}) {
   const [q, setQ] = useState("");
-  const [subject, setSubject] = useState<string>("");
+  const [subject, setSubject] = useState<string>(initialSubject);
   const [gradeLevel, setGradeLevel] = useState("");
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState(initialSubject ? initialTopic : "");
   const { subjects: catalog, topicsFor, loading: catalogLoading, error: catalogLoadError, retry: retryCatalog } = useSubjectCatalog(gradeLevel);
   const [mineTab, setMineTab] = useState<MineTab>("upcoming");
 
@@ -146,6 +156,9 @@ export default function ClassBrowser({ scope }: { scope: "browse" | "mine" }) {
             onChange={(e) => { setSubject(e.target.value); setTopic(""); }}
           >
             <option value="">All subjects</option>
+            {subject && !catalog.some((s) => s.slug === subject) && (
+              <option value={subject}>{subjectDisplayLabel(subject)}</option>
+            )}
             {catalog.map((s) => (
               <option key={s.slug} value={s.slug}>
                 {s.name}
@@ -155,6 +168,7 @@ export default function ClassBrowser({ scope }: { scope: "browse" | "mine" }) {
           <select aria-label="Topic" className="select select-bordered w-full" value={topic}
             disabled={!subject} onChange={(e) => setTopic(e.target.value)}>
             <option value="">All topics</option>
+            {topic && !topicsFor(subject).includes(topic) && <option value={topic}>{topic}</option>}
             {topicsFor(subject).map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </div>
@@ -172,7 +186,7 @@ export default function ClassBrowser({ scope }: { scope: "browse" | "mine" }) {
               hasFilters
                 ? "No classes match your filters."
                 : isBrowse
-                ? "No upcoming classes available right now."
+                ? "No open classes available right now."
                 : mineTab === "completed"
                 ? "No completed classes yet."
                 : mineTab === "cancelled"
