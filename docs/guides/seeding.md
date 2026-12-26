@@ -29,18 +29,12 @@ Imported questions are `UNREVIEWED` until an admin reviews them. Details: [curri
 |---|---|---|
 | `pnpm seed:super-admin [email] [password]` | One `SUPER_ADMIN`, default `superadmin@katuwang.test` (or `SUPER_ADMIN_EMAIL`) | arg, `SUPER_ADMIN_PASSWORD`, else `password123` |
 | `pnpm seed:demo-admins --confirm` | `demoadmin1…10@katuwang.test` (role `ADMIN`) | `Katuwang_007` |
-| `pnpm exec tsx prisma/seedDefenseDemo.ts --confirm` | `defense.tutor@katuwang.test` and `defense.learner@katuwang.test`, plus two Grade 11 chemistry classes | `DefenseDemo123!` |
+| `pnpm seed:defense --confirm` | The thesis-defense demo: `demo.admin@`, `demo.tutor@` and `demo.learner@demo.katuwang.test` plus a small supporting cast, with data on every portal page ([runbook](defense-demo.md)) | `DEFENSE_DEMO_PASSWORD`; on localhost only, `DefenseDemo123!` if unset |
 | `pnpm seed:simulate --confirm` | Six months of simulated use: `sim.tutor.001…030@` and `sim.learner.001…150@sim.katuwang.test` with classes and everything around them (below) | `Katuwang_007` |
 
 Flags:
 - `seed:demo-admins`: with no flag it does a dry run. `--confirm` creates missing accounts and resets existing ones. `--remove --confirm` deletes them, but keeps any admin that has history.
-- `seedDefenseDemo.ts`: with no flag it does a dry run. `--reset --confirm` replaces the demo data. `--remove --confirm` removes it.
-
-The defense demo creates:
-- A completed Chemical Equilibrium class with a closed pre-test and post-test: 40% before, 80% after.
-- A scheduled Acid-Base Titrations class.
-
-It does not create topic requests, appeals, reports, certificates or notifications.
+- `seed:defense`: with no flag it does a dry run. `--reset --confirm` replaces the demo data, `--remove --confirm` removes it, and `--defense-at <time>` plans it around the defense. Accounts, live steps and the run order are in the [defense demo runbook](defense-demo.md).
 
 ### Simulated history (`pnpm seed:simulate`)
 
