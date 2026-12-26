@@ -8,6 +8,7 @@ Short, user-facing record of what changed, newest first. The style follows [Keep
 
 ## Unreleased
 
+- Browser tab icon (favicon) now uses the blue Katuwang mark on a transparent background instead of the old green square; it switches to a lighter blue in dark mode where the browser supports SVG icons.
 - New `pnpm seed:defense`: the thesis-defense demo. It sets up a demo admin, tutor and learner (the learner enrolled in the tutor's classes) with data on every portal page and a live action for each role, safe to run on the shared cloud database and removable with `--remove --confirm` ([runbook](docs/guides/defense-demo.md)).
 - New `pnpm seed:simulate`: fills a database with six months of simulated use (30 tutors, 150 learners, 120 classes with enrollments, pre/post tests, certifications, topic requests, reports and notifications) for demos and testing; `--remove --confirm` takes it all out again ([seeding guide](docs/guides/seeding.md#simulated-history-pnpm-seedsimulate)).
 - Render build: a `NODE_ENV` other than `production` now stops the build at its first step with a clear message, instead of failing later with "Error occurred prerendering page" on `/dashboard`, `/_not-found` and `/pending-approval` ([deployment guide](docs/guides/deployment.md#5-environment-variables)).

@@ -3,6 +3,9 @@ Katuwang — manual test checklist (open items only)
 Add a `[ ]` line for anything tests do not cover. When it is verified, delete the line
 (CONTRIBUTING.md). "Part N" = docs/history/changes-2026.md#part-N.
 
+Favicon (2026-12-26, src/app/icon.svg, favicon.ico, apple-icon.png)
+ [ ] After deploy: tab icon on katuwang.me is the blue mark with no box, in Chrome and Firefox, light and dark browser themes (hard-refresh; browsers cache favicons).
+
 Defense demo seed (2026-12-26, prisma/seedDefenseDemo.ts, docs/guides/defense-demo.md)
  Verified on Aiven through localhost: seed, data on every main portal page, each live step once (via UI or its API), --reset after live use.
  [ ] On the Render URL: log in as demo.learner, demo.tutor and demo.admin and click through the runbook's live script by hand (accept-request form, Finish class button, quiz submit, admin buttons).
