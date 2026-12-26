@@ -59,7 +59,7 @@ Each step works once per seeding. Run `--reset --confirm` between rehearsals.
 - **Finish a class:** Classes → the Redox Reactions class whose session was yesterday → Finish class. Certificates are issued to its two learners.
 - **Open a session test:** the in-progress class → the session in 9 days → edit the draft test (bank and own questions) → Publish.
 - **Accept a request:** Requests → Public → the Chemical Equilibrium request → Accept and create a class.
-- **Take a qualification quiz:** Topics you teach → **Buffer Systems** → Take quiz. There are 5 questions and the pass mark is 80%. A pass becomes a pending request for the admin.
+- **Take a qualification quiz:** Assessments → **Any other topic** → Grade 12 → Chemistry 3 → **Buffer Systems** → Start assessment. (It isn't under "Topics you teach", since no class teaches it.) There are 5 questions and the pass mark is 80%. A pass becomes a pending request for the admin.
 - **Also visible:**
   - certified topics (by quiz and manual), a pending and a rejected one;
   - question requests;
